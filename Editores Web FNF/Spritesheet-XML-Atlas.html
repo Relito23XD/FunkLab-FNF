@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spritesheet &amp; XML</title>
+<style>
+:root{
+  --bg:#1e1e1e; --bg2:#252525; --bg3:#2d2d2d; --panel:#1b1b1b; --panel-head:#2a2a2a;
+  --border:#3a3a3a; --text:#e8e8e8; --text-dim:#a0a0a0; --accent:#2680eb; --accent-hover:#4a9bff;
+  --danger:#e5484d; --topbar:#323232; --topbar2:#2b2b2b; --cbg:#111; --cell:#1a1a1a;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;}
+body{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:13px;overflow:hidden;user-select:none;display:flex;flex-direction:column;}
+button{font-family:inherit;cursor:pointer;}
+input,select{font-family:inherit;}
+.hidden{display:none !important;}
+
+/* Scrollbars oscuras y discretas */
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-track{background:#161616;}
+::-webkit-scrollbar-thumb{background:#333;border-radius:6px;border:2px solid #161616;}
+::-webkit-scrollbar-thumb:hover{background:#444;}
+::-webkit-scrollbar-corner{background:#161616;}
+*{scrollbar-width:thin;scrollbar-color:#333 #161616;}
+
+/* Top bar (sin nombre de la web) */
+.topbar{height:46px;display:flex;align-items:center;gap:14px;background:linear-gradient(var(--topbar),var(--topbar2));border-bottom:1px solid #000;padding:0 10px;flex:none;z-index:50;}
+.charbox{display:flex;align-items:center;gap:6px;color:#ddd;font-size:12px;}
+.charbox input{background:#1a1a1a;color:#fff;border:1px solid #000;border-radius:4px;padding:5px 8px;width:170px;}
+.menus{display:flex;height:100%;align-items:stretch;}
+.menu{position:relative;display:flex;align-items:center;padding:0 12px;color:#d6d6d6;font-size:13px;cursor:pointer;}
+.menu:hover,.menu.open{background:#3a3a3a;}
+.menu-list{position:absolute;top:100%;left:0;min-width:240px;background:#2b2b2b;border:1px solid #000;border-radius:4px;box-shadow:0 8px 24px #000a;padding:5px;display:none;z-index:100;color:#e0e0e0;}
+.menu.open .menu-list{display:block;}
+.menu-list .mi{padding:7px 10px;border-radius:3px;font-size:13px;cursor:pointer;white-space:nowrap;}
+.menu-list .mi:hover{background:var(--accent);color:#fff;}
+.menu-list .sep{height:1px;background:#000;margin:5px 2px;}
+.spacer{flex:1;}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--bg2);border-bottom:1px solid #000;flex:none;flex-wrap:wrap;}
+.btn{background:#3a3a3a;color:#fff;border:1px solid #000;border-radius:4px;padding:6px 11px;font-size:12px;}
+.btn:hover{background:#4a4a4a;}
+.btn.primary{background:var(--accent);border-color:#0c5bb8;}
+.btn.primary:hover{background:var(--accent-hover);}
+.btn.sm{padding:3px 8px;font-size:11px;}
+.btn.on{background:#2e7d32;border-color:#1b5e20;color:#fff;}
+.btn.on:hover{background:#388e3c;}
+#animLinkSel{white-space:nowrap;flex:none;}
+.frame.flash{animation:frFlash .6s ease 2;}
+@keyframes frFlash{50%{box-shadow:0 0 0 3px #4caf50;}}
+.btn.danger{background:#5a2a2c;}
+.btn.danger:hover{background:var(--danger);}
+.btn.toggle.active{background:var(--accent);border-color:#0c5bb8;}
+
+/* Layout */
+.app{flex:1;display:flex;min-height:0;position:relative;}
+.left{width:225px;background:var(--bg2);border-right:1px solid #000;overflow:auto;flex:none;}
+.center{flex:1;display:flex;flex-direction:column;background:#161616;min-width:0;}
+.right{width:340px;background:var(--bg2);border-left:1px solid #000;display:flex;flex-direction:column;overflow:hidden;flex:none;}
+
+/* Settings */
+.panel-head{background:var(--panel-head);padding:8px 10px;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#cfcfcf;border-bottom:1px solid #000;}
+.panel-body{padding:10px;}
+.field{margin-bottom:9px;}
+.field label{display:block;font-size:11px;color:var(--text-dim);margin-bottom:3px;}
+.field input[type=text],.field input[type=number],.field select{width:100%;background:var(--cbg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:5px 7px;font-size:12px;}
+.check{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text);margin-bottom:6px;}
+.check input{width:auto;}
+
+/* Frames grid */
+.grid-wrap{flex:1;overflow:auto;padding:12px;background:
+  linear-gradient(45deg,#222 25%,transparent 25%),linear-gradient(-45deg,#222 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#222 75%),linear-gradient(-45deg,transparent 75%,#222 75%);
+  background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0;background-color:#2a2a2a;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;}
+.frame{border:2px solid var(--border);border-radius:6px;background:var(--cell);overflow:hidden;cursor:pointer;position:relative;}
+.frame.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
+.frame img{width:100%;height:96px;object-fit:contain;display:block;background:#111;}
+.frame .nm{font-size:10px;padding:3px 4px;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid var(--border);font-family:monospace;}
+.frame .chk{position:absolute;top:4px;left:4px;width:16px;height:16px;accent-color:var(--accent);z-index:2;}
+.frame .del{position:absolute;top:2px;right:2px;background:#000a;border:none;color:#fff;border-radius:3px;width:18px;height:18px;line-height:1;font-size:12px;display:none;z-index:2;}
+.frame:hover .del{display:block;}
+.empty{padding:50px 20px;text-align:center;color:#888;}
+
+/* Panel derecho: Animación */
+.right-head{background:var(--panel-head);padding:9px 12px;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#cfcfcf;border-bottom:1px solid #000;}
+.anim-controls{padding:10px;border-bottom:1px solid #000;display:flex;flex-direction:column;gap:8px;flex:none;}
+.anim-controls .row{display:flex;gap:8px;align-items:center;}
+.anim-controls select,.anim-controls input[type=number]{background:var(--cbg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:5px;font-size:12px;}
+.anim-controls select{flex:1;min-width:0;}
+.anim-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:
+  linear-gradient(45deg,#222 25%,transparent 25%),linear-gradient(-45deg,#222 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#222 75%),linear-gradient(-45deg,transparent 75%,#222 75%);
+  background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0;background-color:#2a2a2a;}
+#animCanvas{background:#151515;box-shadow:0 4px 20px #000a;max-width:100%;max-height:100%;}
+
+/* Panel aparte: Estructura XML (se activa con botón) */
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(560px,92%);background:var(--bg2);border-left:1px solid #000;box-shadow:-12px 0 30px #0009;transform:translateX(105%);transition:transform .18s ease;z-index:60;display:flex;flex-direction:column;}
+.drawer.open{transform:translateX(0);}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;background:var(--panel-head);padding:9px 12px;border-bottom:1px solid #000;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#cfcfcf;flex:none;}
+.drawer-hint{padding:8px 10px;color:#9a9a9a;font-size:11px;border-bottom:1px solid var(--border);flex:none;}
+.drawer-body{flex:1;overflow:auto;min-height:0;}
+.xml-table{width:100%;border-collapse:collapse;font-size:11px;}
+.xml-table th{position:sticky;top:0;background:var(--panel-head);color:#cfcfcf;text-align:left;padding:6px;border-bottom:1px solid #000;font-weight:600;font-size:10px;text-transform:uppercase;z-index:1;}
+.xml-table td{padding:3px 4px;border-bottom:1px solid var(--border);}
+.xml-table input{width:100%;background:var(--cbg);border:1px solid var(--border);color:var(--text);border-radius:3px;padding:3px 4px;font-size:11px;}
+.xml-table .fname{font-family:monospace;color:#9fd0ff;padding:4px;white-space:nowrap;}
+.xml-table tr.sel{background:#2a3a52;}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:200;}
+.modal{background:#262626;border:1px solid #000;border-radius:8px;max-width:620px;width:92%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px #000c;}
+.modal header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #000;font-weight:600;}
+.modal .body{padding:16px;line-height:1.5;color:#ddd;}
+.modal .body code{background:#111;padding:1px 5px;border-radius:3px;color:#9fd0ff;}
+.modal .body ul{padding-left:18px;}
+.modal .body img{max-width:100%;border:1px solid #333;border-radius:4px;display:block;margin:6px 0;}
+.modal .body textarea{width:100%;height:150px;background:#101010;color:#cfcfcf;border:1px solid #333;border-radius:4px;font-family:monospace;font-size:11px;padding:6px;user-select:text;}
+.modal footer{padding:12px 16px;border-top:1px solid #000;text-align:right;}
+
+/* Status */
+.statusbar{height:24px;display:flex;align-items:center;gap:14px;padding:0 12px;background:#1a1a1a;border-top:1px solid #000;color:#9a9a9a;font-size:11px;flex:none;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="charbox">Personaje:
+    <input id="charName" type="text" value="spritesheet" placeholder="Nombre del personaje">
+  </div>
+  <nav class="menus">
+    <div class="menu">Archivo
+      <div class="menu-list">
+        <div class="mi" data-act="add-pngs">Añadir PNGs</div>
+        <div class="mi" data-act="add-sheet">Añadir SpriteSheet (PNG+XML)</div>
+        <div class="mi" data-act="add-atlas">Añadir Atlas (JSON · .atlas · Adobe Animate)</div>
+        <div class="sep"></div>
+        <div class="mi" data-act="gen-zip">Generar XML (ZIP: PNG+XML)</div>
+        <div class="mi" data-act="gen-files">Exportar PNG + XML sueltos (sin ZIP)</div>
+        <div class="mi" data-act="gen-fla">Convertir a .FLA editable (Adobe Animate)</div>
+        <div class="mi" data-act="gen-json">Generar personaje JSON</div>
+        <div class="mi" data-act="gen-png">Exportar solo PNG</div>
+        <div class="sep"></div>
+        <div class="mi" data-act="clear">Limpiar todo</div>
+      </div>
+    </div>
+    <div class="menu">Editar
+      <div class="menu-list">
+        <div class="mi" data-act="select-all">Seleccionar todo</div>
+        <div class="mi" data-act="clear-sel">Limpiar selección</div>
+        <div class="mi" data-act="clone-sel">Clonar seleccionados</div>
+        <div class="mi" data-act="delete-sel">Eliminar seleccionados</div>
+        <div class="sep"></div>
+        <div class="mi" data-act="set-anim">Poner nombre de animación…</div>
+        <div class="mi" data-act="reorder">Reordenar por animación</div>
+      </div>
+    </div>
+    <div class="menu">Ver
+      <div class="menu-list">
+        <div class="mi" data-act="view-xml">Estructura XML (panel)</div>
+        <div class="mi" data-act="focus-anim">Animación</div>
+      </div>
+    </div>
+    <div class="menu">Ayuda
+      <div class="menu-list"><div class="mi" data-act="help">Cómo funciona</div></div>
+    </div>
+  </nav>
+  <div class="spacer"></div>
+</header>
+
+<div class="toolbar">
+  <button class="btn primary sm" data-act="add-pngs">+ PNGs</button>
+  <button class="btn sm" data-act="add-sheet">+ SpriteSheet</button>
+  <button class="btn sm" data-act="add-atlas">+ Atlas</button>
+  <button class="btn sm" data-act="set-anim">Nombre animación</button>
+  <span style="width:8px"></span>
+  <button class="btn sm" data-act="select-all">Todo</button>
+  <button class="btn sm" data-act="clone-sel">Clonar</button>
+  <button class="btn sm danger" data-act="delete-sel">Eliminar</button>
+  <span class="spacer" style="flex:1"></span>
+  <button class="btn sm toggle" data-act="view-xml" id="btnXml">Estructura XML</button>
+  <button class="btn" data-act="gen-fla" title="Convierte el atlas de Adobe Animate en un .fla editable con sus animaciones y piezas separadas">⤓ .FLA</button>
+  <button class="btn primary" data-act="gen-zip">Generar XML ⤓</button>
+</div>
+
+<div class="app">
+  <aside class="left">
+    <div class="panel-head">Ajustes del sprite</div>
+    <div class="panel-body">
+      <div class="field"><label>Padding</label><input type="number" id="padding" value="2" min="0" max="16"></div>
+      <div class="field"><label>Dígitos de numeración</label>
+        <select id="padWidth">
+          <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+          <option value="3">3</option><option value="4" selected>4 (PsychEngine)</option>
+        </select></div>
+      <div class="field"><label>Ancho máx. hoja (px)</label>
+        <select id="maxWidth"><option value="1024">1024</option><option value="2048">2048</option><option value="4096" selected>4096</option><option value="8192">8192</option></select></div>
+      <label class="check"><input type="checkbox" id="addChar"> Añadir nombre del personaje al prefijo</label>
+      <label class="check"><input type="checkbox" id="trim"> Recortar transparencia (trim)</label>
+      <div class="field"><label>Escala global (%)</label><input type="number" id="scaleAll" value="100" min="10" max="400"></div>
+      <label class="check"><input type="checkbox" id="iconMode"> Modo Icongrid</label>
+      <div class="field"><label>Iconos por fila</label><input type="number" id="iconsPerRow" value="2" min="1" max="16"></div>
+    </div>
+  </aside>
+
+  <main class="center">
+    <div class="grid-wrap">
+      <div id="grid" class="grid"></div>
+      <div id="gridEmpty" class="empty">Sin fotogramas. Usa “+ PNGs” o arrastra imágenes aquí.<br>También puedes importar un SpriteSheet con “+ SpriteSheet”.</div>
+    </div>
+  </main>
+
+  <aside class="right">
+    <div class="right-head">Animación</div>
+    <div class="anim-controls">
+      <div class="row"><select id="animSelect"><option>Sin animaciones</option></select>
+        <button class="btn sm" id="animLinkSel" data-act="anim-link-sel" title="Al activarlo, la animación que elijas aquí selecciona automáticamente sus fotogramas en la cuadrícula">🔗 Seleccionar frames</button></div>
+      <div class="row"><span style="width:30px">FPS</span><input type="number" id="animFps" value="24" min="1" max="120" style="width:70px">
+        <button class="btn primary sm" id="animPlay" data-act="anim-play" style="flex:1">▶ Reproducir</button></div>
+      <div class="row"><span style="width:30px">Zoom</span><input type="range" id="animScale" min="10" max="300" value="100" style="flex:1"><span id="animScaleVal" style="width:44px;text-align:right">100%</span></div>
+    </div>
+    <div class="anim-stage"><canvas id="animCanvas" width="420" height="420"></canvas></div>
+  </aside>
+
+  <aside class="drawer" id="xmlDrawer">
+    <div class="drawer-head">Estructura XML
+      <button class="btn sm" data-act="view-xml">Cerrar ✕</button>
+    </div>
+    <div class="drawer-hint">Cada fila es un fotograma. Edita frameX/Y/W/H, escala y flip. Los nombres importados se conservan tal cual; los nuevos se numeran <code>prefijo + dígitos</code>.</div>
+    <div class="drawer-body">
+      <table class="xml-table"><thead><tr><th>Nombre</th><th>X</th><th>Y</th><th>W</th><th>H</th><th>fX</th><th>fY</th><th>fW</th><th>fH</th><th>Esc</th><th>Flip</th></tr></thead><tbody id="xmlBody"></tbody></table>
+    </div>
+  </aside>
+</div>
+
+<div class="statusbar"><span id="statusText">Listo.</span></div>
+
+<input type="file" id="filePngs" accept="image/*" multiple hidden>
+<input type="file" id="fileSheet" accept=".png,.xml,image/*" multiple hidden>
+<input type="file" id="fileAtlas" accept=".json,.atlas,.png" multiple hidden>
+
+<script>
+'use strict';
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 9);
+const pad = (n, w) => String(n).padStart(w, '0');
+const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+
+function loadImageFromFile(file){
+  return new Promise((res, rej)=>{ const r=new FileReader(); r.onload=()=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=r.result;}; r.onerror=rej; r.readAsDataURL(file); });
+}
+function loadImage(src){ return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;}); }
+function fileToText(file){ return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(file);}); }
+function trailingNum(name){ const m=String(name).match(/(\d+)$/); return m?parseInt(m[1],10):0; }
+function prefixOf(name){ const s=String(name); return s.replace(/\d+$/,'') || s; }
+function setStatus(t){ $('#statusText').textContent = t; }
+
+/* ---------- estado ---------- */
+const state = {
+  charName:'spritesheet',
+  frames:[],            // {id, prefix, origName, img, w, h, src, frameX, frameY, frameW, frameH, scale, flipX, flipY}
+  selected:new Set(),
+  lastSel:null,
+  animLinkSel:false,
+  padWidth:4, padding:2, maxWidth:4096, addChar:false, trim:false, scaleAll:100, iconMode:false, iconsPerRow:2,
+  sheetCanvas:null, drawerOpen:false, playRAF:null,
+};
+const getFrame = id => state.frames.find(f=>f.id===id);
+
+/* ---------- nombres: importados conservan su nombre; nuevos = prefijo+dígitos ---------- */
+function orderedFrames(){
+  const counts={};
+  return state.frames.map(f=>{
+    const pre=(state.addChar && state.charName)? state.charName+' '+f.prefix : f.prefix;
+    const i=counts[pre]||0; counts[pre]=i+1;
+    const name=(f.origName && !state.addChar)? f.origName : pre+pad(i,state.padWidth);
+    return {frame:f, name, prefix:pre, idx:i};
+  });
+}
+/* Agrupa los fotogramas por nombre de animación (up, up miss, idle…) y ordena alfabéticamente */
+function reorderByAnimation(){
+  state.frames.sort((a,b)=> a.prefix.localeCompare(b.prefix, undefined, {numeric:true, sensitivity:'base'}));
+}
+
+/* ---------- importar PNGs sueltos ---------- */
+async function importPNGs(files){
+  const imgs=[...files].filter(f=>f.type.startsWith('image/')||/\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name));
+  for(const f of imgs){
+    const img=await loadImageFromFile(f);
+    state.frames.push({id:uid(), prefix:'anim', origName:null, img, w:img.naturalWidth, h:img.naturalHeight, src:img.src,
+      frameX:0,frameY:0,frameW:img.naturalWidth,frameH:img.naturalHeight,scale:1,flipX:false,flipY:false});
+  }
+  reorderByAnimation(); renderAll(); generateSheet();
+  setStatus(`${imgs.length} imagen(es) añadida(s). Selecciónalas y ponles “Nombre animación”.`);
+}
+
+/* ---------- importar SpriteSheet (PNG+XML) ---------- */
+function parseAtlas(text){
+  const doc=new DOMParser().parseFromString(text,'text/xml');
+  const atlas=doc.querySelector('TextureAtlas');
+  const imagePath=atlas?atlas.getAttribute('imagePath')||'':'';
+  const subs=[...doc.querySelectorAll('SubTexture')].map(s=>({
+    name:s.getAttribute('name')||'',
+    x:+s.getAttribute('x')||0, y:+s.getAttribute('y')||0,
+    w:+s.getAttribute('width')||0, h:+s.getAttribute('height')||0,
+    frameX:+s.getAttribute('frameX')||0, frameY:+s.getAttribute('frameY')||0,
+    frameW:+s.getAttribute('frameWidth')||0, frameH:+s.getAttribute('frameHeight')||0,
+  }));
+  return {imagePath, subtextures:subs};
+}
+async function importSpritesheet(pngFile, xmlFile){
+  const pngImg=await loadImageFromFile(pngFile);
+  const xmlText=await fileToText(xmlFile);
+  const atlas=parseAtlas(xmlText);
+  if(!atlas.subtextures.length){ alert('El XML no contiene SubTextures.'); return; }
+  // 1) recorta cada SubTexture, 2) agrupa por animación (prefijo), 3) ordena por nombre
+  const imported=[];
+  for(const st of atlas.subtextures){
+    const w=st.w||(pngImg.naturalWidth-st.x), h=st.h||(pngImg.naturalHeight-st.y);
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    c.getContext('2d').drawImage(pngImg, st.x, st.y, w, h, 0,0, w, h);
+    const data=c.toDataURL('image/png');
+    const img=await loadImage(data);
+    imported.push({id:uid(), prefix:prefixOf(st.name), origName:st.name, img, w, h, src:data,
+      frameX:st.frameX, frameY:st.frameY, frameW:st.frameW||w, frameH:st.frameH||h, scale:1, flipX:false, flipY:false,
+      _n:trailingNum(st.name)});
+  }
+  // agrupa por animación y dentro de cada animación por su número original (no se renumera a 0000)
+  imported.sort((a,b)=> a.prefix.localeCompare(b.prefix, undefined, {numeric:true, sensitivity:'base'}) || a._n-b._n);
+  imported.forEach(f=>delete f._n);
+  state.frames.push(...imported);
+  reorderByAnimation(); renderAll(); generateSheet();
+  const anims=[...new Set(imported.map(f=>f.prefix))].length;
+  setStatus(`SpriteSheet importado: ${imported.length} fotogramas en ${anims} animaciones (agrupados por nombre).`);
+}
+
+/* ---------- Atlas: TexturePacker/Aseprite JSON · libGDX .atlas ---------- */
+function stripExt(n){ return String(n).replace(/\.[^.]+$/,''); }
+function prefixFromName(n){
+  const b=stripExt(String(n).split('/').pop()||'');
+  const p=b.replace(/[ _-]?\d+$/,'');
+  if(!p && /^\d+$/.test(b)) return 'sprite';
+  return p||b||'anim';
+}
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+
+function parseAtlasJSON(text){
+  let data; try{ data=JSON.parse(String(text).replace(/^\uFEFF/,'')); }catch(e){ throw new Error('El archivo JSON no es válido.'); }
+  const raw=data.frames;
+  let list=[];
+  if(Array.isArray(raw)) list=raw.map(f=>({key:f.filename||f.name||'', d:f}));
+  else if(raw&&typeof raw==='object') list=Object.keys(raw).map(k=>({key:k, d:raw[k]}));
+  else if(data.ATLAS&&Array.isArray(data.ATLAS.SPRITES)) list=data.ATLAS.SPRITES.map(it=>{ const s=(it&&it.SPRITE)||it||{}; return {key:String(s.name!=null?s.name:''), d:s}; });
+  else throw new Error('No se encontró "frames" ni "ATLAS.SPRITES" en el JSON (¿no es un atlas?).');
+  if(!list.length) throw new Error('El JSON no contiene frames.');
+  // animaciones: Aseprite frameTags · animations (Phaser…) · o por nombre de archivo
+  const animOf=new Map();
+  const tags=(data.meta&&data.meta.frameTags)||data.frameTags;
+  if(Array.isArray(tags)&&Array.isArray(raw)){
+    tags.forEach(t=>{ for(let i=+t.from||0;i<=+(t.to??t.from);i++){ const fr=raw[i]; if(fr) animOf.set(fr.filename||'', t.name); } });
+  }
+  const anims=data.animations||(data.meta&&data.meta.animations);
+  if(anims){
+    const put=(nm,fr)=>{ const fn=(typeof fr==='string'?fr:(fr&&(fr.filename||fr.key)))||''; if(nm&&fn) animOf.set(fn,nm); };
+    if(Array.isArray(anims)) anims.forEach(a=>{ const nm=a.key||a.name||''; (a.frames||[]).forEach(fr=>put(nm,fr)); });
+    else Object.keys(anims).forEach(nm=>(anims[nm]||[]).forEach(fr=>put(nm,fr)));
+  }
+  return list.map(({key,d})=>{
+    const fr=d.frame||{x:d.x,y:d.y,w:d.width??d.w,h:d.height??d.h};
+    const rotated=!!d.rotated;
+    const sss=d.spriteSourceSize||{x:0,y:0,w:fr.w,h:fr.h};
+    const src=d.sourceSize||{w:fr.w,h:fr.h};
+    const base=stripExt(key.split('/').pop()||'');
+    let anim=animOf.get(key)||animOf.get(base)||animOf.get(base+'.png');
+    if(!anim){
+      if(/^\d+$/.test(base)){ const folder=key.split('/'); anim=folder.length>1?folder[folder.length-2]:base; }
+      else anim=prefixFromName(base);
+    }
+    return {name:base||'frame', anim:anim||'anim',
+      x:+fr.x||0, y:+fr.y||0, w:+fr.w||0, h:+fr.h||0, rotated, cwFix:false,
+      fx:-((+sss.x)||0), fy:-((+sss.y)||0), fw:+src.w||0, fh:+src.h||0};
+  });
+}
+
+function parseLibGDXAtlas(text){
+  const lines=text.split(/\r?\n/);
+  const regions=[]; let cur=null; let i=0;
+  for(;i<lines.length;i++){ if(lines[i].trim()){ i++; break; } } // 1ª línea no vacía = imagen de página
+  for(;i<lines.length;i++){
+    const raw=lines[i]; if(!raw.trim()) continue;
+    const t=raw.trim();
+    if(!t.includes(':') && !/^\s/.test(raw)){
+      if(cur) regions.push(cur);
+      cur={name:t, rotate:false, x:0,y:0,w:0,h:0, ow:0,oh:0, ox:0,oy:0, index:-1, hasXY:false};
+    } else if(cur && t.includes(':')){
+      const ci=t.indexOf(':'); const k=t.slice(0,ci).trim(); const v=t.slice(ci+1).trim();
+      if(k==='rotate') cur.rotate=/true/i.test(v);
+      else if(k==='xy'){ const p=v.split(','); cur.x=+p[0]||0; cur.y=+p[1]||0; cur.hasXY=true; }
+      else if(k==='size'){ const p=v.split(','); cur.w=+p[0]||0; cur.h=+p[1]||0; }
+      else if(k==='orig'){ const p=v.split(','); cur.ow=+p[0]||0; cur.oh=+p[1]||0; }
+      else if(k==='offset'){ const p=v.split(','); cur.ox=+p[0]||0; cur.oy=+p[1]||0; }
+      else if(k==='index') cur.index=parseInt(v,10);
+    }
+  }
+  if(cur) regions.push(cur);
+  const out=regions.filter(r=>r.hasXY&&r.w>0&&r.h>0).map(r=>{
+    const tw=r.w, th=r.h;                       // tamaño lógico (sin rotar)
+    const nm=r.index>=0? r.name+r.index : r.name;
+    const fw=r.rotate? th: tw, fh=r.rotate? tw: th;  // huella real en la textura
+    const ow=r.ow||tw, oh=r.oh||th;
+    return {name:nm, anim:r.name, x:r.x, y:r.y, w:fw, h:fh, rotated:r.rotate, cwFix:true,
+      fx:-r.ox, fy:-(oh-th-r.oy), fw:ow, fh:oh};
+  });
+  if(!out.length) throw new Error('No se encontraron regiones en el .atlas.');
+  return out;
+}
+
+function extractAtlasRegion(pngImg, r){
+  const w=r.w, h=r.h;
+  if(!r.rotated){
+    const c=document.createElement('canvas'); c.width=Math.max(1,w); c.height=Math.max(1,h);
+    c.getContext('2d').drawImage(pngImg, r.x, r.y, w, h, 0, 0, w, h);
+    return c;
+  }
+  const c=document.createElement('canvas'); c.width=Math.max(1,h); c.height=Math.max(1,w);
+  const ctx=c.getContext('2d');
+  if(r.cwFix){ ctx.translate(c.width, 0); ctx.rotate(Math.PI/2); }   // libGDX/Spine: guardado 90° CCW
+  else { ctx.translate(0, c.height); ctx.rotate(-Math.PI/2); }       // TexturePacker: guardado 90° CW
+  ctx.drawImage(pngImg, r.x, r.y, w, h, 0, 0, w, h);
+  return c;
+}
+
+async function importAtlas(pngFile, metaFile){
+  try{
+    const pngImg=await loadImageFromFile(pngFile);
+    const text=await fileToText(metaFile);
+    const regions=/\.json$/i.test(metaFile.name)? parseAtlasJSON(text) : parseLibGDXAtlas(text);
+    const imported=[];
+    for(const r of regions){
+      const c=extractAtlasRegion(pngImg, r);
+      const data=c.toDataURL('image/png');
+      const img=await loadImage(data);
+      imported.push({id:uid(), prefix:r.anim||prefixFromName(r.name), origName:r.name,
+        img, w:c.width, h:c.height, src:data,
+        frameX:r.fx||0, frameY:r.fy||0, frameW:r.fw||c.width, frameH:r.fh||c.height,
+        scale:1, flipX:false, flipY:false, _n:trailingNum(r.name)});
+    }
+    imported.sort((a,b)=> a.prefix.localeCompare(b.prefix, undefined, {numeric:true, sensitivity:'base'}) || a._n-b._n);
+    // nombres válidos Sparrow (prefijo + dígitos) para PsychEngine; si el original ya lo es, se conserva
+    const groups={};
+    imported.forEach(f=>{ (groups[f.prefix]=groups[f.prefix]||[]).push(f); });
+    Object.keys(groups).forEach(pre=>{
+      const re=new RegExp('^'+escRe(pre)+'\\d+$');
+      groups[pre].forEach((f,i)=>{ if(!re.test(f.origName||'')) f.origName=pre+pad(i, state.padWidth); });
+    });
+    imported.forEach(f=>delete f._n);
+    state.frames.push(...imported);
+    reorderByAnimation(); renderAll(); generateSheet();
+    const anims=[...new Set(imported.map(f=>f.prefix))].length;
+    setStatus(`Atlas importado: ${imported.length} fotogramas en ${anims} animaciones. Míralas en el panel derecho y pulsa “Generar XML” para obtener PNG + Sparrow XML.`);
+  }catch(err){ alert('No se pudo importar el atlas: '+(err&&err.message||err)); }
+}
+
+/* ---------- Adobe Animate: spritemap.json + Animation.json → render de cada animación ---------- */
+const ADOBE_KEYS={ANIMATION:'animation',ATLAS_SPRITE_instance:'atlasSpriteInstance',DecomposedMatrix:'decomposedMatrix',Frames:'frames',framerate:'frameRate',Instance_Name:'instanceName',Layer_name:'layerName',LAYERS:'layers',Matrix3D:'matrix3D',Matrix:'matrix2D',Position:'position',Rotation:'rotation',Scaling:'scaling',SYMBOL_DICTIONARY:'symbolDictionary',SYMBOL_Instance:'symbolInstance',SYMBOL_name:'symbolName',Symbols:'symbols',TIMELINE:'timeline',Layer_type:'layerType',Clipped_by:'clippedBy',blend:'blend',
+  AN:'animation',ASI:'atlasSpriteInstance',BM:'bitmap',C:'color',DU:'duration',E:'elements',FF:'firstFrame',FR:'frames',FRT:'frameRate',I:'index',IN:'instanceName',L:'layers',LN:'layerName',LP:'loop',LT:'layerType',M3D:'matrix3D',MX:'matrix2D',MD:'metadata',N:'name',POS:'position',S:'symbols',SD:'symbolDictionary',SI:'symbolInstance',SN:'symbolName',ST:'symbolType',TL:'timeline',TRP:'transformationPoint',Clpb:'clippedBy',B:'blend',TWN:'tween',tween:'tween'};
+function adobeNorm(d){
+  if(Array.isArray(d)) return d.map(adobeNorm);
+  if(d&&typeof d==='object'){
+    const o={};
+    for(const k in d){
+      const nk=ADOBE_KEYS[k]||k;
+      // el objeto de color se deja con sus claves originales (BM ahí = blueMultiplier, no bitmap)
+      if(nk==='color'&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])) o.color=Object.assign({},d[k]);
+      else o[nk]=adobeNorm(d[k]);
+    }
+    return o;
+  }
+  return d;
+}
+function adobeNum(v,def){ v=+v; return Number.isFinite(v)?v:def; }
+/* matriz afín [a,b,c,d,e,f] (canvas setTransform) desde MX (BetterTextureAtlas, 6 valores), M3D (array 16 o {m00..}) o posición */
+function adobeMatOf(o){
+  if(!o) return [1,0,0,1,0,0];
+  const x=o.matrix2D;
+  if(Array.isArray(x)&&x.length>=6) return [adobeNum(x[0],1),adobeNum(x[1],0),adobeNum(x[2],0),adobeNum(x[3],1),adobeNum(x[4],0),adobeNum(x[5],0)];
+  if(x&&typeof x==='object'&&!Array.isArray(x)&&('a' in x||'tx' in x)) return [adobeNum(x.a,1),adobeNum(x.b,0),adobeNum(x.c,0),adobeNum(x.d,1),adobeNum(x.tx,0),adobeNum(x.ty,0)];
+  const m=o.matrix3D;
+  if(Array.isArray(m)&&m.length>=14) return [adobeNum(m[0],1),adobeNum(m[1],0),adobeNum(m[4],0),adobeNum(m[5],1),adobeNum(m[12],0),adobeNum(m[13],0)];
+  if(m&&typeof m==='object') return [adobeNum(m.m00,1),adobeNum(m.m01,0),adobeNum(m.m10,0),adobeNum(m.m11,1),adobeNum(m.m30,0),adobeNum(m.m31,0)];
+  const p=o.position||(o.decomposedMatrix&&o.decomposedMatrix.position);
+  if(p) return [1,0,0,1,adobeNum(p.x,0),adobeNum(p.y,0)];
+  return [1,0,0,1,0,0];
+}
+function adobeMul(P,C){ return [P[0]*C[0]+P[2]*C[1], P[1]*C[0]+P[3]*C[1], P[0]*C[2]+P[2]*C[3], P[1]*C[2]+P[3]*C[3], P[0]*C[4]+P[2]*C[5]+P[4], P[1]*C[4]+P[3]*C[5]+P[5]]; }
+function adobeKeyAt(layer,f){
+  for(const fr of (layer.frames||[])){ const i=adobeNum(fr.index,0), du=Math.max(1,adobeNum(fr.duration,1)); if(f>=i && f<i+du) return fr; }
+  return null;
+}
+function adobeSymLen(tl){
+  if(!tl) return 0; if(tl._len!=null) return tl._len;
+  let n=0; (tl.layers||[]).forEach(L=>(L.frames||[]).forEach(fr=>{ n=Math.max(n, adobeNum(fr.index,0)+Math.max(1,adobeNum(fr.duration,1))); }));
+  return (tl._len=n);
+}
+function adobeIsMask(L){ const t=String(L.layerType||'').toLowerCase(); return t==='clp'||t==='clipper'||t==='mask'; }
+function adobeIsFolder(L){ const t=String(L.layerType||'').toLowerCase(); return t==='fld'||t==='folder'; }
+/* transformación de color [rm,gm,bm,am, ro,go,bo,ao] (como flash ColorTransform) */
+const CT_ID=[1,1,1,1,0,0,0,0];
+function adobeColorOf(c){
+  if(!c||typeof c!=='object') return null;
+  const g=(...ks)=>{ for(const k of ks){ if(c[k]!=null) return c[k]; } const lk=Object.keys(c); for(const k of ks){ const f=lk.find(x=>x.toLowerCase()===k.toLowerCase()); if(f!=null&&c[f]!=null) return c[f]; } return undefined; };
+  const mode=String(g('M','mode')||'').toLowerCase();
+  if(mode==='ca'||mode==='alpha') return [1,1,1,adobeNum(g('AM','alphaMultiplier'),1),0,0,0,0];
+  if(mode==='ad'||mode==='advanced') return [adobeNum(g('RM','redMultiplier'),1),adobeNum(g('GM','greenMultiplier'),1),adobeNum(g('BM','blueMultiplier'),1),adobeNum(g('AM','alphaMultiplier'),1),
+    adobeNum(g('RO','redOffset'),0),adobeNum(g('GO','greenOffset'),0),adobeNum(g('BO','blueOffset'),0),adobeNum(g('AO','alphaOffset'),0)];
+  if(mode==='t'||mode==='tint'){
+    const tm=adobeNum(g('TM','tintMultiplier'),0); let hex=String(g('TC','tintColor')||'#000000').replace(/^#|^0x/i,'');
+    if(hex.length===3) hex=hex.split('').map(h=>h+h).join('');
+    const v=parseInt(hex.slice(0,6),16)||0;
+    return [1-tm,1-tm,1-tm,1,((v>>16)&255)*tm,((v>>8)&255)*tm,(v&255)*tm,0];
+  }
+  if(mode==='cbrt'||mode==='brightness'){
+    const b=Math.max(-1,Math.min(1,adobeNum(g('BRT','brightness'),0)));
+    return b<0? [1+b,1+b,1+b,1,0,0,0,0] : [1-b,1-b,1-b,1,255*b,255*b,255*b,0];
+  }
+  return null;
+}
+/* P∘C: primero C (hijo) y luego P (padre) */
+function adobeCtMul(P,C){ if(!C) return P; return [P[0]*C[0],P[1]*C[1],P[2]*C[2],P[3]*C[3], C[4]*P[0]+P[4], C[5]*P[1]+P[5], C[6]*P[2]+P[6], C[7]*P[3]+P[7]]; }
+function adobeCtVisible(ct){ return ct[3]>0 || ct[7]>0; }
+/* códigos B de BetterTextureAtlas / nombres → globalCompositeOperation */
+function adobeBlendOp(b){
+  if(b==null||b==='') return null;
+  const s=String(b).toLowerCase();
+  const map={'0':'lighter','add':'lighter','2':'darken','darken':'darken','3':'difference','difference':'difference','4':'destination-out','erase':'destination-out',
+    '5':'hard-light','hardlight':'hard-light','8':'lighten','lighten':'lighten','9':'multiply','multiply':'multiply','11':'overlay','overlay':'overlay','12':'screen','screen':'screen','14':'difference','subtract':'difference'};
+  return map[s]||null;
+}
+const R3=v=>Math.round(v*1000)/1000;
+/* recorre el timeline en el fotograma f y acumula {n:sprite, m:matriz, ct:color, st:pila de máscaras/fusiones} de atrás hacia delante */
+function adobeCollect(env, tl, f, M, ct, st, out, depth, extraAge){
+  if(!tl||depth>48) return;
+  const layers=tl.layers||[];
+  const maskCache=new Map();
+  // Animate exporta las capas de DELANTE hacia ATRÁS → se pintan en orden inverso (como Starling/FlxAnimate)
+  for(let li=layers.length-1; li>=0; li--){
+    const L=layers[li]; if(!L||adobeIsMask(L)||adobeIsFolder(L)) continue;
+    const fr=adobeKeyAt(L,f); if(!fr) continue;
+    let lst=st;
+    // capa enmascarada: Clpb = nombre de la capa máscara (se busca la más cercana por encima)
+    if(L.clippedBy!=null){
+      let mi=-1;
+      for(let k=li-1;k>=0;k--){ if(layers[k]&&layers[k].layerName===L.clippedBy&&adobeIsMask(layers[k])){ mi=k; break; } }
+      if(mi<0) mi=layers.findIndex(x=>x&&x.layerName===L.clippedBy&&adobeIsMask(x));
+      if(mi>=0){
+        let mk=maskCache.get(mi);
+        if(mk===undefined){
+          const ML=layers[mi], mfr=adobeKeyAt(ML,f);
+          if(!mfr) mk=null; // sin fotograma en la máscara → se ve sin recortar
+          else{
+            const md=[]; adobeCollect(env,{layers:[Object.assign({},ML,{layerType:'normal',clippedBy:null})]},f,M,CT_ID,[],md,depth+1,extraAge);
+            mk={t:'mask', draws:md.filter(d=>env.sprites[d.n]), sig:''};
+            mk.sig='m'+JSON.stringify(mk.draws.map(d=>[d.n,d.m.map(R3)]));
+          }
+          maskCache.set(mi,mk);
+        }
+        if(mk&&mk.draws.length) lst=st.concat([mk]);  // máscara vacía → se ve sin recortar (igual que FlxAnimate)
+      }
+    }
+    let fct=ct; const fc=adobeColorOf(fr.color); if(fc) fct=adobeCtMul(ct,fc);
+    if(!adobeCtVisible(fct)) continue;
+    const fop=adobeBlendOp(fr.blend); if(fop) lst=lst.concat([{t:'blend',op:fop,sig:'b'+fop}]);
+    for(const el of adobeTweenElems(L,fr,f)){
+      if(!el) continue;
+      if(el.atlasSpriteInstance){ const a=el.atlasSpriteInstance; out.push({n:String(a.name), m:adobeMul(M,adobeMatOf(a)), ct:fct, st:lst}); continue; }
+      const si=el.symbolInstance; if(!si) continue;
+      const m=adobeMul(M,adobeMatOf(si));
+      const sct=adobeCtMul(fct, adobeColorOf(si.color));
+      if(!adobeCtVisible(sct)) continue;
+      let sst=lst; const op=adobeBlendOp(si.blend); if(op) sst=lst.concat([{t:'blend',op,sig:'b'+op}]);
+      if(si.bitmap&&si.bitmap.name!=null){ out.push({n:String(si.bitmap.name), m:adobeMul(m,adobeMatOf(si.bitmap)), ct:sct, st:sst}); continue; }
+      const sym=env.syms[si.symbolName];
+      if(!sym){ if(env.sprites[si.symbolName]) out.push({n:String(si.symbolName), m, ct:sct, st:sst}); continue; }
+      const len=adobeSymLen(sym.timeline); if(!len) continue;
+      const ff=Math.max(0,adobeNum(si.firstFrame,0)|0), age=f-adobeNum(fr.index,0)+(extraAge||0);
+      const st0=String(si.symbolType||'').toLowerCase();
+      let lp=String(si.loop||'LP').toLowerCase().replace(/\s+/g,'');
+      const rev=/^(lpr|por|loopreverse|playoncereverse)$/.test(lp);     // bucle / una vez al revés
+      if(rev) lp=lp.startsWith('p')?'po':'lp';
+      let cf;
+      if(st0==='b'||st0==='button') cf=0;                       // botón: estado "Up"
+      else if(lp==='sf'||lp==='singleframe') cf=Math.min(ff,len-1);
+      else if(lp==='po'||lp==='playonce') cf=rev?Math.max(ff-age,0):Math.min(ff+age,len-1);
+      else cf=rev?(((ff-age)%len)+len)%len:(ff+age)%len;
+      cf=Math.max(0,Math.min(len-1,cf));
+      adobeCollect(env, sym.timeline, cf, m, sct, sst, out, depth+1, 0);
+    }
+  }
+}
+/* ---- interpolación de tweens clásicos (BetterTextureAtlas sin "bake tweens": clave TWN) ---- */
+function adobeEase(tw,t){
+  const cv=tw&&(tw.CV||tw.curve);
+  if(Array.isArray(cv)&&cv.length>=4){
+    const P=cv.map(p=>({x:adobeNum(p.x,0),y:adobeNum(p.y,0)}));
+    for(let s=0;s+3<P.length;s+=3){
+      const a=P[s],b=P[s+1],c=P[s+2],d=P[s+3];
+      if(t<a.x||t>d.x) continue;
+      const bz=(u,p0,p1,p2,p3)=>{const v=1-u; return v*v*v*p0+3*v*v*u*p1+3*v*u*u*p2+u*u*u*p3;};
+      let lo=0,hi=1,u=0.5; for(let k=0;k<30;k++){ u=(lo+hi)/2; if(bz(u,a.x,b.x,c.x,d.x)<t) lo=u; else hi=u; }
+      return bz(u,a.y,b.y,c.y,d.y);
+    }
+    return t;
+  }
+  const e=Math.max(-100,Math.min(100,adobeNum(tw&&(tw.ES!=null?tw.ES:tw.ease),0)))/100;
+  return t+e*t*(1-t);
+}
+function adobeDecomp(m){ return {sx:Math.hypot(m[0],m[1]), sy:Math.hypot(m[2],m[3]), ky:Math.atan2(m[1],m[0]), kx:Math.atan2(-m[2],m[3])}; }
+function adobeAngDelta(d,rt,times){
+  while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
+  rt=String(rt||'auto').toLowerCase(); times=Math.max(0,adobeNum(times,0)|0);
+  if(rt==='cw'||rt==='clockwise'){ if(d<0) d+=2*Math.PI; d+=2*Math.PI*times; }
+  else if(rt==='ccw'||rt==='counter-clockwise'||rt==='counterclockwise'){ if(d>0) d-=2*Math.PI; d-=2*Math.PI*times; }
+  return d;
+}
+function adobeLerpMat(A,B,t,trp,tw){
+  const da=adobeDecomp(A), db=adobeDecomp(B), L=(x,y)=>x+(y-x)*t;
+  const rt=tw&&(tw.RT||tw.rotate), rtt=tw&&(tw.RTT!=null?tw.RTT:tw.rotateTimes);
+  const sx=L(da.sx,db.sx), sy=L(da.sy,db.sy);
+  const ky=da.ky+adobeAngDelta(db.ky-da.ky,rt,rtt)*t, kx=da.kx+adobeAngDelta(db.kx-da.kx,rt,rtt)*t;
+  const a=sx*Math.cos(ky), b=sx*Math.sin(ky), c=-sy*Math.sin(kx), d=sy*Math.cos(kx);
+  const px=trp?trp.x:0, py=trp?trp.y:0;
+  const ax=A[0]*px+A[2]*py+A[4], ay=A[1]*px+A[3]*py+A[5], bx=B[0]*px+B[2]*py+B[4], by=B[1]*px+B[3]*py+B[5];
+  const X=L(ax,bx), Y=L(ay,by);
+  return [a,b,c,d, X-(a*px+c*py), Y-(b*px+d*py)];
+}
+function adobeTweenElems(L,fr,f){
+  const els=fr.elements||[]; const tw=fr.tween;
+  if(!tw||typeof tw!=='object') return els;
+  const tp=String(tw.TP||tw.type||'MT').toLowerCase();
+  if(tp!=='mt'&&tp!=='motion') return els;          // motion object / IK: se mantiene el fotograma clave
+  const i0=adobeNum(fr.index,0), du=Math.max(1,adobeNum(fr.duration,1));
+  const nx=(L.frames||[]).find(x=>adobeNum(x.index,0)===i0+du);
+  if(!nx||!(nx.elements||[]).length) return els;
+  const t=adobeEase(tw,(f-i0)/du); if(!(t>0)) return els;
+  return els.map((el,k)=>{
+    const e2=nx.elements[k]; if(!el||!e2) return el;
+    if(el.symbolInstance&&e2.symbolInstance&&el.symbolInstance.symbolName===e2.symbolInstance.symbolName){
+      const A=el.symbolInstance, B=e2.symbolInstance;
+      const trp=A.transformationPoint?{x:adobeNum(A.transformationPoint.x,0),y:adobeNum(A.transformationPoint.y,0)}:null;
+      const m=adobeLerpMat(adobeMatOf(A),adobeMatOf(B),t,trp,tw);
+      const ca=adobeColorOf(A.color)||CT_ID, cb=adobeColorOf(B.color)||CT_ID; const c=ca.map((v,j)=>v+(cb[j]-v)*t);
+      const si=Object.assign({},A,{matrix2D:m,matrix3D:null,color:{M:'AD',RM:c[0],GM:c[1],BM:c[2],AM:c[3],RO:c[4],GO:c[5],BO:c[6],AO:c[7]}});
+      return {symbolInstance:si};
+    }
+    if(el.atlasSpriteInstance&&e2.atlasSpriteInstance&&String(el.atlasSpriteInstance.name)===String(e2.atlasSpriteInstance.name)){
+      const m=adobeLerpMat(adobeMatOf(el.atlasSpriteInstance),adobeMatOf(e2.atlasSpriteInstance),t,null,tw);
+      return {atlasSpriteInstance:Object.assign({},el.atlasSpriteInstance,{matrix2D:m,matrix3D:null})};
+    }
+    return el;
+  });
+}
+/* piezas y símbolos referenciados que no existen (p.ej. falta spritemap2) */
+function adobeMissing(animData, sprites, syms){
+  const miss=new Set(), missSym=new Set();
+  const walk=tl=>(tl&&tl.layers||[]).forEach(L=>(L.frames||[]).forEach(fr=>(fr.elements||[]).forEach(el=>{
+    if(!el) return;
+    if(el.atlasSpriteInstance){ const n=String(el.atlasSpriteInstance.name); if(!sprites[n]) miss.add(n); }
+    const si=el.symbolInstance; if(!si) return;
+    if(si.bitmap&&si.bitmap.name!=null){ if(!sprites[String(si.bitmap.name)]) miss.add(String(si.bitmap.name)); return; }
+    if(si.symbolName!=null&&!syms[si.symbolName]&&!sprites[si.symbolName]) missSym.add(String(si.symbolName));
+  })));
+  walk(animData.animation&&animData.animation.timeline);
+  Object.values(syms).forEach(s=>walk(s.timeline));
+  return {miss:[...miss], missSym:[...missSym]};
+}
+/* caja de un dibujo (recortada por sus máscaras) */
+function adobeQuadBB(c,m){
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(const [px,py] of [[0,0],[c.width,0],[0,c.height],[c.width,c.height]]){
+    const X=m[0]*px+m[2]*py+m[4], Y=m[1]*px+m[3]*py+m[5];
+    if(X<x0)x0=X; if(X>x1)x1=X; if(Y<y0)y0=Y; if(Y>y1)y1=Y;
+  }
+  return {x0,y0,x1,y1};
+}
+function adobeDrawBB(env,d){
+  const b=adobeQuadBB(env.sprites[d.n],d.m);
+  for(const s of d.st){
+    if(s.t==='blend'&&s.op==='destination-out') return null;
+    if(s.t!=='mask') continue;
+    if(!s.bb){ s.bb={x0:Infinity,y0:Infinity,x1:-Infinity,y1:-Infinity}; for(const md of s.draws){ const q=adobeQuadBB(env.sprites[md.n],md.m); s.bb.x0=Math.min(s.bb.x0,q.x0); s.bb.y0=Math.min(s.bb.y0,q.y0); s.bb.x1=Math.max(s.bb.x1,q.x1); s.bb.y1=Math.max(s.bb.y1,q.y1); } }
+    b.x0=Math.max(b.x0,s.bb.x0); b.y0=Math.max(b.y0,s.bb.y0); b.x1=Math.min(b.x1,s.bb.x1); b.y1=Math.min(b.y1,s.bb.y1);
+  }
+  return (b.x1>b.x0&&b.y1>b.y0)?b:null;
+}
+/* pieza con color aplicado (tinte/brillo/avanzado) — se cachea */
+function adobeTinted(env,n,ct){
+  const src=env.sprites[n];
+  if(ct[0]===1&&ct[1]===1&&ct[2]===1&&!ct[4]&&!ct[5]&&!ct[6]&&!ct[7]) return {img:src, a:Math.max(0,Math.min(1,ct[3]))};
+  const key=n+'|'+ct.map(R3).join(',');
+  let c=env.tint.get(key);
+  if(!c){
+    c=document.createElement('canvas'); c.width=src.width; c.height=src.height;
+    const x=c.getContext('2d'); x.drawImage(src,0,0);
+    try{
+      const id=x.getImageData(0,0,c.width,c.height), p=id.data;
+      for(let i=0;i<p.length;i+=4){ p[i]=p[i]*ct[0]+ct[4]; p[i+1]=p[i+1]*ct[1]+ct[5]; p[i+2]=p[i+2]*ct[2]+ct[6]; p[i+3]=p[i+3]*ct[3]+ct[7]; }
+      x.putImageData(id,0,0);
+    }catch(_){ c=src; }
+    env.tint.set(key,c);
+  }
+  return {img:c,a:1};
+}
+function adobePaint(env,ctx,d,bx,by,plain){
+  const m=d.m; const t=plain?{img:env.sprites[d.n],a:1}:adobeTinted(env,d.n,d.ct);
+  if(!(t.a>0)) return;
+  ctx.setTransform(m[0],m[1],m[2],m[3],m[4]-bx,m[5]-by); ctx.globalAlpha=t.a; ctx.drawImage(t.img,0,0);
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1;
+}
+/* pinta la lista agrupando por máscara / modo de fusión (grupos anidados en lienzos temporales) */
+function adobeRenderList(env,ctx,draws,level,bx,by,W,H){
+  let i=0;
+  while(i<draws.length){
+    const d=draws[i];
+    if(d.st.length>level){
+      const g=d.st[level]; let j=i+1;
+      while(j<draws.length&&draws[j].st.length>level&&draws[j].st[level]===g) j++;
+      const tc=document.createElement('canvas'); tc.width=W; tc.height=H; const tx=tc.getContext('2d');
+      tx.imageSmoothingEnabled=true; tx.imageSmoothingQuality='high';
+      adobeRenderList(env,tx,draws.slice(i,j),level+1,bx,by,W,H);
+      if(g.t==='mask'){
+        const mc=document.createElement('canvas'); mc.width=W; mc.height=H; const mx=mc.getContext('2d');
+        for(const md of g.draws) adobePaint(env,mx,md,bx,by,true);
+        tx.globalCompositeOperation='destination-in'; tx.drawImage(mc,0,0); tx.globalCompositeOperation='source-over';
+        ctx.drawImage(tc,0,0);
+      }else{
+        ctx.globalCompositeOperation=g.op||'source-over'; ctx.drawImage(tc,0,0); ctx.globalCompositeOperation='source-over';
+      }
+      i=j;
+    }else{ adobePaint(env,ctx,d,bx,by,false); i++; }
+  }
+}
+function adobeLabels(tl){
+  const len=adobeSymLen(tl); const map=new Map();
+  (tl&&tl.layers||[]).forEach(L=>(L.frames||[]).forEach(fr=>{ const n=fr.name!=null?String(fr.name).trim():''; if(n){ const i=adobeNum(fr.index,0); if(!map.has(i)) map.set(i,n); } }));
+  const st=[...map.keys()].sort((a,b)=>a-b);
+  return st.map((s,k)=>({name:map.get(s), start:s, end:k+1<st.length?st[k+1]:len})).filter(l=>l.end>l.start);
+}
+/* ¿hay más de un símbolo/sprite visible a la vez en el timeline raíz? (personaje por piezas) */
+function adobeOverlaps(tl, syms){
+  const len=Math.min(adobeSymLen(tl),5000);
+  for(let t=0;t<len;t++){
+    const s=new Set();
+    for(const L of (tl.layers||[])){
+      if(adobeIsMask(L)) continue; const fr=adobeKeyAt(L,t); if(!fr) continue;
+      for(const el of (fr.elements||[])){ const si=el&&el.symbolInstance; if(si&&syms[si.symbolName]) s.add(si.symbolName); else if(el&&(el.atlasSpriteInstance||si)) s.add('\u0000'); }
+    }
+    if(s.size>1) return true;
+  }
+  return false;
+}
+/* lista de animaciones: etiquetas del timeline raíz · símbolos usados por el raíz · raíz entera · todo el diccionario */
+function adobeAnimList(anim, syms){
+  const I=[1,0,0,1,0,0], out=[];
+  const tl=anim&&anim.timeline;
+  if(tl&&(tl.layers||[]).length){
+    const labs=adobeLabels(tl);
+    if(labs.length) return labs.map(l=>({name:l.name, tl, start:l.start, end:l.end, M:I}));
+    const entries=[]; (tl.layers||[]).forEach(L=>(L.frames||[]).forEach(fr=>entries.push(fr)));
+    entries.sort((a,b)=>adobeNum(a.index,0)-adobeNum(b.index,0));
+    const refs=[], mats=new Map(); let direct=false;
+    entries.forEach(fr=>(fr.elements||[]).forEach(el=>{
+      if(!el) return; if(el.atlasSpriteInstance) direct=true;
+      const si=el.symbolInstance; if(si&&syms[si.symbolName]&&!mats.has(si.symbolName)){ mats.set(si.symbolName, adobeMatOf(si)); refs.push(si.symbolName); }
+    }));
+    const rootLen=adobeSymLen(tl);
+    const whole=()=>{
+      // raíz de 1 fotograma con símbolos animados dentro → se alarga hasta el símbolo más largo
+      let L=rootLen;
+      if(rootLen<=1) refs.forEach(n=>{ L=Math.max(L, adobeSymLen(syms[n].timeline)); });
+      return {name:anim.name||anim.symbolName||'animation', tl, start:0, end:Math.min(L,2000), M:I, fixed:rootLen<=1};
+    };
+    if(!refs.length || adobeOverlaps(tl,syms)) return [whole()];
+    if(refs.length===1&&!direct){
+      const sym=syms[refs[0]]; const labs2=adobeLabels(sym.timeline);
+      if(labs2.length) return labs2.map(l=>({name:l.name, tl:sym.timeline, start:l.start, end:l.end, M:mats.get(refs[0])}));
+    }
+    if(direct) out.push(whole());
+    refs.forEach(n=>{ const t=syms[n].timeline; out.push({name:n, tl:t, start:0, end:adobeSymLen(t), M:mats.get(n)}); });
+    if(out.length) return out;
+  }
+  Object.keys(syms).forEach(n=>{ const t=syms[n].timeline; out.push({name:n, tl:t, start:0, end:adobeSymLen(t), M:I}); });
+  return out;
+}
+function pickPngFor(pngs, metaName, wanted){
+  const base=n=>stripExt(String(n).split('/').pop()).toLowerCase();
+  return pngs.find(p=>wanted && base(p.name)===base(wanted))
+      || pngs.find(p=>base(p.name)===base(metaName))
+      || (pngs.length===1?pngs[0]:null);
+}
+const tick0=()=>new Promise(r=>setTimeout(r,0));
+
+async function importAdobeAnimate(spritemaps, animData, pngs){
+  try{
+    setStatus('Adobe Animate: leyendo spritemap…'); await tick0();
+    // 1) recortes de la(s) spritemap(s)
+    const sprites={};
+    for(let k=0;k<spritemaps.length;k++){
+      const sm=spritemaps[k]; const want=(sm.data.meta&&sm.data.meta.image)||'';
+      const png=pickPngFor(pngs, sm.name, want) || pngs[k] || null;
+      if(!png) throw new Error(`Falta el PNG de ${sm.name}${want?' ('+want+')':''}.`);
+      const img=await loadImageFromFile(png);
+      for(const it of sm.data.ATLAS.SPRITES){
+        const s=(it&&it.SPRITE)||it||{};
+        const r={x:+s.x||0,y:+s.y||0,w:+s.w||0,h:+s.h||0,rotated:!!s.rotated,cwFix:false};
+        if(r.w>0&&r.h>0) sprites[String(s.name)]=extractAtlasRegion(img,r);
+      }
+    }
+    // 2) símbolos + lista de animaciones
+    const syms={};
+    ((animData.symbolDictionary&&animData.symbolDictionary.symbols)||[]).forEach(s=>{ if(s&&s.symbolName!=null&&s.timeline) syms[s.symbolName]=s; });
+    const env={sprites, syms, tint:new Map()};
+    const lost=adobeMissing(animData, sprites, syms);
+    state.adobeSrc={animData, sprites, syms};
+    const list=adobeAnimList(animData.animation||null, syms);
+    if(!list.length) throw new Error('El Animation.json no contiene timeline ni símbolos.');
+    // 3) pasada 1: listas de dibujo + caja global (todas las animaciones comparten origen → sin temblores)
+    const rendered=[]; let gx0=Infinity,gy0=Infinity,gx1=-Infinity,gy1=-Infinity, total=0;
+    const MAXF=3000;
+    for(const a of list){
+      const frames=[]; let any=false;
+      for(let t=a.start; t<a.end && total<MAXF; t++, total++){
+        const raw=[]; adobeCollect(env, a.tl, a.fixed?0:t, a.M, CT_ID, [], raw, 0, a.fixed?t:0);
+        const draws=raw.filter(d=>sprites[d.n] && Math.abs(d.m[4])<1e6 && Math.abs(d.m[5])<1e6 && Math.abs(d.m[0])+Math.abs(d.m[1])+Math.abs(d.m[2])+Math.abs(d.m[3])>1e-6);
+        let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+        for(const d of draws){
+          const q=adobeDrawBB(env,d); if(!q) continue;
+          if(q.x0<x0)x0=q.x0; if(q.x1>x1)x1=q.x1; if(q.y0<y0)y0=q.y0; if(q.y1>y1)y1=q.y1;
+        }
+        const bb=(x1>x0&&y1>y0)?{x0,y0,x1,y1}:null;
+        if(bb){ any=true; gx0=Math.min(gx0,x0); gy0=Math.min(gy0,y0); gx1=Math.max(gx1,x1); gy1=Math.max(gy1,y1); }
+        frames.push({draws,bb});
+      }
+      if(any) rendered.push({name:String(a.name||'anim').trim()||'anim', frames});
+    }
+    if(!rendered.length) throw new Error('No hay fotogramas visibles. ¿Los nombres de sprite del Animation.json coinciden con los de spritemap.json?');
+    gx0=Math.floor(gx0); gy0=Math.floor(gy0); gx1=Math.ceil(gx1); gy1=Math.ceil(gy1);
+    const GW=Math.max(1,gx1-gx0), GH=Math.max(1,gy1-gy0);
+    // 4) pasada 2: render (fotogramas idénticos se reutilizan)
+    const cache=new Map(), imported=[]; let done=0;
+    for(const r of rendered){
+      for(const fr of r.frames){
+        const key=fr.bb? JSON.stringify(fr.draws.map(d=>[d.n,d.m.map(R3),d.ct.map(R3),d.st.map(x=>x.sig)])) : '∅';
+        let e=cache.get(key);
+        if(!e){
+          let bx=gx0,by=gy0,bw=1,bh=1;
+          if(fr.bb){ bx=Math.floor(fr.bb.x0); by=Math.floor(fr.bb.y0); bw=Math.max(1,Math.ceil(fr.bb.x1)-bx); bh=Math.max(1,Math.ceil(fr.bb.y1)-by); }
+          const c=document.createElement('canvas'); c.width=bw; c.height=bh;
+          const ctx=c.getContext('2d'); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+          adobeRenderList(env,ctx,fr.draws,0,bx,by,bw,bh);
+          const src=c.toDataURL('image/png'); const img=await loadImage(src);
+          e={img,src,w:bw,h:bh,fx:fr.bb?-(bx-gx0):0,fy:fr.bb?-(by-gy0):0}; cache.set(key,e);
+        }
+        imported.push({id:uid(), prefix:r.name, origName:null, img:e.img, w:e.w, h:e.h, src:e.src,
+          frameX:e.fx, frameY:e.fy, frameW:GW, frameH:GH, scale:1, flipX:false, flipY:false});
+        if(++done%25===0){ setStatus(`Adobe Animate: renderizando ${done}/${total} fotogramas…`); await tick0(); }
+      }
+    }
+    const fps=adobeNum(animData.metadata&&animData.metadata.frameRate,0);
+    if(fps>0) $('#animFps').value=Math.round(fps);
+    state.frames.push(...imported);
+    reorderByAnimation(); renderAll(); generateSheet();
+    try{ $('#animSelect').value=rendered[0].name; stopPlay(); renderAnimFrame(); }catch(_){}
+    setStatus(`Adobe Animate importado: ${rendered.length} animación(es), ${imported.length} fotogramas (${cache.size} únicos), ${Object.keys(sprites).length} piezas${fps>0?', '+Math.round(fps)+' FPS':''}. Elige la animación a la derecha y ▶; “Generar XML” → PNG + XML Sparrow.`);
+    if(total>=MAXF) alert(`Aviso: se limitaron a ${MAXF} fotogramas en total.`);
+    if(lost.miss.length||lost.missSym.length){
+      const ex=a=>a.slice(0,8).join(', ')+(a.length>8?'…':'');
+      const nums=lost.miss.map(Number).filter(Number.isFinite);
+      let msg='⚠ Faltan piezas: algunas animaciones saldrán incompletas.\n\n';
+      if(lost.miss.length) msg+=`• ${lost.miss.length} sprite(s) que no están en ninguna spritemap cargada (ej.: ${ex(lost.miss)}).\n`;
+      if(lost.missSym.length) msg+=`• ${lost.missSym.length} símbolo(s) que no están en Animation.json (ej.: ${ex(lost.missSym)}).\n`;
+      msg+=`\nCargadas: ${spritemaps.map(x=>x.name).join(', ')} (${Object.keys(sprites).length} piezas).\n`;
+      if(lost.miss.length) msg+='\nBetterTextureAtlas/Animate parte la spritemap en varias páginas cuando no cabe: busca en la carpeta exportada spritemap2.json + spritemap2.png (y 3, 4…) y selecciónalos TODOS a la vez junto con Animation.json.';
+      if(lost.missSym.length) msg+='\nSi existe una carpeta LIBRARY, vuelve a exportar con la opción de símbolos incluidos (inline symbols) activada.';
+      alert(msg);
+      setStatus(`Adobe Animate importado con avisos: faltan ${lost.miss.length} pieza(s)${nums.length?' (p.ej. '+Math.min(...nums)+'–'+Math.max(...nums)+')':''} y ${lost.missSym.length} símbolo(s). Sube también spritemap2/3… si existen.`);
+    }
+  }catch(err){ console.error(err); alert('No se pudo importar Adobe Animate: '+(err&&err.message||err)); setStatus('Error al importar Adobe Animate.'); }
+}
+
+/* ---------- Exportar a .FLA editable (Adobe Animate · formato XFL comprimido) ---------- */
+const FLA_COLORS=['#4F80FF','#FF4F4F','#4FFF4F','#FF4FFF','#4FFFFF','#FFFF4F','#9933CC','#FF800A','#808080','#00CC99'];
+const flaNum=v=>{ v=+v; if(!Number.isFinite(v)) return '0'; const r=Math.round(v*1e6)/1e6; return String(Object.is(r,-0)?0:r); };
+const flaAttr=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+function flaItemID(){ const h=()=>Math.floor(Math.random()*0x100000000).toString(16).padStart(8,'0'); return h()+'-'+h(); }
+function flaMatrixXML(m){
+  if(!m) return '';
+  const [a,b,c,d,tx,ty]=m; let at='';
+  if(Math.abs(a-1)>1e-9) at+=` a="${flaNum(a)}"`; if(Math.abs(b)>1e-9) at+=` b="${flaNum(b)}"`;
+  if(Math.abs(c)>1e-9) at+=` c="${flaNum(c)}"`; if(Math.abs(d-1)>1e-9) at+=` d="${flaNum(d)}"`;
+  if(Math.abs(tx)>1e-9) at+=` tx="${flaNum(tx)}"`; if(Math.abs(ty)>1e-9) at+=` ty="${flaNum(ty)}"`;
+  return `<matrix><Matrix${at}/></matrix>`;
+}
+function flaColorXML(ct){
+  if(!ct) return '';
+  const k=['redMultiplier','greenMultiplier','blueMultiplier','alphaMultiplier','redOffset','greenOffset','blueOffset','alphaOffset'];
+  let at=''; for(let i=0;i<8;i++){ const def=i<4?1:0; if(Math.abs(ct[i]-def)>1e-6) at+=` ${k[i]}="${flaNum(i<4?ct[i]:Math.round(ct[i]))}"`; }
+  return at?`<color><Color${at}/></color>`:'';
+}
+const FLA_BLEND={'0':'add','1':'alpha','2':'darken','3':'difference','4':'erase','5':'hardlight','6':'invert','7':'layer','8':'lighten','9':'multiply','11':'overlay','12':'screen','14':'subtract',
+  add:'add',alpha:'alpha',darken:'darken',difference:'difference',erase:'erase',hardlight:'hardlight',invert:'invert',layer:'layer',lighten:'lighten',multiply:'multiply',overlay:'overlay',screen:'screen',subtract:'subtract'};
+function flaLoopName(lp){
+  const s=String(lp||'LP').toLowerCase().replace(/\s+/g,'');
+  return ({lp:'loop',loop:'loop',po:'play once',playonce:'play once',sf:'single frame',singleframe:'single frame',lpr:'loop reverse',loopreverse:'loop reverse',por:'play once reverse',playoncereverse:'play once reverse'})[s]||'loop';
+}
+function flaSymType(st){ const s=String(st||'').toLowerCase(); return (s==='mc'||s==='movieclip'||s==='movie clip')?'movie clip':(s==='b'||s==='button')?'button':'graphic'; }
+
+/* modelo → XML de un timeline */
+function flaTimelineXML(name, layers){
+  let x=`<DOMTimeline name="${flaAttr(name)}"><layers>`;
+  layers.forEach((L,li)=>{
+    let at=` name="${flaAttr(L.name||('Layer '+(li+1)))}" color="${FLA_COLORS[li%FLA_COLORS.length]}"`;
+    if(li===0) at+=' current="true" isSelected="true"';
+    if(L.type==='mask') at+=' layerType="mask" locked="true"';
+    else if(L.type==='folder') at+=' layerType="folder"';
+    if(L.parent!=null&&L.parent>=0) at+=` parentLayerIndex="${L.parent}"`+(L.masked?' locked="true"':'');
+    if(L.type==='folder'){ x+=`<DOMLayer${at}/>`; return; }
+    x+=`<DOMLayer${at}><frames>`;
+    // fotogramas contiguos desde 0 (los huecos se rellenan con claves vacías)
+    const frs=[...(L.frames||[])].sort((a,b)=>a.index-b.index); let cur=0; const out=[];
+    for(const fr of frs){ if(fr.index<cur) continue; if(fr.index>cur) out.push({index:cur,duration:fr.index-cur,elements:[]}); out.push(fr); cur=fr.index+Math.max(1,fr.duration); }
+    if(!out.length) out.push({index:0,duration:1,elements:[]});
+    for(const fr of out){
+      let fa=` index="${fr.index}"`; if(fr.duration>1) fa+=` duration="${fr.duration}"`;
+      let inner='';
+      if(fr.tween){
+        const tw=fr.tween; fa+=' tweenType="motion" motionTweenSnap="true" keyMode="22017"';
+        const rt=String(tw.rotate||'auto').toLowerCase();
+        if(rt==='cw'||rt==='ccw'||rt==='none'){ fa+=` motionTweenRotate="${rt}"`; if(tw.times>0) fa+=` motionTweenRotateTimes="${tw.times|0}"`; }
+        if(tw.scale===false) fa+=' motionTweenScale="false"';
+        if(tw.curve&&tw.curve.length>=4){
+          fa+=' hasCustomEase="true"';
+          inner+='<tweens><CustomEase target="all">'+tw.curve.map(p=>`<Point x="${flaNum(p.x)}" y="${flaNum(p.y)}"/>`).join('')+'</CustomEase></tweens>';
+        }else if(tw.ease) fa+=` acceleration="${Math.round(Math.max(-100,Math.min(100,tw.ease)))}"`;
+      }else fa+=' keyMode="9728"';
+      if(fr.label) fa+=` name="${flaAttr(fr.label)}" labelType="name"`;
+      let els='';
+      for(const e of (fr.elements||[])){
+        if(e.kind==='bmp'){ els+=`<DOMBitmapInstance libraryItemName="${flaAttr(e.item)}">${flaMatrixXML(e.m)}</DOMBitmapInstance>`; continue; }
+        let ea=` libraryItemName="${flaAttr(e.item)}"`;
+        if(e.instName) ea+=` name="${flaAttr(e.instName)}"`;
+        if(e.st==='graphic'){ ea+=` symbolType="graphic" loop="${e.loop||'loop'}"`; if(e.ff>0) ea+=` firstFrame="${e.ff|0}"`; }
+        else if(e.st==='button') ea+=' symbolType="button"';
+        if(e.blend&&e.st==='movie clip') ea+=` blendMode="${e.blend}"`;
+        const tp=e.trp?`<transformationPoint><Point x="${flaNum(e.trp.x)}" y="${flaNum(e.trp.y)}"/></transformationPoint>`:'';
+        els+=`<DOMSymbolInstance${ea}>${flaMatrixXML(e.m)}${tp}${flaColorXML(e.ct)}</DOMSymbolInstance>`;
+      }
+      x+=`<DOMFrame${fa}>${inner}<elements>${els}</elements></DOMFrame>`;
+    }
+    x+='</frames></DOMLayer>';
+  });
+  return x+'</layers></DOMTimeline>';
+}
+
+/* bitmap → bin/*.dat (formato sin pérdida de Animate: ARGB premultiplicado + zlib en trozos) */
+async function flaZlib(bytes){
+  if(typeof CompressionStream!=='undefined'){
+    try{ const out=new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))); return new Uint8Array(await out.arrayBuffer()); }catch(e){}
+  }
+  // respaldo: zlib con bloques "stored"
+  const n=bytes.length, blocks=Math.max(1,Math.ceil(n/65535)), out=new Uint8Array(2+n+blocks*5+4); let p=0;
+  out[p++]=0x78; out[p++]=0x01;
+  for(let i=0;i<blocks;i++){ const s=i*65535, len=Math.min(65535,n-s); out[p++]=(i===blocks-1)?1:0; out[p++]=len&255; out[p++]=len>>8; out[p++]=(~len)&255; out[p++]=((~len)>>8)&255; out.set(bytes.subarray(s,s+len),p); p+=len; }
+  let a=1,b=0; for(let i=0;i<n;i++){ a=(a+bytes[i])%65521; b=(b+a)%65521; }
+  out[p++]=(b>>8)&255; out[p++]=b&255; out[p++]=(a>>8)&255; out[p++]=a&255;
+  return out.subarray(0,p);
+}
+async function flaBitmapDat(cv){
+  const w=cv.width, h=cv.height; const id=cv.getContext('2d').getImageData(0,0,w,h).data;
+  const raw=new Uint8Array(w*h*4);
+  for(let i=0;i<w*h;i++){
+    let r=id[i*4], g=id[i*4+1], b=id[i*4+2], a=id[i*4+3];
+    if(a!==255){ r=Math.floor(r*a/256); g=Math.floor(g*a/256); b=Math.floor(b*a/256); }
+    if(a!==0&&a!==255) a=a+1;
+    raw[i*4]=a; raw[i*4+1]=r; raw[i*4+2]=g; raw[i*4+3]=b;
+  }
+  const z=await flaZlib(raw);
+  const head=new DataView(new ArrayBuffer(26));
+  head.setUint8(0,3); head.setUint8(1,5); head.setUint16(2,w*4,true); head.setUint16(4,w,true); head.setUint16(6,h,true);
+  head.setUint32(8,0,true); head.setUint32(12,w*20,true); head.setUint32(16,0,true); head.setUint32(20,h*20,true);
+  head.setUint8(24,1); head.setUint8(25,1);
+  const nChunks=Math.ceil(z.length/2048), out=new Uint8Array(26+z.length+nChunks*2+2); out.set(new Uint8Array(head.buffer),0);
+  let p=26; for(let s=0;s<z.length;s+=2048){ const len=Math.min(2048,z.length-s); out[p++]=len&255; out[p++]=len>>8; out.set(z.subarray(s,s+len),p); p+=len; }
+  out[p++]=0; out[p++]=0;
+  return out;
+}
+
+/* organiza la biblioteca: Partes (bitmaps + piezas fijas) · Animaciones (usadas por el símbolo principal) · Sub-animaciones (por animación) */
+const FLA_DIR={parts:'Partes', bmps:'Partes/Bitmaps', pieces:'Partes/Piezas', anims:'Animaciones', subs:'Sub-animaciones'};
+function flaOrganize(model, rootName){
+  const byName=new Map(model.symbols.map(s=>[s.name,s]));
+  const kids=new Map(), len=new Map();
+  for(const s of model.symbols){
+    const k=new Set(); let n=0;
+    for(const L of s.layers) for(const fr of (L.frames||[])){ n=Math.max(n,fr.index+Math.max(1,fr.duration)); for(const e of (fr.elements||[])) if(e.kind==='sym'&&byName.has(e.item)) k.add(e.item); }
+    kids.set(s.name,k); len.set(s.name,n);
+  }
+  // pieza = 1 fotograma y solo contiene bitmaps u otras piezas
+  const partMemo=new Map();
+  const isPart=(n,seen=new Set())=>{
+    if(partMemo.has(n)) return partMemo.get(n); if(seen.has(n)) return false; seen.add(n);
+    const r=n!==rootName && (len.get(n)||0)<=1 && [...kids.get(n)].every(c=>isPart(c,seen));
+    partMemo.set(n,r); return r;
+  };
+  const anims=[...(kids.get(rootName)||[])];
+  const animSet=new Set(anims);
+  // dueños de cada símbolo (qué animaciones lo usan, directa o indirectamente)
+  const owners=new Map();
+  for(const a of anims){
+    const st=[...kids.get(a)], seen=new Set();
+    while(st.length){ const c=st.pop(); if(seen.has(c)) continue; seen.add(c); if(!owners.has(c)) owners.set(c,new Set()); owners.get(c).add(a); kids.get(c).forEach(x=>st.push(x)); }
+  }
+  const clean=s=>String(s).replace(/[\/\\:*?"<>|]+/g,'-').trim()||'_';
+  const leaf=n=>String(n).split('/').map(clean).join('/');   // conserva subcarpetas originales
+  const ren=new Map();
+  for(const s of model.symbols){
+    const n=s.name; let dir;
+    if(n===rootName) continue;
+    if(animSet.has(n)) dir=FLA_DIR.anims;
+    else if(isPart(n)) dir=FLA_DIR.pieces;
+    else{
+      const o=owners.get(n);
+      dir=FLA_DIR.subs+'/'+(!o||!o.size?'Sin usar':o.size===1?clean([...o][0]):'Compartidas');
+    }
+    ren.set(n, dir+'/'+leaf(n));
+  }
+  // nombres únicos
+  const used=new Set([rootName.toLowerCase()]);
+  for(const [k,v] of ren){ let x=v, i=2; while(used.has(x.toLowerCase())) x=v+' ('+(i++)+')'; used.add(x.toLowerCase()); ren.set(k,x); }
+  for(const s of model.symbols){
+    if(ren.has(s.name)) s.name=ren.get(s.name);
+    for(const L of s.layers) for(const fr of (L.frames||[])) for(const e of (fr.elements||[])) if(e.kind==='sym'&&ren.has(e.item)) e.item=ren.get(e.item);
+  }
+  for(const L of model.scene) for(const fr of (L.frames||[])) for(const e of (fr.elements||[])) if(e.kind==='sym'&&ren.has(e.item)) e.item=ren.get(e.item);
+  // orden: principal, animaciones, sub-animaciones, piezas
+  const rank=n=>n===rootName?0:n.startsWith(FLA_DIR.anims+'/')?1:n.startsWith(FLA_DIR.subs+'/')?2:3;
+  model.symbols.sort((a,b)=>rank(a.name)-rank(b.name)||a.name.localeCompare(b.name,undefined,{numeric:true}));
+  model.stats={anims:anims.length, subs:model.symbols.filter(s=>rank(s.name)===2).length, pieces:model.symbols.filter(s=>rank(s.name)===3).length};
+  return model;
+}
+
+/* Adobe Animate (Animation.json ya normalizado) → modelo FLA */
+function flaModelFromAdobe(src){
+  const {animData, sprites, syms}=src;
+  const usedBmp=new Set(); const stCount={};
+  const bmpName=n=>{ usedBmp.add(String(n)); return FLA_DIR.bmps+'/'+String(n)+'.png'; };
+  const convTL=(tl)=>{
+    const layers=(tl&&tl.layers)||[];
+    return layers.map((L,li)=>{
+      const type=adobeIsMask(L)?'mask':adobeIsFolder(L)?'folder':'normal';
+      let parent=null, masked=false;
+      if(L.clippedBy!=null){
+        for(let k=li-1;k>=0;k--){ if(layers[k]&&layers[k].layerName===L.clippedBy&&adobeIsMask(layers[k])){ parent=k; break; } }
+        if(parent==null){ const k=layers.findIndex(x=>x&&x.layerName===L.clippedBy&&adobeIsMask(x)); if(k>=0) parent=k; }
+        masked=parent!=null;
+      }
+      const pl=L.PL!=null?L.PL:L.Parent_layer;
+      if(parent==null&&pl!=null){ const k=layers.findIndex(x=>x&&x.layerName===pl&&adobeIsFolder(x)); if(k>=0&&k<li) parent=k; }
+      const frames=(L.frames||[]).map(fr=>{
+        const fc=adobeColorOf(fr.color);
+        let tween=null; const tw=fr.tween;
+        if(tw&&typeof tw==='object'){
+          const tp=String(tw.TP||tw.type||'MT').toLowerCase();
+          if(tp==='mt'||tp==='motion'){
+            const cv=tw.CV||tw.curve;
+            tween={ease:adobeNum(tw.ES!=null?tw.ES:tw.ease,0), rotate:tw.RT||tw.rotate, times:adobeNum(tw.RTT!=null?tw.RTT:tw.rotateTimes,0),
+              scale:(tw.SL!=null?tw.SL:tw.scale)!==false&&(tw.SL!=null?tw.SL:tw.scale)!=='false',
+              curve:Array.isArray(cv)?cv.map(p=>({x:adobeNum(p.x,0),y:adobeNum(p.y,0)})):null};
+          }
+        }
+        const elements=[];
+        for(const el of (fr.elements||[])){
+          if(!el) continue;
+          if(el.atlasSpriteInstance){ const n=String(el.atlasSpriteInstance.name); if(sprites[n]) elements.push({kind:'bmp',item:bmpName(n),m:adobeMatOf(el.atlasSpriteInstance)}); continue; }
+          const si=el.symbolInstance; if(!si) continue;
+          const m=adobeMatOf(si);
+          if(si.bitmap&&si.bitmap.name!=null){ const n=String(si.bitmap.name); if(sprites[n]) elements.push({kind:'bmp',item:bmpName(n),m:adobeMul(m,adobeMatOf(si.bitmap))}); continue; }
+          if(!syms[si.symbolName]){ if(sprites[si.symbolName]) elements.push({kind:'bmp',item:bmpName(si.symbolName),m}); continue; }
+          const st=flaSymType(si.symbolType); stCount[si.symbolName]=stCount[si.symbolName]||{}; stCount[si.symbolName][st]=(stCount[si.symbolName][st]||0)+1;
+          let ct=adobeColorOf(si.color); if(fc) ct=adobeCtMul(fc, ct||CT_ID);
+          const trp=si.transformationPoint?{x:adobeNum(si.transformationPoint.x,0),y:adobeNum(si.transformationPoint.y,0)}:null;
+          elements.push({kind:'sym',item:String(si.symbolName),m,st,loop:flaLoopName(si.loop),ff:Math.max(0,adobeNum(si.firstFrame,0)|0),ct,
+            blend:si.blend!=null?FLA_BLEND[String(si.blend).toLowerCase()]||null:null, trp, instName:si.instanceName||''});
+        }
+        return {index:Math.max(0,adobeNum(fr.index,0)|0), duration:Math.max(1,adobeNum(fr.duration,1)|0), label:fr.name!=null?String(fr.name).trim():'', tween, elements};
+      });
+      return {name:L.layerName, type, parent, masked, frames};
+    });
+  };
+  const symbols=[];
+  for(const n of Object.keys(syms)) symbols.push({name:n, layers:convTL(syms[n].timeline)});
+  const an=animData.animation||{};
+  let rootName=String(an.symbolName||an.name||'Animacion'); while(syms[rootName]) rootName+=' (raiz)';
+  let rootLayers=convTL(an.timeline);
+  if(!rootLayers.length) rootLayers=[{name:'Layer_1',type:'normal',parent:null,frames:[]}];
+  symbols.push({name:rootName, layers:rootLayers, type:'graphic', root:true});
+  symbols.forEach(s=>{ if(s.type) return; const c=stCount[s.name]||{}; s.type=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'graphic'; });
+  const rootLen=Math.max(1,adobeSymLen(an.timeline));
+  const sti=an.STI||an.StageInstance; const stiM=sti&&sti.symbolInstance?adobeMatOf(sti.symbolInstance):[1,0,0,1,0,0];
+  const labels=adobeLabels(an.timeline||{layers:[]});
+  const scene=[];
+  if(labels.length) scene.push({name:'Etiquetas',type:'normal',parent:null,frames:labels.map(l=>({index:l.start,duration:l.end-l.start,label:l.name,elements:[]}))});
+  scene.push({name:'Personaje',type:'normal',parent:null,frames:[{index:0,duration:rootLen,elements:[{kind:'sym',item:rootName,m:stiM,st:'graphic',loop:'loop',ff:0}]}]});
+  const bitmaps=[...usedBmp].map(n=>({name:FLA_DIR.bmps+'/'+n+'.png', canvas:sprites[n]}));
+  const md=animData.metadata||{};
+  return flaOrganize({name:rootName, w:adobeNum(md.W!=null?md.W:md.width,1280)||1280, h:adobeNum(md.H!=null?md.H:md.height,720)||720,
+    fps:adobeNum(md.frameRate,24)||24, bg:/^#[0-9a-f]{6}$/i.test(md.BGC||'')?md.BGC:'#FFFFFF', bitmaps, symbols, scene}, rootName);
+}
+
+/* fotogramas sueltos (Sparrow, PNGs…) → una animación = un símbolo gráfico */
+async function flaModelFromFrames(){
+  const ord=orderedFrames(); const groups=new Map(); ord.forEach(o=>{ if(!groups.has(o.prefix)) groups.set(o.prefix,[]); groups.get(o.prefix).push(o.frame); });
+  const bmpBySrc=new Map(), bitmaps=[];
+  const bmpFor=f=>{
+    let n=bmpBySrc.get(f.src);
+    if(!n){ n=FLA_DIR.bmps+'/frame'+String(bitmaps.length).padStart(4,'0')+'.png'; const c=document.createElement('canvas'); c.width=f.img.naturalWidth||f.w; c.height=f.img.naturalHeight||f.h; c.getContext('2d').drawImage(f.img,0,0); bitmaps.push({name:n,canvas:c}); bmpBySrc.set(f.src,n); }
+    return n;
+  };
+  const symbols=[], scene=[]; let t=0; const labF=[], chF=[];
+  for(const [pre,frs] of groups){
+    const frames=frs.map((f,i)=>{
+      const s=(f.scale||1)*(state.scaleAll||100)/100, iw=(f.img.naturalWidth||f.w), ih=(f.img.naturalHeight||f.h);
+      const sx=(f.flipX?-1:1)*s*(f.w/iw), sy=(f.flipY?-1:1)*s*(f.h/ih);
+      const x0=-(f.frameX||0)*s+(f.flipX?f.w*s:0), y0=-(f.frameY||0)*s+(f.flipY?f.h*s:0);
+      return {index:i,duration:1,elements:[{kind:'bmp',item:bmpFor(f),m:[sx,0,0,sy,x0,y0]}]};
+    });
+    const nm=FLA_DIR.anims+'/'+safeName(pre,'anim');
+    symbols.push({name:nm,type:'graphic',layers:[{name:'Layer_1',type:'normal',parent:null,frames}]});
+    labF.push({index:t,duration:frs.length,label:pre,elements:[]});
+    chF.push({index:t,duration:frs.length,elements:[{kind:'sym',item:nm,m:[1,0,0,1,0,0],st:'graphic',loop:'play once',ff:0}]});
+    t+=frs.length;
+  }
+  scene.push({name:'Etiquetas',type:'normal',parent:null,frames:labF},{name:'Personaje',type:'normal',parent:null,frames:chF});
+  const fps=+$('#animFps').value||24;
+  return {name:safeName(state.charName,'personaje'), w:1280, h:720, fps, bg:'#FFFFFF', bitmaps, symbols, scene, stats:{anims:symbols.length,subs:0,pieces:0}};
+}
+
+/* modelo → archivos del .fla */
+async function flaBuildFiles(model, onProgress){
+  const enc=s=>new TextEncoder().encode(s); const ts=Math.floor(Date.now()/1000);
+  const files=[], hrefs=new Set();
+  const uniqHref=(base)=>{ let h=base, k=2; while(hrefs.has(h.toLowerCase())) h=base.replace(/(\.\w+)$/,` (${k++})$1`); hrefs.add(h.toLowerCase()); return h; };
+  const fileSafe=n=>String(n).split('/').map(p=>p.replace(/[\\:*?"<>|\x00-\x1f]+/g,'_').replace(/^\.+|\s+$/g,'')||'_').join('/');
+  const folders=new Set(); const addFolders=n=>{ const p=String(n).split('/'); for(let i=1;i<p.length;i++) folders.add(p.slice(0,i).join('/')); };
+  // bitmaps
+  let media=''; let k=0;
+  for(const b of model.bitmaps){
+    addFolders(b.name);
+    const href=uniqHref(fileSafe(b.name));
+    const png=await canvasPNGBytes(b.canvas); const dat=await flaBitmapDat(b.canvas);
+    const datName=`M ${++k} ${ts}.dat`;
+    files.push({name:'LIBRARY/'+href, bytes:png},{name:'bin/'+datName, bytes:dat});
+    media+=`<DOMBitmapItem name="${flaAttr(b.name)}" itemID="${flaItemID()}" sourceExternalFilepath="./LIBRARY/${flaAttr(href)}" sourceLastImported="${ts}" externalFileSize="${png.length}" allowSmoothing="true" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" quality="50" href="${flaAttr(href)}" bitmapDataHRef="${flaAttr(datName)}" frameRight="${b.canvas.width*20}" frameBottom="${b.canvas.height*20}"/>`;
+    if(onProgress&&k%20===0) await onProgress(`bitmaps ${k}/${model.bitmaps.length}`);
+  }
+  // símbolos
+  let incl='';
+  for(const s of model.symbols){
+    addFolders(s.name);
+    const href=uniqHref(fileSafe(s.name)+'.xml'); const id=flaItemID();
+    const typ=s.type==='graphic'?' symbolType="graphic"':s.type==='button'?' symbolType="button"':'';
+    const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="${flaAttr(s.name)}" itemID="${id}"${typ} lastModified="${ts}"><timeline>${flaTimelineXML(s.name.split('/').pop(), s.layers)}</timeline></DOMSymbolItem>`;
+    files.push({name:'LIBRARY/'+href, bytes:enc(xml)});
+    incl+=`<Include href="${flaAttr(href)}" itemID="${id}"${s.type==='graphic'?' itemIcon="1"':''} loadImmediate="false" lastModified="${ts}"/>`;
+  }
+  const fold=[...folders].sort().map(f=>`<DOMFolderItem name="${flaAttr(f)}" itemID="${flaItemID()}" isExpanded="true"/>`).join('');
+  const doc=`<?xml version="1.0" encoding="UTF-8"?>\n<DOMDocument xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" currentTimeline="1" xflVersion="2.2" creatorInfo="FNF SpriteForge" platform="Windows" versionInfo="Saved by FNF SpriteForge" majorVersion="13" buildNumber="" nextSceneIdentifier="2" playOptionsPlayLoop="false" playOptionsPlayPages="false" playOptionsPlayFrameActions="false" autoSaveHasPrompted="true" backgroundColor="${model.bg}" width="${Math.round(model.w)}" height="${Math.round(model.h)}" frameRate="${flaNum(model.fps)}">`+
+    (fold?`<folders>${fold}</folders>`:'')+(media?`<media>${media}</media>`:'')+(incl?`<symbols>${incl}</symbols>`:'')+
+    `<timelines>${flaTimelineXML('Scene 1', model.scene)}</timelines></DOMDocument>`;
+  files.unshift({name:'DOMDocument.xml', bytes:enc(doc)});
+  return files;
+}
+
+let flaBusy=false;
+async function exportFLA(){
+  if(flaBusy) return; flaBusy=true;
+  try{
+    let model, from;
+    if(state.adobeSrc){ model=flaModelFromAdobe(state.adobeSrc); from='atlas de Adobe Animate'; }
+    else if(state.frames.length){
+      if(!confirm('No hay un atlas de Adobe Animate importado.\n\nSe creará un .FLA con una animación por símbolo (un bitmap por fotograma, sin piezas separadas).\n¿Continuar?')) return;
+      model=await flaModelFromFrames(); from='fotogramas';
+    } else { alert('Importa primero un atlas de Adobe Animate (+ Atlas: spritemap1.png + spritemap1.json + Animation.json).'); return; }
+    setStatus('Creando .FLA…'); await tick0();
+    const files=await flaBuildFiles(model, async m=>{ setStatus('Creando .FLA: '+m+'…'); await tick0(); });
+    const name=safeName(state.charName&&!state.adobeSrc?state.charName:model.name,'personaje');
+    const zip=await makeZip(files);
+    const fla=new Blob([zip],{type:'application/octet-stream'});
+    try{ downloadBlob(fla, name+'.fla'); }catch(e){}
+    saveToWorkspace(name+'.fla', bytesToBase64(new Uint8Array(await fla.arrayBuffer())), true);
+    const nS=model.symbols.length, nB=model.bitmaps.length, st=model.stats||{};
+    const html=`<div class="modal-bg" id="flaModal"><div class="modal"><header>${esc(name)}.fla <button class="btn sm" id="flaX">✕</button></header>
+      <div class="body"><p>Proyecto de <b>Adobe Animate</b> creado desde el ${from}:</p>
+      <ul style="margin:6px 0 10px 18px;line-height:1.6"><li>Biblioteca organizada en carpetas:
+        <div style="font-family:monospace;font-size:12px;background:#111;border:1px solid #333;border-radius:4px;padding:6px 8px;margin:4px 0;line-height:1.5">
+        📁 Animaciones <span style="color:#9a9a9a">(${st.anims??nS} — una por animación)</span><br>
+        📁 Sub-animaciones <span style="color:#9a9a9a">(${st.subs??0} — dentro, una carpeta por animación + Compartidas)</span><br>
+        📁 Partes<br>&nbsp;&nbsp;&nbsp;📁 Bitmaps <span style="color:#9a9a9a">(${nB} imágenes)</span><br>&nbsp;&nbsp;&nbsp;📁 Piezas <span style="color:#9a9a9a">(${st.pieces??0} símbolos fijos)</span><br>
+        🎬 ${esc(model.name)} <span style="color:#9a9a9a">(símbolo principal)</span></div></li>
+      <li><b>${nS}</b> símbolos con sus capas, fotogramas clave, máscaras, colores y tweens</li>
+      <li>Símbolo principal <b>${esc(model.name)}</b> con las etiquetas de cada animación; en la Escena 1 hay una instancia para previsualizar</li></ul>
+      <p style="color:#9a9a9a;font-size:12px">Ábrelo con Adobe Animate (CS6/CC o superior): Archivo → Abrir. Para volver a exportarlo a atlas: clic derecho en el símbolo principal → <i>Generar textura de atlas</i> (o BetterTextureAtlas).</p>
+      <p style="color:#9fd0ff;font-size:12px">Guardado también en el workspace (<code>/exports/</code>).</p></div>
+      <footer><button class="btn primary" id="flaDl">⤓ Descargar .fla</button><button class="btn" id="flaC">Cerrar</button></footer></div></div>`;
+    document.body.insertAdjacentHTML('beforeend',html);
+    const close=()=>$('#flaModal')?.remove();
+    $('#flaX').onclick=close; $('#flaC').onclick=close; $('#flaDl').onclick=()=>downloadBlob(fla,name+'.fla');
+    setStatus(`Generado ${name}.fla: ${nS} símbolos, ${nB} piezas.`);
+  }catch(err){ console.error(err); alert('No se pudo crear el .FLA: '+(err&&err.message||err)); setStatus('Error al crear el .FLA.'); }
+  finally{ flaBusy=false; }
+}
+
+/* clasifica los archivos elegidos/soltados y llama al importador adecuado */
+async function importAtlasFiles(fileList){
+  const files=[...fileList];
+  const isImg=f=>(f.type||'').startsWith('image/')||/\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name);
+  const pngs=files.filter(f=>/\.png$/i.test(f.name));
+  const xml=files.find(f=>/\.xml$/i.test(f.name));
+  const atlasF=files.find(f=>/\.atlas$/i.test(f.name));
+  const spritemaps=[], otherJson=[]; let animData=null;
+  for(const jf of files.filter(f=>/\.json$/i.test(f.name))){
+    let d; try{ d=JSON.parse(String(await fileToText(jf)).replace(/^\uFEFF/,'')); }catch(e){ alert(`“${jf.name}” no es un JSON válido.`); return; }
+    if(d&&d.ATLAS&&Array.isArray(d.ATLAS.SPRITES)) spritemaps.push({name:jf.name, data:d, file:jf});
+    else if(d&&(d.AN||d.ANIMATION||d.SD||d.SYMBOL_DICTIONARY)) animData=adobeNorm(d);
+    else otherJson.push(jf);
+  }
+  if(animData&&spritemaps.length){
+    if(!pngs.length){ alert('Falta el PNG de la spritemap (spritemap1.png).'); return; }
+    return importAdobeAnimate(spritemaps, animData, pngs);
+  }
+  if(animData){ alert('Has subido el Animation.json, pero falta spritemap1.json y spritemap1.png. Selecciona los 3 archivos a la vez.'); return; }
+  if(spritemaps.length){
+    const sm=spritemaps[0]; const png=pickPngFor(pngs, sm.name, sm.data.meta&&sm.data.meta.image);
+    if(!png){ alert('Falta el PNG de la spritemap.'); return; }
+    setStatus('Spritemap sin Animation.json: se importan las piezas sueltas (añade Animation.json para obtener las animaciones montadas).');
+    return importAtlas(png, sm.file);
+  }
+  if(pngs.length&&xml) return importSpritesheet(pickPngFor(pngs, xml.name)||pngs[0], xml);
+  const meta=otherJson[0]||atlasF;
+  if(pngs.length&&meta) return importAtlas(pickPngFor(pngs, meta.name)||pngs[0], meta);
+  const imgs=files.filter(isImg);
+  if(imgs.length) return importPNGs(imgs);
+  alert('Formatos: imágenes sueltas · PNG+XML (Sparrow) · PNG+JSON (TexturePacker/Aseprite) · PNG+.atlas (libGDX) · Adobe Animate (spritemap1.png + spritemap1.json + Animation.json).');
+}
+
+/* ---------- trim ---------- */
+function trimBounds(img){
+  const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight;
+  const ctx=c.getContext('2d'); ctx.drawImage(img,0,0);
+  let data; try{ data=ctx.getImageData(0,0,c.width,c.height).data; }catch(e){ return null; }
+  let minX=c.width,minY=c.height,maxX=-1,maxY=-1;
+  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){ if(data[(y*c.width+x)*4+3]>0){ if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y; } }
+  if(maxX<0) return null;
+  return {x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1};
+}
+/* tamaño de vista previa (no depende del packing) */
+function previewSize(f){
+  const s=(f.scale||1)*(state.scaleAll/100);
+  return {w:Math.max(1,Math.round((f.frameW||f.w)*s)), h:Math.max(1,Math.round((f.frameH||f.h)*s))};
+}
+
+/* ---------- generar hoja ---------- */
+const SHEET_MAX=16384, SHEET_AREA=16384*16384;
+function generateSheet(){
+  state.sheetCanvas=null;
+  if(!state.frames.length) return;
+  const padPx=state.padding, scaleAll=state.scaleAll/100;
+  // fotogramas idénticos (misma imagen/escala/flip) se empaquetan UNA vez y comparten rectángulo
+  const uniq=[], byKey=new Map();
+  const items=state.frames.map(f=>{
+    const s=(f.scale||1)*scaleAll;
+    let bb=null;
+    if(state.trim){ if(f._bbSrc!==f.src){ f._bb=trimBounds(f.img); f._bbSrc=f.src; } bb=f._bb; }
+    const sx=bb?bb.x:0, sy=bb?bb.y:0, sw=bb?bb.w:f.w, sh=bb?bb.h:f.h;
+    const dw=Math.max(1,Math.round(sw*s)), dh=Math.max(1,Math.round(sh*s));
+    const key=f.src+'|'+s+'|'+(f.flipX?1:0)+(f.flipY?1:0)+'|'+(bb?1:0);
+    let u=byKey.get(key);
+    if(u===undefined){ u=uniq.length; uniq.push({f,sx,sy,sw,sh,dw,dh}); byKey.set(key,u); }
+    return {f,u,s,sx,sy,dw,dh};
+  });
+  const pos={}; let W=1,H=1;
+  if(state.iconMode){
+    const cols=Math.max(1,state.iconsPerRow|0); let x=0,y=0,rowH=0,col=0;
+    uniq.forEach((it,i)=>{
+      if(col>=cols){ col=0; x=0; y+=rowH+padPx; rowH=0; }
+      pos[i]={x:x+padPx,y:y+padPx}; x+=it.dw+padPx; rowH=Math.max(rowH,it.dh); col++;
+      W=Math.max(W,pos[i].x+it.dw+padPx); H=Math.max(H,pos[i].y+it.dh+padPx);
+    });
+  } else {
+    const arr=uniq.map((it,i)=>({it,i})).sort((a,b)=>b.it.dh-a.it.dh||b.it.dw-a.it.dw);
+    const pack=(maxW)=>{
+      let x=0,y=0,rowH=0,w=1,h=1; const ps={};
+      for(const {it,i} of arr){
+        if(x+it.dw+padPx>maxW && x>0){ x=0; y+=rowH+padPx; rowH=0; }
+        ps[i]={x:x+padPx,y:y+padPx}; x+=it.dw+padPx; rowH=Math.max(rowH,it.dh);
+        w=Math.max(w,ps[i].x+it.dw+padPx); h=Math.max(h,ps[i].y+it.dh+padPx);
+      }
+      return {ps,w,h};
+    };
+    let r=pack(Math.max(64,state.maxWidth|0||4096));
+    // si la hoja sale demasiado alta (los navegadores no pueden crear/exportar lienzos tan grandes) se ensancha sola
+    if(r.h>SHEET_MAX||r.w*r.h>SHEET_AREA){
+      let area=0; uniq.forEach(it=>area+=(it.dw+padPx)*(it.dh+padPx));
+      let tryW=Math.max(state.maxWidth|0, Math.ceil(Math.sqrt(area*1.15)));
+      for(let k=0;k<6;k++){
+        const r2=pack(Math.min(SHEET_MAX,tryW));
+        if(r2.w*r2.h<r.w*r.h || r.h>SHEET_MAX) r=r2;
+        if(r.h<=SHEET_MAX && r.w*r.h<=SHEET_AREA) break;
+        tryW=Math.ceil(tryW*1.25);
+      }
+    }
+    Object.assign(pos,r.ps); W=r.w; H=r.h;
+  }
+  state.sheetTooBig = (W>SHEET_MAX||H>SHEET_MAX||W*H>SHEET_AREA);
+  if(state.sheetTooBig) setStatus(`⚠ La hoja mide ${W}×${H}px: demasiado grande para el navegador. Baja la “Escala”, activa Trim o borra fotogramas.`);
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
+  uniq.forEach((it,i)=>{
+    const p=pos[i]; it.x=p.x; it.y=p.y;
+    ctx.save();
+    ctx.translate(p.x+it.dw/2, p.y+it.dh/2);
+    ctx.scale(it.f.flipX?-1:1, it.f.flipY?-1:1);
+    ctx.drawImage(it.f.img, it.sx, it.sy, it.sw, it.sh, -it.dw/2, -it.dh/2, it.dw, it.dh);
+    ctx.restore();
+  });
+  items.forEach(it=>{
+    const f=it.f, U=uniq[it.u];
+    f._x=U.x; f._y=U.y; f._dw=it.dw; f._dh=it.dh;
+    f._fx=Math.round((f.frameX||0)*it.s)-Math.round(it.sx*it.s);
+    f._fy=Math.round((f.frameY||0)*it.s)-Math.round(it.sy*it.s);
+    f._fw=Math.max(1,Math.round((f.frameW||f.w)*it.s));
+    f._fh=Math.max(1,Math.round((f.frameH||f.h)*it.s));
+  });
+  state.sheetUnique=uniq.length;
+  state.sheetCanvas=cv;
+}
+
+/* ---------- XML ---------- */
+function generateXML(){
+  generateSheet();
+  const ord=orderedFrames();
+  let xml=`<?xml version="1.0" encoding="utf-8"?>\n<TextureAtlas imagePath="${esc(state.charName||'spritesheet')}.png">\n`;
+  ord.forEach(o=>{
+    const f=o.frame;
+    xml+=`\t<SubTexture name="${esc(o.name)}" x="${f._x}" y="${f._y}" width="${f._dw}" height="${f._dh}" frameX="${f._fx??f.frameX}" frameY="${f._fy??f.frameY}" frameWidth="${f._fw??f.frameW}" frameHeight="${f._fh??f.frameH}"/>\n`;
+  });
+  return xml+`</TextureAtlas>\n`;
+}
+
+/* ---------- JSON personaje ---------- */
+function generateJSON(){
+  const ord=orderedFrames(); const groups={};
+  ord.forEach(o=>{ (groups[o.prefix]=groups[o.prefix]||[]).push(o); });
+  const anims=Object.keys(groups).map(pre=>({anim:pre,name:pre,fps:(+$('#animFps').value||24),loop:false,indices:[],offsets:[0,0]}));
+  return JSON.stringify({animations:anims,image:`characters/${state.charName||'spritesheet'}`,scale:1,
+    position:[0,0],camera_position:[0,0],flip_x:false,antialiasing:true,
+    healthicon:(state.charName||'face').toLowerCase(),sing_duration:4},null,2);
+}
+
+/* ---------- ZIP ---------- */
+const crcTable=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcTable[(c^b[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+async function deflateRaw(bytes){
+  if(typeof CompressionStream==='undefined') return null;
+  try{
+    const cs=new CompressionStream('deflate-raw');
+    const out=new Response(new Blob([bytes]).stream().pipeThrough(cs));
+    return new Uint8Array(await out.arrayBuffer());
+  }catch(e){ return null; }
+}
+/* ZIP estándar (como el de Windows/7-Zip): DEFLATE, fecha válida, atributos de archivo DOS,
+   flag UTF-8 sólo si el nombre lleva tildes/ñ */
+async function makeZip(files){
+  const enc=s=>new TextEncoder().encode(s); const parts=[]; const central=[]; let offset=0;
+  const now=new Date();
+  const dosT=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+  const dosD=((Math.max(1980,now.getFullYear())-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+  for(const f of files){
+    const nameB=enc(f.name); const utf=/[^\x20-\x7e]/.test(f.name)?0x0800:0;
+    const data=f.bytes; const crc=crc32(data);
+    let comp=await deflateRaw(data), method=8;
+    if(!comp||comp.length>=data.length){ comp=data; method=0; }
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,utf,true); lh.setUint16(8,method,true);
+    lh.setUint16(10,dosT,true); lh.setUint16(12,dosD,true); lh.setUint32(14,crc,true);
+    lh.setUint32(18,comp.length,true); lh.setUint32(22,data.length,true); lh.setUint16(26,nameB.length,true); lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer), nameB, comp);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,utf,true); ch.setUint16(10,method,true);
+    ch.setUint16(12,dosT,true); ch.setUint16(14,dosD,true); ch.setUint32(16,crc,true);
+    ch.setUint32(20,comp.length,true); ch.setUint32(24,data.length,true); ch.setUint16(28,nameB.length,true);
+    ch.setUint16(30,0,true); ch.setUint16(32,0,true); ch.setUint16(34,0,true); ch.setUint16(36,0,true);
+    ch.setUint32(38,0x20,true);            // atributo "archivo" de Windows
+    ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer), nameB);
+    offset+=30+nameB.length+comp.length;
+  }
+  let cs=0; central.forEach(c=>cs+=c.length);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(4,0,true); e.setUint16(6,0,true);
+  e.setUint16(8,files.length,true); e.setUint16(10,files.length,true);
+  e.setUint32(12,cs,true); e.setUint32(16,offset,true); e.setUint16(20,0,true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)],{type:'application/zip'});
+}
+function downloadBlob(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); }
+async function saveToWorkspace(name, content, binary){
+  try{ await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,content:content||'',binary:!!binary})}); }catch(e){}
+}
+function showResult(title, pngDataURL, xmlText, files){
+  const html=`<div class="modal-bg" id="resultModal"><div class="modal"><header>${title}<button class="btn sm" id="closeR">✕</button></header>
+    <div class="body">
+      ${pngDataURL?`<div style="margin-bottom:12px"><div style="font-size:11px;color:#9a9a9a;margin-bottom:4px">PNG</div><img src="${pngDataURL}" style="max-width:100%;max-height:300px;background:#111;border:1px solid #333;border-radius:4px"></div>`:''}
+      <div style="margin-bottom:10px"><div style="font-size:11px;color:#9a9a9a;margin-bottom:4px">XML</div>
+        <textarea readonly>${esc(xmlText)}</textarea>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="copyR">Copiar XML</button>
+        ${files?`<button class="btn sm primary" id="dlZip">⤓ ZIP</button><button class="btn sm" id="dlPng">⤓ PNG</button><button class="btn sm" id="dlXml">⤓ XML</button>`:''}</div></div>
+      <p style="color:#9fd0ff;font-size:12px">Guardado también en el <b>workspace</b> (<code>/exports/</code>). Si la descarga no arranca en la previsualización, copia el XML de arriba o abre el archivo del workspace.</p>
+    </div><footer><button class="btn primary" id="closeR2">Cerrar</button></footer></div></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
+  const close=()=>$('#resultModal')?.remove();
+  $('#closeR').onclick=close; $('#closeR2').onclick=close;
+  if(files){
+    $('#dlZip').onclick=()=>downloadBlob(files.zip, files.name+'.zip');
+    $('#dlPng').onclick=()=>downloadBlob(new Blob([files.png],{type:'image/png'}), files.name+'.png');
+    $('#dlXml').onclick=()=>downloadBlob(new Blob([files.xml],{type:'application/xml'}), files.name+'.xml');
+  }
+  $('#resultModal').addEventListener('click',e=>{if(e.target.id==='resultModal')close();});
+  $('#copyR').onclick=()=>{ const t=$('#resultModal textarea').value;
+    if(navigator.clipboard)navigator.clipboard.writeText(t); else {const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();}
+    $('#copyR').textContent='¡Copiado!'; setTimeout(()=>$('#copyR').textContent='Copiar XML',1200); };
+}
+
+/* ---------- exportar ---------- */
+function safeName(n, def){ return (String(n||'').trim().replace(/[\\/:*?"<>|\x00-\x1f]+/g,'_').replace(/^\.+/,'')||def); }
+function dataURLtoBytes(url){ const b=atob(url.slice(url.indexOf(',')+1)); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+function bytesToBase64(u){ let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
+async function canvasPNGBytes(cv){
+  let blob=null;
+  try{ blob=await new Promise(r=>cv.toBlob(r,'image/png')); }catch(e){ blob=null; }
+  if(blob&&blob.size) return new Uint8Array(await blob.arrayBuffer());
+  const url=cv.toDataURL('image/png');           // respaldo si toBlob falla
+  if(!url||url.length<30||url==='data:,') throw new Error(`el navegador no pudo codificar el PNG (${cv.width}×${cv.height}px). Baja la “Escala”, activa Trim o borra fotogramas.`);
+  return dataURLtoBytes(url);
+}
+let zipBusy=false;
+async function generateZip(){
+  if(zipBusy) return; zipBusy=true;
+  try{
+    if(!state.frames.length){ alert('No hay fotogramas. Añade imágenes primero.'); return; }
+    setStatus('Generando hoja…'); await new Promise(r=>setTimeout(r,0));
+    const xml=generateXML();                       // genera la hoja y las coordenadas UNA sola vez
+    const cv=state.sheetCanvas;
+    if(!cv){ alert('No se pudo generar la hoja.'); return; }
+    if(state.sheetTooBig){
+      // propone reducir la escala global automáticamente hasta que la hoja quepa
+      let sc=state.scaleAll, k=Math.sqrt(SHEET_AREA*0.85/(cv.width*cv.height));
+      const ok=confirm(`La hoja saldría de ${cv.width}×${cv.height}px y el navegador no puede exportar más de ${SHEET_MAX}px.\n\n¿Reducir la “Escala global” automáticamente (≈${Math.max(10,Math.floor(sc*k))}%) para que quepa?`);
+      if(!ok) throw new Error('hoja demasiado grande. Baja la “Escala global”, activa Trim o borra fotogramas.');
+      for(let t=0;t<8&&state.sheetTooBig;t++){
+        sc=Math.max(5,Math.floor(sc*Math.min(0.95,k)));
+        state.scaleAll=sc; $('#scaleAll').value=sc; generateSheet();
+        k=Math.sqrt(SHEET_AREA*0.85/(state.sheetCanvas.width*state.sheetCanvas.height));
+      }
+      if(state.sheetTooBig) throw new Error('no se pudo reducir lo suficiente. Borra fotogramas o divide el personaje.');
+      return zipBusy=false, generateZip();
+    }
+    const name=safeName(state.charName,'spritesheet');
+    const xmlOut=xml.replace(/imagePath="[^"]*"/, `imagePath="${esc(name)}.png"`);
+    const pngBytes=await canvasPNGBytes(cv);
+    const zip=await makeZip([{name:name+'.png',bytes:pngBytes},{name:name+'.xml',bytes:new TextEncoder().encode(xmlOut)}]);
+    try{ downloadBlob(zip, name+'.zip'); }catch(e){ console.warn('descarga bloqueada',e); }
+    const zipBytes=new Uint8Array(await zip.arrayBuffer());
+    saveToWorkspace(name+'.zip', bytesToBase64(zipBytes), true);
+    saveToWorkspace(name+'.png', bytesToBase64(pngBytes), true);
+    saveToWorkspace(name+'.xml', xmlOut, false);
+    let preview=''; try{ preview=URL.createObjectURL(new Blob([pngBytes],{type:'image/png'})); }catch(e){}
+    showResult(`${name}.zip — ${cv.width}×${cv.height}px · ${state.frames.length} fotogramas`, preview, xmlOut, {zip, png:pngBytes, xml:xmlOut, name});
+    setStatus(`Generado ${name}.zip: ${name}.png (${cv.width}×${cv.height}) + ${name}.xml · ${state.frames.length} fotogramas${state.sheetUnique&&state.sheetUnique<state.frames.length?` (${state.sheetUnique} únicos en la hoja)`:''}.`);
+  }catch(err){
+    console.error(err); setStatus('Error al generar el ZIP.');
+    alert('No se pudo generar el ZIP: '+(err&&err.message||err));
+  }finally{ zipBusy=false; }
+}
+async function exportLoose(){
+  try{
+    if(!state.frames.length){ alert('No hay fotogramas.'); return; }
+    const xml=generateXML(); const cv=state.sheetCanvas; if(!cv) return;
+    if(state.sheetTooBig){ alert('La hoja es demasiado grande: usa “Generar XML” (te propone reducir la escala) o baja la Escala global.'); return; }
+    const name=safeName(state.charName,'spritesheet');
+    const xmlOut=xml.replace(/imagePath="[^"]*"/, `imagePath="${esc(name)}.png"`);
+    const png=await canvasPNGBytes(cv);
+    downloadBlob(new Blob([png],{type:'image/png'}), name+'.png');
+    setTimeout(()=>downloadBlob(new Blob([xmlOut],{type:'application/xml'}), name+'.xml'), 400);
+    saveToWorkspace(name+'.png', bytesToBase64(png), true); saveToWorkspace(name+'.xml', xmlOut, false);
+    setStatus(`Descargados ${name}.png + ${name}.xml (sin ZIP).`);
+  }catch(err){ alert('No se pudo exportar: '+(err&&err.message||err)); }
+}
+function exportPNGonly(){
+  generateSheet(); if(!state.sheetCanvas){alert('Nada que exportar.');return;}
+  const name=state.charName||'spritesheet'; const url=state.sheetCanvas.toDataURL('image/png');
+  const a=document.createElement('a'); a.href=url; a.download=name+'.png'; document.body.appendChild(a); a.click(); a.remove();
+  saveToWorkspace(name+'.png', url.split(',')[1], true);
+  showResult('PNG', url, '');
+}
+function exportJSON(){
+  const name=(state.charName||'character').replace(/[^a-z0-9_\-]/gi,'')||'character';
+  const json=generateJSON();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([json],{type:'application/json'})); a.download=name+'.json'; document.body.appendChild(a); a.click(); a.remove();
+  saveToWorkspace(name+'.json', json, false);
+  showResult('Personaje JSON', '', json);
+}
+
+/* ---------- selección ---------- */
+function toggleSelect(id, shift){
+  if(shift && state.lastSel!=null){
+    const ids=state.frames.map(f=>f.id); const a=ids.indexOf(state.lastSel), b=ids.indexOf(id);
+    if(a>=0&&b>=0){ const [lo,hi]=[Math.min(a,b),Math.max(a,b)]; for(let i=lo;i<=hi;i++) state.selected.add(ids[i]); }
+  } else {
+    if(state.selected.has(id)) state.selected.delete(id); else state.selected.add(id);
+    state.lastSel=id;
+  }
+  renderGrid(); renderXmlTable();
+}
+
+/* ---------- RENDER ---------- */
+function renderAll(){ renderGrid(); renderXmlTable(); renderAnimSelect(); renderAnimFrame(); }
+
+function renderGrid(){
+  const grid=$('#grid'); const empty=$('#gridEmpty');
+  if(!state.frames.length){ grid.innerHTML=''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  const ord=orderedFrames();
+  grid.innerHTML=state.frames.map((f,i)=>{
+    const info=ord[i]; const sel=state.selected.has(f.id);
+    return `<div class="frame ${sel?'sel':''}" data-fid="${f.id}">
+      <input type="checkbox" class="chk" ${sel?'checked':''} data-fid="${f.id}">
+      <button class="del" data-del="${f.id}">✕</button>
+      <img src="${f.src}" alt="">
+      <div class="nm" title="${esc(info.name)}">${esc(info.name)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderXmlTable(){
+  const body=$('#xmlBody'); const ord=orderedFrames();
+  if(!state.frames.length){ body.innerHTML=''; return; }
+  body.innerHTML=ord.map(o=>{
+    const f=o.frame; const sel=state.selected.has(f.id);
+    return `<tr class="${sel?'sel':''}" data-fid="${f.id}">
+      <td class="fname">${esc(o.name)}</td>
+      <td>${f._x??0}</td><td>${f._y??0}</td><td>${f._dw??f.w}</td><td>${f._dh??f.h}</td>
+      <td><input data-xf="frameX" data-fid="${f.id}" value="${f.frameX}"></td>
+      <td><input data-xf="frameY" data-fid="${f.id}" value="${f.frameY}"></td>
+      <td><input data-xf="frameW" data-fid="${f.id}" value="${f.frameW}"></td>
+      <td><input data-xf="frameH" data-fid="${f.id}" value="${f.frameH}"></td>
+      <td><input data-xf="scale" data-fid="${f.id}" value="${f.scale}"></td>
+      <td><select data-xf="flip" data-fid="${f.id}">
+        <option value="none" ${!f.flipX&&!f.flipY?'selected':''}>—</option>
+        <option value="x" ${f.flipX&&!f.flipY?'selected':''}>X</option>
+        <option value="y" ${!f.flipX&&f.flipY?'selected':''}>Y</option>
+        <option value="xy" ${f.flipX&&f.flipY?'selected':''}>XY</option></select></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAnimSelect(){
+  const ord=orderedFrames(); const keys=[];
+  ord.forEach(o=>{ if(!keys.includes(o.prefix)) keys.push(o.prefix); });
+  const selPrev=$('#animSelect').value;
+  $('#animSelect').innerHTML=keys.length
+    ? keys.map(k=>`<option value="${esc(k)}">${esc(k)} (${ord.filter(o=>o.prefix===k).length})</option>`).join('')
+    : '<option value="">Sin animaciones</option>';
+  if(keys.includes(selPrev)) $('#animSelect').value=selPrev;
+}
+
+function fitCanvas(){
+  const stage=$('.anim-stage'); const cv=$('#animCanvas');
+  const s=Math.max(200, Math.min(stage.clientWidth-24, stage.clientHeight-24, 560));
+  if(cv.width!==s){ cv.width=s; cv.height=s; }
+}
+function drawFrame(ctx,f,x,y,dw,dh){
+  // dw/dh = caja lógica (frameWidth/Height); la imagen se coloca según frameX/frameY → sin temblores
+  const fw=f.frameW||f.w, fh=f.frameH||f.h, kx=dw/fw, ky=dh/fh;
+  const iw=f.w*kx, ih=f.h*ky, ix=x-(f.frameX||0)*kx, iy=y-(f.frameY||0)*ky;
+  ctx.save();
+  if(f.flipX||f.flipY){ ctx.translate(ix+iw/2,iy+ih/2); ctx.scale(f.flipX?-1:1,f.flipY?-1:1); ctx.drawImage(f.img,-iw/2,-ih/2,iw,ih); }
+  else ctx.drawImage(f.img,ix,iy,iw,ih);
+  ctx.restore();
+}
+function animFrames(){
+  const sel=$('#animSelect').value; if(!sel) return [];
+  return orderedFrames().filter(o=>o.prefix===sel || (state.addChar && o.prefix===(state.charName+' '+sel)));
+}
+/* selecciona en la cuadrícula los fotogramas de la animación elegida en el panel */
+function selectAnimFrames(){
+  const fs=animFrames();
+  state.selected=new Set(fs.map(o=>o.frame.id));
+  state.lastSel=fs.length?fs[fs.length-1].frame.id:null;
+  renderGrid(); renderXmlTable();
+  if(fs.length){
+    const first=document.querySelector(`#grid .frame[data-fid="${fs[0].frame.id}"]`);
+    if(first){ try{ first.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(_){ first.scrollIntoView(); } first.classList.add('flash'); setTimeout(()=>first.classList.remove('flash'),1300); }
+    setStatus(`Seleccionados ${fs.length} fotograma(s) de “${$('#animSelect').value}”. Ahora puedes renombrarlos, duplicarlos, borrarlos o cambiar su escala/flip.`);
+  }else setStatus('Esa animación no tiene fotogramas.');
+}
+function updateLinkBtn(){
+  const b=$('#animLinkSel'); if(!b) return;
+  b.classList.toggle('on',state.animLinkSel);
+  b.textContent=state.animLinkSel?'🔗 Seleccionar frames: ON':'🔗 Seleccionar frames';
+}
+function renderAnimFrame(){
+  if(state.playRAF) return; // durante la reproducción el bucle dibuja
+  fitCanvas();
+  const cv=$('#animCanvas'); const ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+  const list=animFrames(); if(!list.length) return;
+  const f=list[0].frame; const {w,h}=previewSize(f);
+  const s=Math.min(cv.width/w, cv.height/h)*($('#animScale').value/100);
+  const dw=w*s, dh=h*s;
+  drawFrame(ctx,f,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh);
+}
+
+/* ---------- animación: reproducir ---------- */
+function stopPlay(){ if(state.playRAF){cancelAnimationFrame(state.playRAF);state.playRAF=null;} $('#animPlay').textContent='▶ Reproducir'; }
+function playAnim(){
+  if(state.playRAF){ stopPlay(); return; }
+  const list=animFrames(); if(!list.length){ alert('No hay fotogramas en esta animación.'); return; }
+  fitCanvas();
+  $('#animPlay').textContent='⏸ Pausar';
+  const cv=$('#animCanvas'); const ctx=cv.getContext('2d');
+  let idx=0,last=performance.now(),acc=0;
+  function tick(now){
+    const fps=+$('#animFps').value||24;
+    const dt=now-last; last=now; acc+=dt;
+    if(acc>=1000/fps){
+      acc=acc%(1000/fps);
+      ctx.clearRect(0,0,cv.width,cv.height);
+      const f=list[idx].frame; const {w,h}=previewSize(f);
+      const s=Math.min(cv.width/w, cv.height/h)*($('#animScale').value/100);
+      const dw=w*s, dh=h*s;
+      drawFrame(ctx,f,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh);
+      idx=(idx+1)%list.length;
+    }
+    state.playRAF=requestAnimationFrame(tick);
+  }
+  state.playRAF=requestAnimationFrame(tick);
+}
+
+/* ---------- panel Estructura XML ---------- */
+function toggleDrawer(force){
+  state.drawerOpen = force!==undefined?force:!state.drawerOpen;
+  $('#xmlDrawer').classList.toggle('open', state.drawerOpen);
+  $('#btnXml').classList.toggle('active', state.drawerOpen);
+  if(state.drawerOpen) renderXmlTable();
+}
+
+/* ---------- ACCIONES ---------- */
+function handleAct(act){
+  switch(act){
+    case 'add-pngs': $('#filePngs').click(); break;
+    case 'add-sheet': $('#fileSheet').click(); break;
+    case 'add-atlas': $('#fileAtlas').click(); break;
+    case 'select-all': state.frames.forEach(f=>state.selected.add(f.id)); renderGrid(); renderXmlTable(); break;
+    case 'clear-sel': state.selected.clear(); state.lastSel=null; renderGrid(); renderXmlTable(); break;
+    case 'clone-sel': {
+      if(!state.selected.size) break;
+      const add=[];
+      state.frames.forEach(f=>{ if(state.selected.has(f.id)) add.push({...f,id:uid()}); });
+      state.frames.push(...add); renderAll(); generateSheet(); setStatus(`${add.length} fotograma(s) clonado(s).`); break;
+    }
+    case 'delete-sel': {
+      if(!state.selected.size) break;
+      const n=state.selected.size;
+      state.frames=state.frames.filter(f=>!state.selected.has(f.id));
+      state.selected.clear(); stopPlay(); renderAll(); generateSheet(); setStatus(`${n} fotograma(s) eliminado(s).`); break;
+    }
+    case 'set-anim': setAnimName(); break;
+    case 'reorder': reorderByAnimation(); renderAll(); generateSheet(); setStatus('Fotogramas reordenados por animación.'); break;
+    case 'view-xml': toggleDrawer(); break;
+    case 'focus-anim': toggleDrawer(false); $('#animSelect').focus(); break;
+    case 'gen-zip': generateZip(); break;
+    case 'gen-files': exportLoose(); break;
+    case 'gen-fla': exportFLA(); break;
+    case 'gen-json': exportJSON(); break;
+    case 'gen-png': exportPNGonly(); break;
+    case 'anim-play': playAnim(); break;
+    case 'anim-link-sel':
+      state.animLinkSel=!state.animLinkSel; updateLinkBtn();
+      if(state.animLinkSel) selectAnimFrames();
+      else setStatus('Selección automática desactivada (la selección actual se mantiene).');
+      break;
+    case 'help': openHelp(); break;
+    case 'clear': if(confirm('¿Borrar todos los fotogramas?')){ state.frames=[]; state.adobeSrc=null; state.selected.clear(); stopPlay(); generateSheet(); renderAll(); } break;
+  }
+}
+
+function setAnimName(){
+  if(!state.selected.size){ alert('Selecciona primero los fotogramas (clic en ellos).'); return; }
+  const html=`<div class="modal-bg" id="animModal"><div class="modal"><header>Nombre de animación <button class="btn sm" id="cA">✕</button></header>
+    <div class="body"><p>Escribe el prefijo para los <b>${state.selected.size}</b> fotogramas seleccionados.<br>Se agruparán juntos (ej. <code>up</code>, <code>up miss</code>…).</p>
+    <input id="animNameInput" type="text" placeholder="up" style="width:100%;padding:8px;border-radius:4px;border:1px solid #444;background:#101010;color:#fff;font-size:14px"></div>
+    <footer><button class="btn" id="cA2">Cancelar</button> <button class="btn primary" id="okA">Aplicar</button></footer></div></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
+  const close=()=>$('#animModal').remove();
+  $('#cA').onclick=close; $('#cA2').onclick=close;
+  $('#animNameInput').focus(); $('#animNameInput').select();
+  $('#okA').onclick=()=>{
+    const v=$('#animNameInput').value.trim(); if(!v){alert('Escribe un nombre.');return;}
+    state.frames.forEach(f=>{ if(state.selected.has(f.id)){ f.prefix=v; f.origName=null; } });
+    reorderByAnimation(); close(); renderAll(); generateSheet();
+    setStatus(`Animación “${v}” aplicada y agrupada (${state.selected.size} fotogramas).`);
+  };
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', e=>{
+  const actEl=e.target.closest('[data-act]');
+  if(actEl){ handleAct(actEl.dataset.act); $$('.menu.open').forEach(m=>m.classList.remove('open')); return; }
+  const menu=e.target.closest('.menu');
+  if(menu){ $$('.menu.open').forEach(m=>{if(m!==menu)m.classList.remove('open');}); menu.classList.toggle('open'); e.stopPropagation(); return; }
+  $$('.menu.open').forEach(m=>m.classList.remove('open'));
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ toggleDrawer(false); $$('.menu.open').forEach(m=>m.classList.remove('open')); const m=$('#animModal')||$('#helpModal')||$('#resultModal'); if(m)m.remove(); } });
+
+$('#grid').addEventListener('click', e=>{
+  const del=e.target.closest('[data-del]'); if(del){ e.stopPropagation(); state.frames=state.frames.filter(f=>f.id!==del.dataset.del); state.selected.delete(del.dataset.del); stopPlay(); generateSheet(); renderAll(); return; }
+  const chk=e.target.closest('.chk'); if(chk){ e.stopPropagation(); toggleSelect(chk.dataset.fid, e.shiftKey); return; }
+  const fr=e.target.closest('.frame'); if(fr) toggleSelect(fr.dataset.fid, e.shiftKey);
+});
+
+$('#xmlBody').addEventListener('input', e=>{
+  const inp=e.target.closest('[data-xf]'); if(!inp) return;
+  const f=getFrame(inp.dataset.fid); if(!f) return;
+  const k=inp.dataset.xf;
+  if(k==='flip'){ f.flipX=inp.value==='x'||inp.value==='xy'; f.flipY=inp.value==='y'||inp.value==='xy'; generateSheet(); renderAnimFrame(); }
+  else { f[k]=parseFloat(inp.value)||0; if(k==='scale'){ generateSheet(); renderAnimFrame(); } }
+});
+$('#xmlBody').addEventListener('click', e=>{ const tr=e.target.closest('tr'); if(tr&&tr.dataset.fid&&!e.target.closest('input,select')){ state.selected.add(tr.dataset.fid); renderGrid(); } });
+
+$('#animScale').addEventListener('input', e=>{ $('#animScaleVal').textContent=e.target.value+'%'; renderAnimFrame(); });
+$('#animSelect').addEventListener('change', ()=>{ stopPlay(); renderAnimFrame(); if(state.animLinkSel) selectAnimFrames(); });
+window.addEventListener('resize', ()=>{ if(!state.playRAF) renderAnimFrame(); });
+
+$('#charName').addEventListener('input', e=>{ state.charName=e.target.value||'spritesheet'; renderGrid(); renderXmlTable(); });
+$('#padding').addEventListener('input', e=>{ state.padding=+e.target.value||0; generateSheet(); renderXmlTable(); });
+$('#padWidth').addEventListener('change', e=>{ state.padWidth=+e.target.value; renderGrid(); renderXmlTable(); });
+$('#maxWidth').addEventListener('change', e=>{ state.maxWidth=+e.target.value; generateSheet(); });
+$('#addChar').addEventListener('change', e=>{ state.addChar=e.target.checked; renderGrid(); renderXmlTable(); });
+$('#trim').addEventListener('change', e=>{ state.trim=e.target.checked; generateSheet(); renderXmlTable(); });
+$('#scaleAll').addEventListener('input', e=>{ state.scaleAll=+e.target.value||100; generateSheet(); renderXmlTable(); renderAnimFrame(); });
+$('#iconMode').addEventListener('change', e=>{ state.iconMode=e.target.checked; generateSheet(); });
+$('#iconsPerRow').addEventListener('input', e=>{ state.iconsPerRow=+e.target.value||2; if(state.iconMode) generateSheet(); });
+
+$('#filePngs').addEventListener('change', e=>{ importPNGs(e.target.files); e.target.value=''; });
+$('#fileSheet').addEventListener('change', e=>{
+  const files=[...e.target.files]; const png=files.find(f=>f.name.toLowerCase().endsWith('.png')); const xml=files.find(f=>f.name.toLowerCase().endsWith('.xml'));
+  const imgs=files.filter(f=>f.type.startsWith('image/')||/\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name));
+  if(png&&xml) importSpritesheet(png,xml); else if(imgs.length) importPNGs(imgs); else alert('Selecciona un PNG y un XML, o varias imágenes.');
+  e.target.value='';
+});
+$('#fileAtlas').addEventListener('change', e=>{ const fl=[...e.target.files]; e.target.value=''; importAtlasFiles(fl); });
+document.addEventListener('dragover', e=>{ if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', e=>{
+  if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length){ e.preventDefault(); importAtlasFiles([...e.dataTransfer.files]); }
+});
+
+function openHelp(){
+  const html=`<div class="modal-bg" id="helpModal"><div class="modal"><header>Cómo usarlo <button class="btn sm" id="cH">✕</button></header>
+    <div class="body">
+      <p>Genera un <b>SpriteSheet (PNG)</b> + <b>XML Sparrow</b> para FNF / PsychEngine, empaquetados en un <b>ZIP</b>.</p>
+      <ul>
+        <li><b>1.</b> Nombre del personaje arriba (nombra los archivos).</li>
+        <li><b>2. + PNGs</b> añade imágenes (o arrástralas a la ventana).</li>
+        <li><b>3.</b> Selecciona frames (clic / shift-clic / “Todo”) → <b>Nombre animación</b> para agruparlos (up, up miss, idle…).</li>
+        <li><b>4. + SpriteSheet</b> importa un PNG+XML: los frames se agrupan <b>por nombre de animación</b> sin renumerar (se conserva <code>up0001</code>, <code>up miss0002</code>…).</li>
+        <li><b>4b. + Atlas</b> importa: <b>Adobe Animate</b> (selecciona o arrastra a la vez <code>spritemap1.png + spritemap1.json + Animation.json</code>: monta cada animación con sus capas y símbolos, usa las etiquetas del timeline o los símbolos como nombres y toma los FPS del archivo; compatible con Adobe y <b>BetterTextureAtlas</b> (matrices MX), máscaras, tintes/color avanzado y modos de fusión), <code>PNG + .json</code> (TexturePacker/Aseprite/Phaser) o <code>PNG + .atlas</code> (libGDX/Spine). Después “Generar XML” → <b>PNG + XML Sparrow</b>.</li>
+        <li><b>5. Estructura XML</b> (botón de la barra) abre un panel aparte para editar frameX/Y/W/H, escala y flip.</li>
+        <li><b>6. Panel derecho:</b> elige animación, FPS y zoom, y dale ▶ para previsualizar. Activa <b>🔗 Seleccionar frames</b> (se pone verde) y cada animación que elijas seleccionará sus fotogramas en la cuadrícula.</li>
+        <li><b>7. Generar XML</b> descarga el ZIP (PNG+XML) + JSON opcional.</li>
+        <li><b>8. ⤓ .FLA</b> convierte el atlas de Adobe Animate importado en un <b>.fla editable</b>: cada pieza como bitmap, cada símbolo con sus capas, fotogramas clave, máscaras, colores y tweens, y el símbolo principal con las etiquetas de las animaciones.</li>
+      </ul>
+      <p style="color:#9fd0ff">PsychEngine: cada frame se nombra <code>prefijo + 4 dígitos</code>. Coloca PNG+XML en <code>images/characters/</code> y el JSON en <code>data/characters/</code>.</p>
+    </div><footer><button class="btn primary" id="cH2">Entendido</button></footer></div></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
+  const c=()=>$('#helpModal').remove(); $('#cH').onclick=c; $('#cH2').onclick=c;
+  $('#helpModal').addEventListener('click',e=>{if(e.target.id==='helpModal')c();});
+}
+
+renderAll();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a623c62338219b3b',t:'MTc5NTk3Nzk3NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a623c62338219b3b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
