@@ -2,6 +2,11 @@ import JSZip from "jszip";
 import { assetPath, shaderEntries } from "./model.js";
 const num = (n) => String(Math.round(n * 1000) / 1000);
 const str = (s) => JSON.stringify(s);
+const luaBlock = (text) => {
+  let eq = "=";
+  while (text.includes("]" + eq + "]")) eq += "=";
+  return "[" + eq + "[" + text + "]" + eq + "]";
+};
 export function generateLua(project, dimensions = {}) {
   const images = project.items.filter((i) => i.type === "image"),
     shaders = shaderEntries(project);
@@ -23,12 +28,23 @@ export function generateLua(project, dimensions = {}) {
     `}`,
     `local lanes = {}`,
     `for _, item in ipairs(layout) do if item.kind == 'note' then lanes[item.lane] = item end end`,
+    `local elements = {}`,
+    `for _, item in ipairs(layout) do elements[item.tag] = item end`,
+    `local followIcons = ${project.options?.followIcons ?? false}`,
     `local function place(item)`,
     `  local x, y, angle = item.x, item.y, item.angle`,
     `  local wave = math.sin(elapsed * item.speed) * item.amplitude`,
     `  if item.motion == 'bob' then y = y + wave end`,
     `  if item.motion == 'horizontal' then x = x + wave end`,
     `  if item.motion == 'rotate' then angle = angle + wave end`,
+    `  if item.kind == 'icon' and followIcons then`,
+    `    local bar = elements.healthBar`,
+    `    local health = math.max(0, math.min(1, (getProperty('health') or 1) / 2))`,
+    `    local dx = 4 + (bar.w - 8) * (1 - health) - bar.w / 2`,
+    `    local r = bar.angle * math.pi / 180`,
+    `    x = bar.x + bar.w / 2 + dx * math.cos(r) - (item.tag == 'iconP2' and item.w or 0)`,
+    `    y = bar.y + bar.h / 2 + dx * math.sin(r) - item.h / 2`,
+    `  end`,
     `  if item.kind == 'note' then`,
     `    local i = item.lane`,
     `    setPropertyFromGroup('strumLineNotes', i, 'x', x)`,
@@ -58,6 +74,27 @@ export function generateLua(project, dimensions = {}) {
     `local function applyLayout()`,
     `  if not hudReady then return end`,
     `  for _, item in ipairs(layout) do place(item) end`,
+    `end`,
+    `local userScripts = {}`,
+    `local function installUserLua(source, item)`,
+    `  local env = {element=item or {}, elements=elements, target=item and item.tag or 'camHUD', lane=item and item.lane or -1}`,
+    `  setmetatable(env, {__index=_G})`,
+    `  local fn, err`,
+    `  if loadstring then fn, err = loadstring(source, env.target); if fn then setfenv(fn, env) end`,
+    `  else fn, err = load(source, env.target, 't', env) end`,
+    `  if not fn then debugPrint('HUD Lua: ' .. tostring(err)); return end`,
+    `  local ok, result = pcall(fn)`,
+    `  if not ok then debugPrint('HUD Lua: ' .. tostring(result)); return end`,
+    `  table.insert(userScripts, env)`,
+    `end`,
+    `local function emitUser(event, ...)`,
+    `  for _, env in ipairs(userScripts) do`,
+    `    local fn = rawget(env, event)`,
+    `    if type(fn) == 'function' then`,
+    `      local ok, err = pcall(fn, ...)`,
+    `      if not ok then debugPrint('HUD Lua ' .. env.target .. ': ' .. tostring(err)); env[event] = nil end`,
+    `    end`,
+    `  end`,
     `end`,
     `function onCreatePost()`,
   );
@@ -98,8 +135,25 @@ export function generateLua(project, dimensions = {}) {
       `  addLuaSprite(${str(i.id)}, true)`,
     );
   }
-  // addLuaSprite(..., true) appends in project order above the native uiGroup.
-  // Native timeTxt belongs to uiGroup, not game.members: do not use its state order.
+  // Keep native receptors in their logical groups, but allow real interleaving of UI/image layers.
+  lines.push(`  runHaxeCode([[`);
+  for (const i of project.items.filter(
+    (i) => i.type === "image" && i.plane === "back",
+  ))
+    lines.push(
+      `    var back = game.getLuaObject(${str(i.id)}); game.remove(back, true); game.insert(game.members.indexOf(game.noteGroup), back);`,
+    );
+  for (const i of project.items.filter(
+    (i) => i.type !== "note" && !(i.type === "image" && i.plane === "back"),
+  )) {
+    const object =
+      i.type === "image" ? `game.getLuaObject(${str(i.id)})` : `game.${i.id}`;
+    if (i.type === "image") lines.push(`    game.remove(${object}, true);`);
+    lines.push(
+      `    game.uiGroup.remove(${object}, true); game.uiGroup.add(${object});`,
+    );
+  }
+  lines.push(`  ]])`);
   lines.push(
     `  setProperty('updateTime', ${project.items.some((i) => ["timeBar", "timeTxt"].includes(i.id) && i.visible)})`,
   );
@@ -151,16 +205,25 @@ export function generateLua(project, dimensions = {}) {
       `  end`,
     );
   }
+  lines.push(`  hudReady = true`, `  applyLayout()`);
+  if (project.hudLua?.trim())
+    lines.push(`  installUserLua(${luaBlock(project.hudLua)}, nil)`);
+  for (const item of project.items)
+    if (item.lua?.trim())
+      lines.push(
+        `  installUserLua(${luaBlock(item.lua)}, elements[${str(item.id)}])`,
+      );
   lines.push(
-    `  hudReady = true`,
-    `  applyLayout()`,
+    `  emitUser('onCreatePost')`,
     `end`,
     `function onUpdate(dt)`,
     `  elapsed = elapsed + dt`,
+    `  emitUser('onUpdate', dt)`,
     `  applyLayout()`,
     `end`,
     `function onUpdatePost(dt)`,
     `  applyLayout()`,
+    `  emitUser('onUpdatePost', dt)`,
   );
   if (shaders.length)
     lines.push(
@@ -204,7 +267,23 @@ export function generateLua(project, dimensions = {}) {
       `    end`,
       `  end`,
     );
-  lines.push(`end`, "");
+  lines.push(
+    `  emitUser('onSpawnNote', id, direction, noteType, isSustainNote)`,
+    `end`,
+  );
+  for (const event of [
+    "onBeatHit",
+    "onStepHit",
+    "onSongStart",
+    "onSongEnd",
+    "onDestroy",
+    "onEvent",
+    "goodNoteHit",
+    "opponentNoteHit",
+    "noteMiss",
+  ])
+    lines.push(`function ${event}(...) emitUser('${event}', ...) end`);
+  lines.push("");
   return lines.join("\n");
 }
 export async function loadImage(src) {
@@ -235,7 +314,7 @@ export async function buildZip(project) {
   for (const shader of shaderEntries(project))
     zip.file(`shaders/${shader.name}.frag`, shader.code);
   zip.file("scripts/funklab-hud.lua", generateLua(project, dimensions));
-  zip.file("funklab-hud.json", JSON.stringify(project, null, 2));
+  zip.file("funklab-hud.funklab", window.FunkLabProject.encode("hud", project));
   zip.file(
     "LEEME.txt",
     `FunkLab HUD\nDestino: Psych Engine 0.7.3 / 1.0 con Lua y HScript. No es compatible directamente con el juego vanilla (V-Slice/Funkin usa otro sistema).\nCopia scripts/, images/ y shaders/ a la raíz de tu mod. No ejecutes dos copias del script.\nActiva shaders en las opciones. Los .frag deben usar sintaxis OpenFL (#pragma header). Uniform animado: iTime.\nLa cámara HUD también filtra notas e imágenes: el efecto global se compone con los efectos individuales.\nEl diseño fijo 1280x720 sustituye downscroll/middlescroll. Los iconos se mantienen en su posición y ya no siguen el porcentaje de vida.\nLas notas generadas siguen a su receptor; el motor controla el desplazamiento y la longitud de sustains. Otros scripts que cambien el HUD pueden entrar en conflicto.\nAnimación: PNG en cuadrícula uniforme, frames consecutivos desde 0. Movimiento sinusoidal sobre la posición base. GIF/WebP animado no conserva animación al exportar: utiliza una hoja PNG.\nPrevisualización orientativa, sin chart ni motor FNF: colores y tamaños de iconos/textos pueden variar con tu skin. Los shaders se prueban con WebGL; extensiones específicas del motor pueden requerir ajustes.\nNo se ha ejecutado este ZIP dentro de Psych Engine: prueba el mod antes de distribuirlo.\n`,

@@ -14,6 +14,15 @@ export function createProject() {
     version: 1,
     name: "mi-hud",
     hudShader: "",
+    hudLua: "",
+    options: {
+      downscroll: false,
+      middlescroll: false,
+      hideOpponent: false,
+      followIcons: true,
+      previewPattern: "sequence",
+      previewSpeed: 360,
+    },
     notesShader: "",
     items: [
       ...Array.from({ length: 8 }, (_, i) => ({
@@ -30,6 +39,7 @@ export function createProject() {
         alpha: 1,
         visible: true,
         shader: "",
+        lua: "",
       })),
       {
         id: "healthBar",
@@ -43,6 +53,7 @@ export function createProject() {
         alpha: 1,
         visible: true,
         shader: "",
+        lua: "",
       },
       {
         id: "iconP2",
@@ -56,6 +67,7 @@ export function createProject() {
         alpha: 1,
         visible: true,
         shader: "",
+        lua: "",
       },
       {
         id: "iconP1",
@@ -69,6 +81,7 @@ export function createProject() {
         alpha: 1,
         visible: true,
         shader: "",
+        lua: "",
       },
       {
         id: "scoreTxt",
@@ -82,6 +95,7 @@ export function createProject() {
         alpha: 1,
         visible: true,
         shader: "",
+        lua: "",
       },
       {
         id: "timeBar",
@@ -95,6 +109,7 @@ export function createProject() {
         alpha: 1,
         visible: true,
         shader: "",
+        lua: "",
       },
       {
         id: "timeTxt",
@@ -108,6 +123,7 @@ export function createProject() {
         alpha: 1,
         visible: true,
         shader: "",
+        lua: "",
       },
     ],
   };
@@ -126,6 +142,8 @@ export function imageItem(id, name, src, w, h) {
     alpha: 1,
     visible: true,
     shader: "",
+    lua: "",
+    plane: "front",
     columns: 1,
     rows: 1,
     frames: 1,
@@ -144,6 +162,24 @@ export function validateProject(data) {
   )
     throw Error("No es un proyecto HUD v1 válido (máximo 150 elementos).");
   data = structuredClone(data);
+  data.options = {
+    ...createProject().options,
+    followIcons: false,
+    ...data.options,
+  };
+  data.hudLua ??= "";
+  if (
+    ["downscroll", "middlescroll", "hideOpponent", "followIcons"].some(
+      (k) => typeof data.options[k] !== "boolean",
+    ) ||
+    !["sequence", "random"].includes(data.options.previewPattern) ||
+    !Number.isFinite(data.options.previewSpeed) ||
+    data.options.previewSpeed < 100 ||
+    data.options.previewSpeed > 1500 ||
+    typeof data.hudLua !== "string" ||
+    data.hudLua.length > 100000
+  )
+    throw Error("Opciones o Lua de HUD inválidos.");
   const base = createProject(),
     ids = new Set();
   for (const item of data.items) {
@@ -157,6 +193,9 @@ export function validateProject(data) {
         : item.type !== "image" || !/^img_[a-zA-Z0-9_]+$/.test(item.id)
     )
       throw Error("Elemento HUD desconocido.");
+    item.lua ??= "";
+    if (typeof item.lua !== "string" || item.lua.length > 100000)
+      throw Error("Lua de elemento no válido.");
     if (original)
       for (const key of Object.keys(item))
         if (!Object.hasOwn(original, key)) delete item[key];
@@ -183,6 +222,9 @@ export function validateProject(data) {
         throw Error("Dirección de notas no válida.");
     }
     if (item.type === "image") {
+      item.plane ??= "front";
+      if (!["front", "back"].includes(item.plane))
+        throw Error("Plano de imagen no válido.");
       if (
         typeof item.src !== "string" ||
         !/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
@@ -255,3 +297,68 @@ export function shaderEntries(project) {
 export function assetPath(item) {
   return `funklabHud/${item.id}`;
 }
+
+export function applyPreset(project) {
+  const { downscroll, middlescroll, hideOpponent } = project.options;
+  for (const i of project.items.filter((i) => i.type === "note")) {
+    i.x =
+      i.lane < 4
+        ? middlescroll
+          ? [42, 154, 1018, 1130][i.lane]
+          : 42 + i.lane * 112
+        : (middlescroll ? 412 : 682) + (i.lane - 4) * 112;
+    i.y = downscroll ? 570 : 50;
+    i.downscroll = downscroll;
+    if (i.lane < 4) i.visible = !hideOpponent;
+  }
+}
+export function healthAt(time, playing) {
+  return playing ? 0.5 + Math.sin(time * 1.3) * 0.43 : 0.5;
+}
+export function displayItem(project, item, time = 0, playing = false) {
+  if (item.type !== "icon" || !project.options.followIcons)
+    return { ...item, ...positionAt(item, time) };
+  const bar = project.items.find((i) => i.id === "healthBar"),
+    health = healthAt(time, playing),
+    r = (bar.angle * Math.PI) / 180;
+  const dx = 4 + (bar.w - 8) * (1 - health) - bar.w / 2;
+  return {
+    ...item,
+    x:
+      bar.x +
+      bar.w / 2 +
+      dx * Math.cos(r) -
+      (item.id === "iconP2" ? item.w : 0),
+    y: bar.y + bar.h / 2 + dx * Math.sin(r) - item.h / 2,
+  };
+}
+export function renderOrder(project) {
+  return [
+    ...project.items.filter((i) => i.type === "image" && i.plane === "back"),
+    ...project.items.filter((i) => i.type === "note"),
+    ...project.items.filter(
+      (i) => i.type !== "note" && (i.type !== "image" || i.plane !== "back"),
+    ),
+  ];
+}
+export function previewNotes(time, pattern = "sequence") {
+  const result = [],
+    t = time % 24;
+  for (let beat = 0; beat < 88; beat++) {
+    const hit = beat * 0.28 + 1.4,
+      delta = hit - t;
+    if (delta < -0.09 || delta > 5) continue;
+    const seed = Math.imul(beat + 13, 1103515245) >>> 0;
+    const direction = pattern === "random" ? (seed >>> 16) % 4 : beat % 4;
+    const side =
+      pattern === "random" ? (seed >>> 22) % 2 : Math.floor(beat / 4) % 2;
+    result.push({ lane: direction + side * 4, delta });
+  }
+  return result;
+}
+export const defaultLua = `-- Se ejecuta SOLO en Psych Engine, nunca en el navegador.
+-- element es la configuración de este elemento; lane es 0..7 en notas.
+-- Modifica element para conservar cambios entre fotogramas.
+function onUpdate(elapsed)
+    element.angle = math.sin(getSongPosition() / 1000) * 5
+end`;

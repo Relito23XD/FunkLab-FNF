@@ -94,6 +94,7 @@ test("movement is relative to base, deterministic and does not accumulate drift"
 });
 test("generated Lua restores icon and receptor positions after simulated engine updates", () => {
   const p = createProject();
+  p.options.followIcons = false;
   p.items[0].x = 99;
   p.items[0].y = 233;
   p.items.find((i) => i.id === "iconP1").x = 800;
@@ -215,4 +216,70 @@ test("image layers are appended in list order without querying nested UI members
   );
   assert.doesNotMatch(code, /getObjectOrder\('timeTxt'\)/);
   assert.match(code, /setProperty\('updateTime', true\)/);
+});
+
+test("following icons use live health and edited bar dimensions, fixed mode retains saved positions", () => {
+  const p = createProject();
+  p.options.followIcons = true;
+  const bar = p.items.find((i) => i.id === "healthBar");
+  bar.x = 100;
+  bar.w = 800;
+  bar.h = 40;
+  runLua(
+    stubs +
+      generateLua(p) +
+      `props.health=1; onCreatePost(); assert(props['iconP1.x']==500); assert(props['iconP1.y']==585); props.health=2;onUpdatePost(.1);assert(props['iconP1.x']==104);props.health=0;onUpdatePost(.1);assert(props['iconP1.x']==896)`,
+  );
+  p.options.followIcons = false;
+  runLua(
+    stubs +
+      generateLua(p) +
+      `props.health=2;onCreatePost();assert(props['iconP1.x']==640)`,
+  );
+});
+test("custom Lua callbacks are isolated, preserve layout changes, handle long brackets and are dispatched", () => {
+  const p = createProject();
+  p.options.followIcons = false;
+  p.items[0].lua = `local amount = 10\n-- tricky ]=] ]]\nfunction onUpdate(dt) element.x = element.x + amount end\nfunction onBeatHit() element.alpha=0.2 end`;
+  p.items[1].lua =
+    "local amount=20; function onUpdate(dt) element.x = element.x + amount end";
+  runLua(
+    stubs +
+      `function debugPrint(s) error(s) end\n` +
+      generateLua(p) +
+      `onCreatePost(); onUpdate(.1);assert(groups.strumLineNotes0x==52);assert(groups.strumLineNotes1x==174);onUpdatePost(.1);assert(groups.strumLineNotes0x==52);onBeatHit();onUpdate(.1);assert(groups.strumLineNotes0alpha==0.2);assert(groups.strumLineNotes0x==62)`,
+  );
+});
+
+test("layout presets and preview note patterns are deterministic and respect up/down directions", async () => {
+  const { applyPreset, previewNotes, displayItem, healthAt } =
+    await import("../src/hud/model.js");
+  const p = createProject();
+  p.options.downscroll = true;
+  p.options.middlescroll = true;
+  p.options.hideOpponent = true;
+  applyPreset(p);
+  assert.equal(p.items[4].x, 412);
+  assert.equal(p.items[4].y, 570);
+  assert.equal(p.items[4].downscroll, true);
+  assert.equal(p.items[0].visible, false);
+  assert.deepEqual(previewNotes(2, "random"), previewNotes(2, "random"));
+  assert.notDeepEqual(previewNotes(2, "sequence"), previewNotes(2, "random"));
+  const n = previewNotes(2).find((n) => n.delta > 0);
+  assert.ok(p.items[4].y - n.delta * 360 < p.items[4].y);
+  const icon = p.items.find((i) => i.id === "iconP1"),
+    a = displayItem(p, icon, 0, true),
+    b = displayItem(p, icon, 1, true);
+  assert.notEqual(a.x, b.x);
+  assert.equal(healthAt(0, true), 0.5);
+  assert.ok(healthAt(1, true) > 0.5);
+});
+test("legacy HUD JSON projects without new options retain fixed icon positions", () => {
+  const p = createProject();
+  delete p.options;
+  delete p.hudLua;
+  for (const i of p.items) delete i.lua;
+  const checked = validateProject(p);
+  assert.equal(checked.options.followIcons, false);
+  assert.equal(checked.items[0].lua, "");
 });

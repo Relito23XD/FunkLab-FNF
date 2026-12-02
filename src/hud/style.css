@@ -522,3 +522,339 @@ select {
   padding: 6px 14px;
   font-size: 13px;
 }
+/* Compact creative workspace: flat surfaces, pinned layer tools, restrained highlights. */
+.hud-app {
+  background: #242426;
+  color: #dddde2;
+  font-size: 14px;
+}
+.hud-toolbar {
+  background: #2c2c2f;
+  border-color: #444449;
+  min-height: 52px;
+}
+.hud-toolbar strong {
+  font-family: "Freckle Face", cursive;
+  font-size: 22px;
+}
+.hud-toolbar small {
+  font-family: "Tiny5 Duo", sans-serif;
+  font-size: 12px;
+  color: #aaaab3;
+  letter-spacing: 1px;
+}
+.hud-actions {
+  gap: 4px;
+}
+.hud-actions button {
+  border-color: transparent;
+  background: #353538;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.hud-actions button:hover {
+  border-color: #66666c;
+  background: #444448;
+}
+.hud-actions [data-action="save"],
+.hud-actions [data-action="zip"] {
+  background: #d1d1d7;
+  color: #242428;
+}
+.hud-actions [data-action="reset-hud"] {
+  color: #ccadb0;
+  background: transparent;
+}
+.hud-workspace {
+  grid-template-columns: 238px minmax(0, 1fr) 258px;
+}
+.hud-layers,
+.hud-properties {
+  background: #2d2d30;
+  border-color: #444449;
+  padding: 12px;
+  gap: 10px;
+}
+.hud-layers {
+  overflow: hidden;
+}
+.hud-layers h2,
+.hud-properties h2 {
+  font-family: "Freckle Face", cursive;
+  font-size: 19px;
+  font-weight: 400;
+}
+.hud-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hud-panel-heading > span {
+  font: 10px monospace;
+  color: #9999a4;
+  letter-spacing: 1px;
+}
+.hud-presets {
+  background: #252528;
+  border: 1px solid #45454b;
+  border-radius: 5px;
+  padding: 9px;
+  flex: none;
+}
+.hud-presets summary {
+  cursor: pointer;
+  margin-bottom: 9px;
+  color: #bdbdc7;
+  font-size: 13px;
+}
+.hud-presets label {
+  font-size: 12px;
+  margin-top: 9px;
+}
+.hud-presets select {
+  font-size: 13px;
+  padding: 7px;
+}
+.hud-reset-lines {
+  display: flex;
+  gap: 5px;
+  margin-top: 9px;
+}
+.hud-reset-lines button {
+  font-size: 11px;
+  min-height: 30px;
+  padding: 4px;
+  flex: 1;
+}
+.hud-layer-list {
+  flex: 1;
+  min-height: 100px;
+  overflow: auto;
+  gap: 2px;
+  margin: 0 -6px;
+  padding: 3px 6px;
+}
+.hud-layer {
+  border: 0;
+  border-radius: 3px;
+  background: #313134;
+  min-height: 33px;
+  font-size: 13px;
+  align-items: center;
+  padding: 7px;
+}
+.hud-layer.selected {
+  background: #4a4b50;
+  box-shadow: inset 2px 0 #adb8c6;
+}
+.hud-layer:hover {
+  background: #404044;
+}
+.layer-tools {
+  flex: none;
+  border-top: 1px solid #4c4c52;
+  padding-top: 10px;
+}
+.layer-tools button {
+  border-radius: 4px;
+  min-height: 32px;
+  background: #38383c;
+}
+.hud-groups button {
+  min-height: 32px;
+  border-radius: 4px;
+  background: #36363b;
+}
+.hud-layers > .hint {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #a2a2ad;
+}
+.hud-fields {
+  gap: 9px;
+}
+.hud-properties h3 {
+  font-size: 13px;
+  color: #a9a9b4;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-color: #4b4b52;
+  padding-top: 13px;
+  margin-top: 4px;
+}
+.hud-properties .hint {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.hud-properties button {
+  border-radius: 4px;
+  font-size: 13px;
+  text-align: left;
+  min-height: 33px;
+  background: #37373c;
+}
+.hud-properties label {
+  font-size: 13px;
+  color: #c2c2cb;
+}
+.hud-properties input,
+.hud-properties select {
+  border-radius: 4px;
+  background: #242428;
+  border-color: #4c4c54;
+  padding: 7px;
+}
+.hud-canvas-tools {
+  background: #2b2b2e;
+  border-color: #424248;
+  padding: 7px 10px;
+  gap: 9px;
+}
+.hud-canvas-tools button {
+  border-radius: 4px;
+  min-height: 32px;
+  font-size: 13px;
+}
+.hud-canvas-tools label {
+  font-size: 12px;
+  color: #bebec8;
+}
+.hud-canvas-tools input[type="range"] {
+  padding: 0;
+  width: 80px;
+}
+.hud-canvas-tools select {
+  font-size: 12px;
+  padding: 5px;
+  max-width: 140px;
+}
+.hud-canvas-tools span {
+  font-size: 10px;
+  color: #92929f;
+}
+.hud-center {
+  background: #202022;
+}
+.hud-viewport {
+  background: radial-gradient(ellipse at 50% 50%, #2b2b30, #202023);
+}
+.hud-viewport canvas {
+  border-color: #595963;
+  box-shadow: 0 8px 26px #0005;
+}
+.hud-caption {
+  font:
+    10px "Tiny5 Duo",
+    sans-serif;
+  background: #27272b;
+  color: #9999a6;
+}
+.hud-bottom {
+  background: #2d2d30;
+  border-color: #43434a;
+  font-size: 11px;
+}
+.hud-bottom button {
+  padding: 2px 7px;
+  min-height: 22px;
+  font-size: 11px;
+  background: transparent;
+  border-color: transparent;
+  white-space: nowrap;
+}
+.hud-bottom button[data-issues="true"] {
+  color: #e2be87;
+}
+.hud-dialog {
+  border-radius: 7px;
+  background: #2b2b30;
+}
+.hud-dialog header h2 {
+  font-family: "Freckle Face", cursive;
+}
+.hud-diagnostics-text {
+  font: 12px/1.6 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 16px;
+  color: #c1b6a6;
+}
+.hud-help details {
+  margin-top: 16px;
+}
+.hud-app button {
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+@media (max-width: 1100px) and (min-width: 761px) {
+  .hud-workspace {
+    grid-template-columns: 190px minmax(0, 1fr) 215px;
+  }
+  .hud-layers,
+  .hud-properties {
+    padding: 9px;
+  }
+  .hud-actions button {
+    font-size: 12px;
+  }
+  .hud-presets {
+    padding: 7px;
+  }
+  .hud-toolbar strong {
+    font-size: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .hud-workspace {
+    display: flex;
+  }
+  .hud-layers {
+    overflow: auto;
+  }
+  .hud-layer-list {
+    flex: 1;
+    min-height: 170px;
+    overflow: auto;
+  }
+  .hud-actions button {
+    min-height: 36px;
+  }
+  .hud-canvas-tools {
+    gap: 8px;
+  }
+  .hud-canvas-tools span {
+    display: none;
+  }
+  .hud-properties {
+    padding: 15px;
+  }
+  .hud-bottom > span:last-child {
+    display: none;
+  }
+  .hud-status {
+    min-width: 0;
+    flex: 1;
+  }
+  .hud-bottom button {
+    max-width: 145px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hud-toolbar strong {
+    font-size: 18px;
+  }
+  .hud-mobile-nav button {
+    border-radius: 4px;
+    min-height: 38px;
+  }
+  .hud-layer {
+    min-height: 38px;
+  }
+  .hud-presets label {
+    font-size: 13px;
+  }
+  .hud-reset-lines button {
+    min-height: 34px;
+  }
+}

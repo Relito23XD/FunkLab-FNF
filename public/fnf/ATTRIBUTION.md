@@ -14,3 +14,5 @@ Artwork remains the property of its respective creators. Its inclusion does not 
 ## Stages home card
 
 `stages-preview.png` is the image supplied by the user as `fnf-daddy-dearest-stage-background.png`, included unchanged for the Stages information card. The upload did not include an author or license statement; no additional license is asserted here. It replaces the previous character composition only in the home card.
+
+`hud-preview.svg` is an original FunkLab interface illustration composed with the same local FNF receptor and health-icon artwork. `src/hud/preview-assets.js` embeds those PNGs unchanged as data URLs solely to keep Canvas/WebGL origin-clean when opened via file://; it introduces no new artwork license.

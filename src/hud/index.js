@@ -7,8 +7,15 @@ import {
   HEIGHT,
   positionAt,
   defaultShader,
+  defaultLua,
+  applyPreset,
+  healthAt,
+  displayItem,
+  renderOrder,
+  previewNotes,
 } from "./model.js";
 import { generateLua, buildZip, loadImage } from "./export.js";
+import { previewAssets } from "./preview-assets.js";
 import { ShaderPreview } from "./shader-preview.js";
 const escape = (s) =>
   String(s).replace(
@@ -45,6 +52,7 @@ async function mount(host) {
     snap = true,
     drag = null,
     dirty = false;
+  let diagnostics = [];
   const shader = new ShaderPreview(),
     buffer = document.createElement("canvas"),
     full = document.createElement("canvas");
@@ -52,15 +60,15 @@ async function mount(host) {
   full.height = HEIGHT;
   root.innerHTML = `<link rel="stylesheet" href="./src/ui-theme.css"><link rel="stylesheet" href="./src/hud/style.css">
   <section class="hud-app" aria-label="Editor de HUD">
-    <header class="hud-toolbar"><strong>HUD <small>1280 × 720</small></strong><div class="hud-actions">${button("undo", "↶ Deshacer")}${button("redo", "↷ Rehacer")}${button("image", "+ Imagen / hoja PNG")}${button("save", "Guardar proyecto")}${button("open", "Abrir")}${button("lua", "Ver Lua")}${button("zip", "Exportar ZIP")}${button("help", "?")}</div></header>
+    <header class="hud-toolbar"><strong>HUD <small>1280 × 720</small></strong><div class="hud-actions">${button("undo", "↶ Deshacer")}${button("redo", "↷ Rehacer")}${button("image", "+ Imagen / hoja PNG")}${button("save", "Guardar proyecto")}${button("open", "Abrir")}${button("lua", "Ver Lua")}${button("zip", "Exportar ZIP")}${button("reset-hud", "Restablecer HUD")}${button("help", "?")}</div></header>
     <div class="hud-workspace">
-      <aside class="hud-layers" aria-label="Capas del HUD"><h2>Elementos</h2><div class="hud-groups">${button("opponent", "Línea oponente")}${button("bf", "Línea BF")}</div><p class="hint">Selecciona una nota o una línea completa. Las imágenes se dibujan sobre el HUD; entre ellas, las inferiores quedan delante.</p><div class="hud-layer-list"></div><div class="layer-tools">${button("back", "↑ Atrás")}${button("front", "↓ Delante")}${button("duplicate", "Duplicar")}${button("delete", "Eliminar")}</div></aside>
-      <section class="hud-center" aria-label="Lienzo HUD"><div class="hud-canvas-tools">${button("play", "▶ Probar")}<label><input type="checkbox" data-option="snap" checked> Cuadrícula 8 px</label><label><input type="checkbox" data-option="background" checked> Fondo</label><span>Arrastra · Flechas: 1 px · Mayús: 10 px</span></div><div class="hud-viewport"><canvas width="1280" height="720" tabindex="0" aria-label="Lienzo del HUD, selecciona y arrastra elementos"></canvas></div><div class="hud-preview-errors" role="status"></div><p class="hud-caption">Vista orientativa del HUD base · Sin chart · Exportación para Psych Engine (no V-Slice)</p></section>
+      <aside class="hud-layers" aria-label="Capas del HUD"><div class="hud-panel-heading"><h2>Capas</h2><span>HUD / 01</span></div><details class="hud-presets" open><summary>Disposición del HUD</summary><label>Preset<select data-preset><option value="custom">Personalizado</option><option value="normal">Normal · desde abajo</option><option value="down">Downscroll · desde arriba</option><option value="middle">Middlescroll</option><option value="middle-down">Middle + Downscroll</option></select></label><label class="hud-check"><input type="checkbox" data-setting="hideOpponent"> Ocultar notas del oponente</label><div class="hud-reset-lines">${button("reset-line", "Reset línea seleccionada")}${button("reset-notes", "Reset todas las notas")}</div></details><div class="hud-groups">${button("opponent", "Línea oponente")}${button("bf", "Línea BF")}</div><p class="hint">Selecciona una nota o una línea completa. Ordena con las flechas. Las capas inferiores se dibujan delante; las imágenes también pueden ir detrás de las notas.</p><div class="hud-layer-list"></div><div class="layer-tools">${button("back", "↑ Atrás")}${button("front", "↓ Delante")}${button("duplicate", "Duplicar")}${button("delete", "Eliminar")}</div></aside>
+      <section class="hud-center" aria-label="Lienzo HUD"><div class="hud-canvas-tools">${button("play", "▶ Probar")}<label><input type="checkbox" data-option="snap" checked> Cuadrícula 8 px</label><label><input type="checkbox" data-option="background" checked> Fondo</label><label>Notas<select data-option="pattern"><option value="sequence">Normales · secuencia</option><option value="random">Aleatorias</option></select></label><label>Velocidad<input data-option="speed" type="range" min="100" max="1500" value="360" step="10"></label><span>Arrastra · Flechas 1 px · Mayús 10 px</span></div><div class="hud-viewport"><canvas width="1280" height="720" tabindex="0" aria-label="Lienzo del HUD, selecciona y arrastra elementos"></canvas></div><p class="hud-caption">Vista orientativa del HUD base · Sin chart · Exportación para Psych Engine (no V-Slice)</p></section>
       <aside class="hud-properties" aria-label="Propiedades del HUD"></aside>
     </div>
-    <div class="hud-bottom"><span class="hud-status" role="status">Listo · Guarda tu proyecto antes de cerrar.</span><span>Todo en local</span></div>
+    <div class="hud-bottom"><span class="hud-status" role="status">Listo · Guarda tu proyecto antes de cerrar.</span>${button("diagnostics", "Diagnóstico")}<span>Todo en local</span></div>
     <nav class="hud-mobile-nav" aria-label="Paneles HUD">${button("panel-layers", "Capas")}${button("panel-canvas", "Lienzo")}${button("panel-properties", "Editar")}</nav>
-    <input class="hud-image-input" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden><input class="hud-project-input" type="file" accept=".json,application/json" hidden>
+    <input class="hud-image-input" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden><input class="hud-project-input" type="file" accept=".funklab,.json" hidden>
     <dialog class="hud-dialog"></dialog>
   </section>`;
   const $ = (s) => root.querySelector(s),
@@ -78,7 +86,22 @@ async function mount(host) {
   const snapshot = () => ({
     ...project,
     items: project.items.map((item) => ({ ...item })),
+    options: { ...project.options },
   });
+  function freezeIcons() {
+    if (!project.options.followIcons) return;
+    for (const i of project.items.filter((i) => i.type === "icon")) {
+      const pos = displayItem(project, i, time, playing);
+      i.x = pos.x;
+      i.y = pos.y;
+    }
+    project.options.followIcons = false;
+  }
+  function syncOptions() {
+    $('[data-setting="hideOpponent"]').checked = project.options.hideOpponent;
+    $('[data-option="pattern"]').value = project.options.previewPattern;
+    $('[data-option="speed"]').value = project.options.previewSpeed;
+  }
   function remember() {
     history.push(snapshot());
     if (history.length > 30) history.shift();
@@ -106,7 +129,13 @@ async function mount(host) {
     for (const a of ["undo", "redo"])
       $(`[data-action="${a}"]`).disabled =
         (a === "undo" ? history : future).length === 0;
-    for (const a of ["back", "front", "delete", "duplicate"])
+    for (const a of ["back", "front"])
+      $(`[data-action="${a}"]`).disabled =
+        chosen().length !== 1 || chosen()[0].type === "note";
+    $('[data-action="reset-line"]').disabled = !chosen().some(
+      (i) => i.type === "note",
+    );
+    for (const a of ["delete", "duplicate"])
       $(`[data-action="${a}"]`).disabled =
         chosen().length !== 1 || chosen()[0].type !== "image";
   }
@@ -116,11 +145,12 @@ async function mount(host) {
     const items = chosen(),
       i = items[0];
     if (!i) return;
-    const group = items.length > 1;
+    const group = items.length > 1,
+      geometry = displayItem(project, i, time, playing);
     $(".hud-properties").innerHTML =
       `<h2>${group ? (selected === "bf" ? "Línea BF" : "Línea oponente") : escape(i.name)}</h2><p class="hint">${group ? "X e Y desplazan las cuatro notas juntas; el resto se aplica a toda la línea." : "Coordenadas del juego, no de la pantalla."}</p>
     ${!group && i.type === "image" ? `<label>Nombre<input data-prop="name" value="${escape(i.name)}" maxlength="120"></label>` : ""}
-    <div class="hud-fields">${field("x", "X", i.x)}${field("y", "Y", i.y)}${field("w", "Ancho", i.w, i.type === "bar" ? 9 : 1, 4096)}${field("h", "Alto / texto", i.h, i.type === "bar" ? 9 : 1, 4096)}${field("angle", "Ángulo", i.angle, -3600, 3600)}${field("alpha", "Opacidad", i.alpha, 0, 1, 0.05)}</div>
+    <div class="hud-fields">${field("x", "X", geometry.x)}${field("y", "Y", geometry.y)}${field("w", "Ancho", i.w, i.type === "bar" ? 9 : 1, 4096)}${field("h", "Alto / texto", i.h, i.type === "bar" ? 9 : 1, 4096)}${field("angle", "Ángulo", i.angle, -3600, 3600)}${field("alpha", "Opacidad", i.alpha, 0, 1, 0.05)}</div>
     <label class="hud-check"><input type="checkbox" data-prop="visible" ${items.every((i) => i.visible) ? "checked" : ""}> Visible</label>
     ${
       i.type === "image"
@@ -140,8 +170,11 @@ async function mount(host) {
         : ""
     }
     ${i.type === "note" ? `<label class="hud-check"><input type="checkbox" data-prop="downscroll" ${items.every((i) => i.downscroll) ? "checked" : ""}> Notas hacia abajo (downscroll)</label><p class="hint">La dirección se aplica al Lua. Coloca los receptores abajo si activas downscroll.</p>` : ""}
+    ${["bar", "icon"].includes(i.type) ? `<h3>Comportamiento de iconos</h3><label class="hud-check"><input type="checkbox" data-setting="followIcons" ${project.options.followIcons ? "checked" : ""}> Seguir el límite de vida</label><p class="hint">Desactívalo para fijarlos en su posición. Arrastrar un icono lo deja fijo automáticamente.</p>` : ""}
+    ${i.type === "image" ? `<label>Plano<select data-prop="plane"><option value="front" ${i.plane !== "back" ? "selected" : ""}>HUD · delante de notas</option><option value="back" ${i.plane === "back" ? "selected" : ""}>Fondo · detrás de notas</option></select></label>` : ""}
+    <h3>Código del elemento</h3>${button("lua-item", `${i.lua?.trim() ? "Editar" : "Añadir"} Lua propio`)}
     <h3>Shader de selección</h3>${button("shader-item", `${i.shader.trim() ? "Editar" : "Añadir"} shader .frag`)}${button("clear-item", "Quitar shader de selección")}
-    <h3>Efectos globales</h3>${button("shader-notes", `Shader de todas las notas${project.notesShader.trim() ? " •" : ""}`)}${button("shader-hud", `Shader de cámara HUD${project.hudShader.trim() ? " •" : ""}`)}<p class="hint">El shader de cámara también afecta notas e imágenes. Un shader individual sustituye al shader global de notas, no al de cámara.</p>${button("clear-global", "Quitar efectos globales")}`;
+    <h3>Efectos globales</h3>${button("shader-notes", `Shader de todas las notas${project.notesShader.trim() ? " •" : ""}`)}${button("shader-hud", `Shader de cámara HUD${project.hudShader.trim() ? " •" : ""}`)}<p class="hint">El shader de cámara también afecta notas e imágenes. Un shader individual sustituye al shader global de notas, no al de cámara.</p>${button("clear-global", "Quitar efectos globales")}${button("lua-hud", "Lua propio del HUD")}`;
     $$("[data-prop]").forEach((input) =>
       input.addEventListener("change", () => {
         const key = input.dataset.prop,
@@ -187,6 +220,7 @@ async function mount(host) {
           }
         }
         remember();
+        if (i.type === "icon" && ["x", "y"].includes(key)) freezeIcons();
         const delta = value - i[key];
         for (const item of items)
           item[key] =
@@ -211,6 +245,7 @@ async function mount(host) {
   }
   function refresh() {
     if (!chosen().length) selected = "note0";
+    syncOptions();
     renderLayers();
     renderProperties();
     draw();
@@ -229,7 +264,9 @@ async function mount(host) {
     const x = -i.w / 2,
       y = -i.h / 2;
     if (i.type === "note") {
-      const img = images.get(`note-${directions[i.lane % 4]}`);
+      const img = images.get(
+        `${i.isFalling ? "hit" : "note"}-${directions[i.lane % 4]}`,
+      );
       if (img) context.drawImage(img, x, y, i.w, i.h);
     } else if (i.type === "image") {
       const img = images.get(i.id);
@@ -261,9 +298,15 @@ async function mount(host) {
       );
       context.fillStyle = i.id === "healthBar" ? "#6ccbbb" : "#eceef1";
       context.fillRect(
-        x + i.w / 2,
+        x +
+          4 +
+          (i.w - 8) *
+            (1 - (i.id === "healthBar" ? healthAt(time, playing) : 0.5)),
         y + 4,
-        Math.max(1, i.w / 2 - 4),
+        Math.max(
+          1,
+          (i.w - 8) * (i.id === "healthBar" ? healthAt(time, playing) : 0.5),
+        ),
         Math.max(1, i.h - 8),
       );
     } else if (i.type === "icon") {
@@ -313,7 +356,28 @@ async function mount(host) {
     }
     const fc = full.getContext("2d");
     fc.clearRect(0, 0, WIDTH, HEIGHT);
-    for (const i of project.items) {
+    const moving = playing
+      ? previewNotes(time, project.options.previewPattern)
+      : [];
+    const drawItems = renderOrder(project).flatMap((item) => {
+      const i =
+        item.type === "icon" ? displayItem(project, item, time, playing) : item;
+      if (i.type !== "note") return [i];
+      return [
+        ...moving
+          .filter((n) => n.lane === i.lane && n.delta >= 0)
+          .map((n) => ({
+            ...i,
+            motion: "none",
+            y:
+              i.y +
+              (i.downscroll ? -1 : 1) * n.delta * project.options.previewSpeed,
+            isFalling: true,
+          })),
+        i,
+      ];
+    });
+    for (const i of drawItems) {
       if (!i.visible) continue;
       const source =
         i.shader.trim() || (i.type === "note" ? project.notesShader : "");
@@ -353,16 +417,20 @@ async function mount(host) {
       ctx.strokeStyle = "#b9d7e8";
       ctx.lineWidth = 2;
       ctx.setLineDash([8, 5]);
-      for (const i of chosen()) {
+      for (const item of chosen()) {
+        const i = displayItem(project, item, time, playing);
         ctx.strokeRect(i.x - 2, i.y - 2, i.w + 4, i.h + 4);
         ctx.fillStyle = "#b9d7e8";
         ctx.fillRect(i.x + i.w - 5, i.y + i.h - 5, 10, 10);
       }
       ctx.restore();
     }
-    const message = [...errors].join("\n");
-    if ($(".hud-preview-errors").textContent !== message)
-      $(".hud-preview-errors").textContent = message;
+    diagnostics = [...errors];
+    const diagnosticButton = $('[data-action="diagnostics"]');
+    diagnosticButton.textContent = diagnostics.length
+      ? `⚠ Efectos sin vista previa (${diagnostics.length})`
+      : "✓ Sin incidencias";
+    diagnosticButton.dataset.issues = String(diagnostics.length > 0);
   }
   function tick(now) {
     if (!playing || !host.isConnected) return;
@@ -402,6 +470,7 @@ async function mount(host) {
     };
   }
   function hit(i, p) {
+    i = displayItem(project, i, time, playing);
     const angle = (-i.angle * Math.PI) / 180,
       cx = i.x + i.w / 2,
       cy = i.y + i.h / 2,
@@ -420,20 +489,25 @@ async function mount(host) {
     stop();
     canvas.focus();
     const p = point(event),
-      items = chosen();
+      items = chosen().map((i) => displayItem(project, i, time, playing));
     let resize =
       items.length === 1 &&
       Math.abs(p.x - (items[0].x + items[0].w)) < 16 &&
       Math.abs(p.y - (items[0].y + items[0].h)) < 16;
     if (!resize && !items.some((i) => hit(i, p))) {
-      const i = [...project.items]
+      const i = renderOrder(project)
         .reverse()
         .find((i) => i.visible && hit(i, p));
       if (!i) return;
       select(i.id);
     }
     remember();
-    drag = { p, resize, base: chosen().map((i) => ({ ...i })) };
+    if (!resize && chosen().some((i) => i.type === "icon")) freezeIcons();
+    drag = {
+      p,
+      resize,
+      base: chosen().map((i) => displayItem(project, i, time, playing)),
+    };
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", (event) => {
@@ -521,7 +595,12 @@ async function mount(host) {
     try {
       if (file.size > 100000000)
         throw Error("Máximo 100 MB por archivo de proyecto.");
-      const next = validateProject(JSON.parse(await file.text()));
+      const text = await file.text();
+      const next = validateProject(
+        text.startsWith("FUNKLAB/1\n")
+          ? window.FunkLabProject.decode(text, "hud")
+          : JSON.parse(text),
+      );
       if (
         dirty &&
         !confirm(
@@ -604,19 +683,25 @@ async function mount(host) {
   });
   function showInfo() {
     stop();
-    dialog.innerHTML = `<div class="hud-dialog-layout"><header><h2>HUD · Guía rápida</h2>${button("close-dialog", "Cerrar")}</header><div class="hud-help"><p>Selecciona elementos en Capas o directamente en el lienzo. Arrastra para mover; el cuadrado de la esquina inferior derecha cambia el tamaño. Las propiedades dan medidas exactas en 1280 × 720.</p><p>Las líneas BF / oponente agrupan sus cuatro receptores. La exportación conserva sus posiciones con onUpdate y onUpdatePost; los iconos ya no siguen la barra de vida.</p><p><b>Imágenes animadas:</b> importa una hoja PNG en cuadrícula uniforme. Ajusta primero columnas y filas, después frames y FPS. Las imágenes también admiten movimiento sinusoidal y un shader individual.</p><p><b>Shaders:</b> GLSL OpenFL con #pragma header, bitmap, openfl_TextureCoordv y flixel_texture2D. iTime avanza al pulsar Probar. El shader global de cámara también afecta las notas e imágenes. Los errores de compilación aparecen debajo del lienzo.</p><p><b>Destino:</b> Psych Engine 0.7.3 / 1.0 con Lua y HScript. El juego oficial vanilla / V-Slice no ejecuta estos scripts. Exportar ZIP incluye scripts/, images/, shaders/ y el proyecto editable. Copia esas carpetas a la raíz del mod. Evita otros scripts que reposicionen el HUD.</p><p>La vista es orientativa, sin chart: usa tus skins del juego al ejecutar. El diseño fijo sustituye downscroll/middlescroll. GIF/WebP animado se exporta como imagen estática; usa hojas PNG para animación. Prueba el ZIP dentro de tu motor antes de distribuirlo.</p><p>Guarda el proyecto antes de cerrar: no se almacena automáticamente.</p></div></div>`;
+    dialog.innerHTML = `<div class="hud-dialog-layout"><header><h2>HUD · Guía rápida</h2>${button("close-dialog", "Cerrar")}</header><div class="hud-help"><p>Selecciona elementos en Capas o directamente en el lienzo. Arrastra para mover; el cuadrado de la esquina inferior derecha cambia el tamaño. Las propiedades dan medidas exactas en 1280 × 720.</p><p>Las líneas BF / oponente agrupan sus cuatro receptores. La exportación conserva sus posiciones con onUpdate y onUpdatePost; los iconos siguen el límite de vida si activas su opción; también puedes fijarlos.</p><p><b>Imágenes animadas:</b> importa una hoja PNG en cuadrícula uniforme. Ajusta primero columnas y filas, después frames y FPS. Las imágenes también admiten movimiento sinusoidal y un shader individual.</p><p><b>Shaders:</b> GLSL OpenFL con #pragma header, bitmap, openfl_TextureCoordv y flixel_texture2D. iTime avanza al pulsar Probar. El shader global de cámara también afecta las notas e imágenes. Las incidencias de previsualización se consultan desde Diagnóstico, fuera del lienzo.</p><p><b>Destino:</b> Psych Engine 0.7.3 / 1.0 con Lua y HScript. El juego oficial vanilla / V-Slice no ejecuta estos scripts. Exportar ZIP incluye scripts/, images/, shaders/ y el proyecto editable. Copia esas carpetas a la raíz del mod. Evita otros scripts que reposicionen el HUD.</p><p>La vista es orientativa, sin chart: usa tus skins del juego al ejecutar. El diseño fijo sustituye downscroll/middlescroll. GIF/WebP animado se exporta como imagen estática; usa hojas PNG para animación. Prueba el ZIP dentro de tu motor antes de distribuirlo.</p><p>Guarda el proyecto antes de cerrar: no se almacena automáticamente.</p></div></div>`;
     dialog.showModal();
   }
   async function editCode(target) {
     stop();
-    const readOnly = target === "lua";
+    const readOnly = target === "lua",
+      customLua = target.startsWith("lua-"),
+      isLua = readOnly || customLua;
     const items = chosen(),
       key =
-        target === "shader-hud"
-          ? "hudShader"
-          : target === "shader-notes"
-            ? "notesShader"
-            : "shader";
+        target === "lua-item"
+          ? "lua"
+          : target === "lua-hud"
+            ? "hudLua"
+            : target === "shader-hud"
+              ? "hudShader"
+              : target === "shader-notes"
+                ? "notesShader"
+                : "shader";
     const initial = readOnly
       ? generateLua(
           project,
@@ -627,8 +712,9 @@ async function mount(host) {
             ]),
           ),
         )
-      : (key === "shader" ? items[0].shader : project[key]) || defaultShader;
-    dialog.innerHTML = `<div class="hud-dialog-layout"><header><h2>${readOnly ? "Lua generado" : "Shader GLSL · " + (key === "shader" ? escape(items.length > 1 ? "línea seleccionada" : items[0].name) : key === "hudShader" ? "cámara HUD" : "todas las notas")}</h2>${button("close-dialog", "Cancelar / cerrar")}</header><p class="hint">${readOnly ? "Copia del Lua actual: puedes editarla para Descargar Lua. Esos cambios no modifican el proyecto ni el ZIP." : "Borrador independiente. Aplicar compila el shader antes de guardarlo. Los efectos globales de cámara se componen con los de cada elemento."}</p><div class="hud-code-tools">${button("code-search", "Buscar")}${button("code-wrap", "Ajustar líneas")}${!readOnly ? button("import-frag", "Importar .frag") : ""}<input type="file" accept=".frag,.glsl,text/plain" class="hud-frag-input" hidden></div><div class="hud-code-container"><textarea class="hud-code" spellcheck="false" aria-label="${readOnly ? "Código Lua" : "Código GLSL"}" ${readOnly ? "readonly" : ""}></textarea></div><p class="hud-code-error" role="status"></p>${!readOnly ? '<label class="hud-check hud-code-unvalidated"><input type="checkbox" class="hud-skip-validation"> Guardar sin validar en WebGL (probar en el motor)</label>' : ""}<footer>${readOnly ? button("download-lua", "Descargar Lua") : button("apply-code", "Aplicar shader") + button("clear-code", "Quitar shader")}</footer></div>`;
+      : (["shader", "lua"].includes(key) ? items[0][key] : project[key]) ||
+        (customLua ? defaultLua : defaultShader);
+    dialog.innerHTML = `<div class="hud-dialog-layout"><header><h2>${readOnly ? "Lua generado" : (customLua ? "Lua propio · " : "Shader GLSL · ") + (["shader", "lua"].includes(key) ? escape(items.length > 1 ? "línea seleccionada" : items[0].name) : ["hudShader", "hudLua"].includes(key) ? "cámara HUD" : "todas las notas")}</h2>${button("close-dialog", "Cancelar / cerrar")}</header><p class="hint">${readOnly ? "Copia del Lua actual: puedes editarla para Descargar Lua. Esos cambios no modifican el proyecto ni el ZIP." : customLua ? "Lua propio: se ejecuta SOLO al exportar a Psych Engine. element guarda valores persistentes, target identifica el objeto y lane su receptor. No se ejecuta en el navegador." : "Borrador independiente. Aplicar compila el shader antes de guardarlo. Los efectos globales de cámara se componen con los de cada elemento."}</p><div class="hud-code-tools">${button("code-search", "Buscar")}${button("code-wrap", "Ajustar líneas")}${!readOnly ? button("import-frag", customLua ? "Importar .lua" : "Importar .frag") : ""}<input type="file" accept="${customLua ? ".lua" : ".frag,.glsl"},text/plain" class="hud-frag-input" hidden></div><div class="hud-code-container"><textarea class="hud-code" spellcheck="false" aria-label="${isLua ? "Código Lua" : "Código GLSL"}" ${readOnly ? "readonly" : ""}></textarea></div><p class="hud-code-error" role="status"></p>${!isLua ? '<label class="hud-check hud-code-unvalidated"><input type="checkbox" class="hud-skip-validation"> Guardar sin validar en WebGL (probar en el motor)</label>' : ""}<footer>${readOnly ? button("download-lua", "Descargar Lua") : button("apply-code", customLua ? "Aplicar Lua" : "Aplicar shader") + button("clear-code", customLua ? "Quitar Lua" : "Quitar shader")}</footer></div>`;
     const textarea = $(".hud-code");
     textarea.value = initial;
     let editor = null,
@@ -662,11 +748,16 @@ async function mount(host) {
     };
     const apply = (source) => {
       remember();
-      if (key === "shader") for (const i of items) i.shader = source;
+      if (["shader", "lua"].includes(key))
+        for (const i of items) i[key] = source;
       else project[key] = source;
       dialog.close();
       refresh();
-      status("Shader aplicado · Sin guardar");
+      status(
+        customLua
+          ? "Lua guardado para exportar · Sin guardar"
+          : "Shader aplicado · Sin guardar",
+      );
     };
     if (readOnly)
       $('[data-action="download-lua"]').onclick = () =>
@@ -676,7 +767,7 @@ async function mount(host) {
         try {
           const source = getValue();
           if (source.length > 100000) throw Error("Máximo 100 KB por shader.");
-          if (source.trim() && !$(".hud-skip-validation").checked)
+          if (!isLua && source.trim() && !$(".hud-skip-validation").checked)
             shader.compile(source);
           apply(source);
         } catch (error) {
@@ -742,7 +833,7 @@ async function mount(host) {
       editor = window.FunkLabCodeEditor.create({
         parent: $(".hud-code-container"),
         initial: value,
-        language: readOnly ? "lua" : "glsl",
+        language: isLua ? "lua" : "glsl",
         onUpdate: () => {},
       });
       editor.setWrap(wrap);
@@ -777,6 +868,62 @@ async function mount(host) {
         play();
         return;
       }
+      if (a === "diagnostics") {
+        stop();
+        dialog.innerHTML = `<div class="hud-dialog-layout"><header><h2>Diagnóstico de efectos</h2>${button("close-dialog", "Cerrar")}</header><div class="hud-help"><p>${diagnostics.length ? "Algunos efectos no pueden dibujarse en este navegador. El diseño se conserva. Revisa el shader o pruébalo en el motor." : "No hay incidencias de previsualización."}</p><details><summary>Detalles técnicos</summary><pre class="hud-diagnostics-text"></pre></details></div></div>`;
+        dialog.querySelector("pre").textContent = diagnostics.join("\n\n");
+        dialog.showModal();
+        return;
+      }
+      if (a === "reset-hud") {
+        if (
+          !confirm(
+            "¿Restablecer TODO el HUD, incluidas imágenes y código? Puedes deshacerlo.",
+          )
+        )
+          return;
+        remember();
+        project = createProject();
+        selected = "note0";
+        stop();
+        refresh();
+        status("HUD restablecido · Puedes deshacer.");
+        return;
+      }
+      if (a === "reset-line" || a === "reset-notes") {
+        remember();
+        const preset = createProject();
+        preset.options = { ...project.options };
+        applyPreset(preset);
+        const lanes =
+          a === "reset-notes"
+            ? project.items.filter((i) => i.type === "note")
+            : chosen().flatMap((i) =>
+                i.type === "note"
+                  ? project.items.filter(
+                      (n) => n.type === "note" && n.lane >= 4 === i.lane >= 4,
+                    )
+                  : [],
+              );
+        for (const i of new Set(lanes)) {
+          const original = preset.items.find((n) => n.id === i.id);
+          for (const k of [
+            "x",
+            "y",
+            "w",
+            "h",
+            "angle",
+            "alpha",
+            "visible",
+            "downscroll",
+          ])
+            i[k] = original[k];
+        }
+        stop();
+        refresh();
+        status("Posiciones de notas restablecidas; código conservado.");
+        return;
+      }
       if (a === "help") {
         showInfo();
         return;
@@ -790,12 +937,12 @@ async function mount(host) {
         return;
       }
       if (a === "save") {
-        download(JSON.stringify(project, null, 2), "funklab-hud.json");
+        window.FunkLabProject.download("hud", project, "mi-hud");
         dirty = false;
         status("Proyecto descargado.");
         return;
       }
-      if (a === "lua" || a.startsWith("shader-")) {
+      if (a === "lua" || a.startsWith("shader-") || a.startsWith("lua-")) {
         await editCode(a);
         return;
       }
@@ -854,22 +1001,27 @@ async function mount(host) {
           images.set(copy.id, images.get(i.id));
           selected = copy.id;
         }
-        if (a === "front" || a === "back") {
-          const index = project.items.indexOf(i),
-            next = index + (a === "front" ? 1 : -1);
-          if (
-            next >=
-              project.items.filter((item) => item.type !== "image").length &&
-            next < project.items.length
-          ) {
-            remember();
-            [project.items[index], project.items[next]] = [
-              project.items[next],
-              project.items[index],
-            ];
-          }
+      }
+      if (i && i.type !== "note" && (a === "front" || a === "back")) {
+        const index = project.items.indexOf(i),
+          step = a === "front" ? 1 : -1;
+        let next = index + step;
+        while (
+          next >= 0 &&
+          next < project.items.length &&
+          project.items[next].type === "note"
+        )
+          next += step;
+        if (next >= 0 && next < project.items.length) {
+          remember();
+          [project.items[index], project.items[next]] = [
+            project.items[next],
+            project.items[index],
+          ];
+          status("Orden de capas actualizado.");
         }
       }
+
       refresh();
     } catch (error) {
       status(error.message);
@@ -883,24 +1035,66 @@ async function mount(host) {
     if (event.target.closest('[data-action="close-dialog"]') && !dialog.onclose)
       dialog.close();
   });
+  $("[data-preset]").onchange = (e) => {
+    if (e.target.value === "custom") return;
+    remember();
+    const v = e.target.value;
+    project.options.downscroll = v.includes("down");
+    project.options.middlescroll = v.includes("middle");
+    applyPreset(project);
+    stop();
+    refresh();
+    status("Preset aplicado.");
+  };
+  root.addEventListener("change", (e) => {
+    const key = e.target.dataset.setting;
+    if (!key) return;
+    remember();
+    if (key === "followIcons" && !e.target.checked) freezeIcons();
+    else project.options[key] = e.target.checked;
+    if (key === "hideOpponent")
+      for (const i of project.items.filter(
+        (i) => i.type === "note" && i.lane < 4,
+      ))
+        i.visible = !e.target.checked;
+    refresh();
+  });
+  $('[data-option="pattern"]').onchange = (e) => {
+    remember();
+    project.options.previewPattern = e.target.value;
+    renderLayers();
+    draw();
+  };
+  $('[data-option="speed"]').onchange = (e) => {
+    remember();
+    project.options.previewSpeed = Number(e.target.value);
+    renderLayers();
+    draw();
+  };
   $('[data-option="snap"]').onchange = (e) => (snap = e.target.checked);
   $('[data-option="background"]').onchange = (e) => {
     background = e.target.checked;
     draw();
   };
   await Promise.all(
-    [
-      ...directions.map((d) => [`note-${d}`, `./public/fnf/note-${d}.png`]),
-      ["iconP1", "./public/fnf/icon-bf.png"],
-      ["iconP2", "./public/fnf/icon-dad.png"],
-    ].map(async ([key, url]) => {
-      try {
-        images.set(key, await loadImage(url));
-      } catch {
-        status("Falta un recurso de previsualización.");
-      }
-    }),
+    Object.entries(previewAssets).map(async ([key, data]) =>
+      images.set(key, await loadImage(data)),
+    ),
   );
+  for (const [index, d] of directions.entries()) {
+    const original = images.get(`note-${d}`),
+      c = document.createElement("canvas");
+    c.width = original.width;
+    c.height = original.height;
+    const g = c.getContext("2d");
+    g.drawImage(original, 0, 0);
+    g.globalCompositeOperation = "multiply";
+    g.fillStyle = ["#c879dd", "#65cde3", "#92d46a", "#e47b8e"][index];
+    g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = "destination-in";
+    g.drawImage(original, 0, 0);
+    images.set(`hit-${d}`, c);
+  }
   await Promise.all(
     $$('link[rel="stylesheet"]').map((link) =>
       link.sheet

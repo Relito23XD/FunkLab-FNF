@@ -257,7 +257,9 @@ export async function exportSavedStageFile(id: string): Promise<boolean> {
   const entry = useEditor.getState().savedStages.find((s) => s.id === id);
   const blob = entry ? ((await idbGet(blobKey(id))) as Blob | undefined) : undefined;
   if (!entry || !blob) return false;
-  downloadBlob(blob, entry.name.replace(/[^\w\-. ]+/g, '_').trim() + '.psychstage');
+  const text=await blob.text();
+  const file=text.startsWith('FUNKLAB/1\n')?blob:new Blob([window.FunkLabProject.encode('stages',JSON.parse(text))],{type:'application/x-funklab'});
+  downloadBlob(file, entry.name.replace(/[^\w\-. ]+/g, '_').trim() + '.funklab');
   return true;
 }
 

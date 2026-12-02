@@ -382,6 +382,32 @@
             return true;
           },
         });
+        let engineCode = spec.code;
+        if (key === "character") {
+          engineCode = engineCode
+            .replace(
+              "download(ch.id+'.slice',JSON.stringify(p))",
+              "window.FunkLabProject.download('character',p,ch.id)",
+            )
+            .replace(
+              "f.name.endsWith('.slice')",
+              "/\\.(slice|funklab)$/i.test(f.name)",
+            )
+            .replace(
+              "const p=JSON.parse(await pf.text());",
+              "const text=await pf.text();const p=text.startsWith('FUNKLAB/1\\n')?window.FunkLabProject.decode(text,'character'):JSON.parse(text);",
+            );
+          root
+            .querySelectorAll("input[type=file]")
+            .forEach((input) => (input.accept += ",.funklab"));
+        } else if (window.FunkLabProjectBridges[key]) {
+          const bridge = window.FunkLabProjectBridges[key];
+          if (key === "notes") {
+            const at = engineCode.lastIndexOf("})();");
+            engineCode =
+              engineCode.slice(0, at) + bridge + engineCode.slice(at);
+          } else engineCode += "\n" + bridge;
+        }
         // Keep imported engine names private to the workspace; no IDs or globals leak.
         new Function(
           "document",
@@ -391,7 +417,7 @@
           "clearImmediate",
           "requestAnimationFrame",
           "cancelAnimationFrame",
-          spec.code,
+          engineCode,
         ).call(
           scopedWindow,
           scopedDocument,
@@ -402,6 +428,58 @@
           raf,
           cancelRaf,
         );
+        if (state.FunkLabProjectBridge) {
+          const bar = document.createElement("div");
+          bar.className = "funklab-project-controls";
+          bar.innerHTML =
+            '<button data-project-save>Guardar .funklab</button><button data-project-open>Abrir proyecto</button><input data-project-input type="file" accept=".funklab" hidden><span role="status"></span>';
+          const toolbar = root.querySelector(".topbar");
+          (toolbar || body).append(bar);
+          const label = bar.querySelector("span");
+          let working = false;
+          bar.querySelector("[data-project-save]").onclick = async () => {
+            if (working) return;
+            working = true;
+            try {
+              window.FunkLabProject.download(
+                key,
+                await state.FunkLabProjectBridge.save(),
+                key,
+              );
+              label.textContent = "Proyecto guardado";
+            } catch (e) {
+              label.textContent = e.message;
+            } finally {
+              working = false;
+            }
+          };
+          bar.querySelector("[data-project-open]").onclick = () =>
+            bar.querySelector("input").click();
+          bar.querySelector("input").onchange = async (e) => {
+            const file = e.target.files[0];
+            e.target.value = "";
+            if (!file || working) return;
+            working = true;
+            try {
+              if (file.size > 150000000)
+                throw Error("Máximo 150 MB por proyecto.");
+              const payload = window.FunkLabProject.decode(
+                await file.text(),
+                key,
+              );
+              if (
+                !confirm("¿Abrir este proyecto y sustituir el trabajo actual?")
+              )
+                return;
+              await state.FunkLabProjectBridge.open(payload);
+              label.textContent = "Proyecto restaurado";
+            } catch (error) {
+              label.textContent = error.message;
+            } finally {
+              working = false;
+            }
+          };
+        }
         if (key === "character") {
           const canvas = root.querySelector("#canvas");
           let pointer = null;

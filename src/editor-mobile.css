@@ -820,3 +820,5 @@
     flex-direction: column !important;
   }
 }
+
+.funklab-project-controls{display:flex;align-items:center;gap:5px;min-width:0}.funklab-project-controls button{white-space:nowrap;font-size:12px;padding:6px}.funklab-project-controls span{font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis}.funklab-project-controls input[hidden]{display:none}@media(max-width:760px){.native-body>.topbar:has(.funklab-project-controls){overflow-x:auto}.funklab-project-controls{flex:none}.funklab-project-controls span{max-width:90px}}

@@ -1,3 +1,4 @@
+import { decodeProject } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import JSZip from "jszip";
 import { readFile } from "node:fs/promises";
@@ -22,7 +23,8 @@ async function save(page, h) {
   const waiting = page.waitForEvent("download");
   await h.locator("[data-action=save]").click();
   const d = await waiting;
-  return JSON.parse(await readFile(await d.path(), "utf8"));
+  expect(d.suggestedFilename()).toMatch(/\.funklab$/);
+  return decodeProject(await readFile(await d.path(), "utf8"));
 }
 async function image(page, h) {
   const base64 = await page.evaluate(() => {
@@ -90,7 +92,7 @@ test("individual receptors, full lines, bar dimensions and icon positions persis
   await h.locator("[data-select=iconP1]").click();
   await set(h, "x", 920);
   await h.locator("[data-action=undo]").click();
-  await expect(h.locator("[data-prop=x]")).toHaveValue("640");
+  await expect(h.locator("[data-prop=x]")).toHaveValue("565");
   await h.locator("[data-action=redo]").click();
   await expect(h.locator("[data-prop=x]")).toHaveValue("920");
   const p = await save(page, h);
@@ -216,7 +218,7 @@ test("ZIP contains real PNG sheet, exact shader sources, project and runnable Lu
   const d = await waiting;
   const zip = await JSZip.loadAsync(await readFile(await d.path()));
   expect(
-    JSON.parse(await zip.file("funklab-hud.json").async("string")),
+    decodeProject(await zip.file("funklab-hud.funklab").async("string")),
   ).toEqual(p);
   expect(await zip.file(`shaders/flhud_${id}.frag`).async("string")).toBe(
     defaultShader,
@@ -366,7 +368,7 @@ test("HUD engine failure offers a working retry without a stuck loading overlay"
   await page.unroute("**/src/editors/hud.js");
   await h.getByRole("button", { name: "Reintentar" }).click();
   await expect(h.locator("canvas")).toBeVisible();
-  expect(await h.evaluate((e) => e.ready)).toBe(true);
+  await expect.poll(() => h.evaluate((e) => e.ready)).toBe(true);
 });
 
 test("HUD still edits and exports shaders when WebGL is unavailable, only after explicit opt-out of validation", async ({
@@ -389,7 +391,194 @@ test("HUD still edits and exports shaders when WebGL is unavailable, only after 
   await h.locator("[data-action=apply-code]").click();
   await expect(h.locator("dialog")).not.toBeVisible();
   expect((await save(page, h)).items[0].shader).toBe(defaultShader);
-  await expect(h.locator(".hud-preview-errors")).toContainText(
+  await expect(h.locator('[data-action="diagnostics"]')).toContainText(
+    "Efectos sin vista previa",
+  );
+  await h.locator('[data-action="diagnostics"]').click();
+  await expect(h.locator(".hud-diagnostics-text")).toContainText(
     "WebGL no disponible",
   );
+});
+
+test("HUD layout presets, downscroll, middle and opponent visibility persist and undo correctly", async ({
+  page,
+}) => {
+  const h = await open(page);
+  await h.locator("[data-preset]").selectOption("middle-down");
+  let p = await save(page, h);
+  expect(p.options).toMatchObject({ downscroll: true, middlescroll: true });
+  expect(p.items.find((i) => i.id === "note4")).toMatchObject({
+    x: 412,
+    y: 570,
+    downscroll: true,
+  });
+  await h.locator("[data-setting=hideOpponent]").check();
+  p = await save(page, h);
+  expect(
+    p.items
+      .filter((i) => i.type === "note" && i.lane < 4)
+      .every((i) => !i.visible),
+  ).toBe(true);
+  await h.locator("[data-action=undo]").click();
+  p = await save(page, h);
+  expect(p.options.hideOpponent).toBe(false);
+  expect(p.items[0].visible).toBe(true);
+  await h.locator("[data-preset]").selectOption("normal");
+  p = await save(page, h);
+  expect(p.items.find((i) => i.id === "note4")).toMatchObject({
+    x: 682,
+    y: 50,
+    downscroll: false,
+  });
+});
+test("note-line resets preserve own code, full HUD reset removes images and remains undoable", async ({
+  page,
+}) => {
+  const h = await open(page);
+  await set(h, "x", 200);
+  await shader(h);
+  await h.locator("[data-action=reset-line]").click();
+  let p = await save(page, h);
+  expect(p.items[0].x).toBe(42);
+  expect(p.items[0].shader).toBe(defaultShader);
+  await image(page, h);
+  page.once("dialog", (d) => d.accept());
+  await h.locator("[data-action=reset-hud]").click();
+  p = await save(page, h);
+  expect(p.items.filter((i) => i.type === "image")).toHaveLength(0);
+  expect(p.items[0].shader).toBe("");
+  await h.locator("[data-action=undo]").click();
+  p = await save(page, h);
+  expect(p.items.filter((i) => i.type === "image")).toHaveLength(1);
+  expect(p.items[0].shader).toBe(defaultShader);
+});
+test("preview settings include normal/random notes; changing options enables undo", async ({
+  page,
+}) => {
+  const h = await open(page);
+  await h.locator("[data-option=pattern]").selectOption("random");
+  await expect(h.locator("[data-action=undo]")).toBeEnabled();
+  let p = await save(page, h);
+  expect(p.options.previewPattern).toBe("random");
+  await h.locator("[data-action=undo]").click();
+  p = await save(page, h);
+  expect(p.options.previewPattern).toBe("sequence");
+  await h.locator("[data-action=play]").click();
+  const initial = await h.locator("canvas").evaluate((c) => c.toDataURL());
+  await expect
+    .poll(() => h.locator("canvas").evaluate((c) => c.toDataURL()))
+    .not.toBe(initial);
+  await h.locator("[data-action=play]").click();
+});
+test("own Lua is stored per note, image and HUD without running it in the browser", async ({
+  page,
+}) => {
+  const h = await open(page),
+    noteLua = "function onUpdate(dt) element.x = element.x + dt end";
+  for (const [action, code] of [
+    ["lua-item", noteLua],
+    ["lua-hud", "function onBeatHit() elements.note0.alpha = 0.5 end"],
+  ]) {
+    await h.locator(`[data-action=${action}]`).click();
+    await expect(h.locator(".cm-editor")).toBeVisible();
+    await h.locator(".cm-content").click();
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.insertText(code);
+    await h.locator("[data-action=apply-code]").click();
+    await expect(h.locator("dialog")).not.toBeVisible();
+  }
+  await image(page, h);
+  await h.locator("[data-action=lua-item]").click();
+  await h
+    .locator(".cm-content")
+    .fill("function onCreatePost() element.y = 300 end");
+  await h.locator("[data-action=apply-code]").click();
+  const p = await save(page, h);
+  expect(p.items[0].lua.trimEnd()).toBe(noteLua);
+  expect(p.items[0].x).toBe(42);
+  expect(p.items.at(-1).lua).toContain("element.y = 300");
+  expect(p.hudLua).toContain("onBeatHit");
+  await h.locator("[data-action=lua]").click();
+  const event = page.waitForEvent("download");
+  await h.locator("[data-action=download-lua]").click();
+  const source = await readFile(await (await event).path(), "utf8");
+  expect(source).toContain("installUserLua");
+  expect(source).toContain(noteLua);
+});
+test("image layers interleave with native HUD layers and may render behind notes", async ({
+  page,
+}) => {
+  const h = await open(page);
+  await image(page, h);
+  const id = (await save(page, h)).items.at(-1).id;
+  await h.locator("[data-action=back]").click();
+  let p = await save(page, h);
+  expect(p.items.at(-2).id).toBe(id);
+  await h.locator("[data-prop=plane]").selectOption("back");
+  p = await save(page, h);
+  expect(p.items.find((i) => i.id === id).plane).toBe("back");
+  await h.locator("[data-select=healthBar]").click();
+  await expect(h.locator("[data-action=front]")).toBeEnabled();
+  await h.locator("[data-action=front]").click();
+  await h.locator("[data-action=lua]").click();
+  const event = page.waitForEvent("download");
+  await h.locator("[data-action=download-lua]").click();
+  const source = await readFile(await (await event).path(), "utf8");
+  expect(source).toContain("game.noteGroup");
+  expect(source).toContain("game.uiGroup.remove");
+});
+test("icons can follow a resized life bar or be fixed by manual positioning", async ({
+  page,
+}) => {
+  const h = await open(page);
+  await h.locator("[data-select=healthBar]").click();
+  await expect(h.locator("[data-setting=followIcons]")).toBeChecked();
+  await set(h, "w", 800);
+  await set(h, "h", 30);
+  let p = await save(page, h);
+  expect(p.options.followIcons).toBe(true);
+  await h.locator("[data-select=iconP1]").click();
+  await set(h, "x", 920);
+  p = await save(page, h);
+  expect(p.options.followIcons).toBe(false);
+  expect(p.items.find((i) => i.id === "iconP1").x).toBe(920);
+  await h.locator("[data-setting=followIcons]").check();
+  p = await save(page, h);
+  expect(p.options.followIcons).toBe(true);
+  await h.locator("[data-action=undo]").click();
+  p = await save(page, h);
+  expect(p.options.followIcons).toBe(false);
+});
+for (const file of ["index.html", "dist/index.html"])
+  test(`built-in HUD shaders are origin-clean on file protocol from ${file}`, async ({
+    page,
+  }) => {
+    const h = await open(page, pathToFileURL(resolve(file)).href);
+    await shader(h);
+    await shader(h, "shader-hud");
+    await h.locator("[data-action=play]").click();
+    await expect(h.locator("[data-action=diagnostics]")).toContainText(
+      "Sin incidencias",
+    );
+    await expect(h.locator(".hud-preview-errors")).toHaveCount(0);
+  });
+
+test("preview visibly changes health fill while notes run", async ({
+  page,
+}) => {
+  const h = await open(page);
+  const green = () =>
+    h.locator("canvas").evaluate((c) => {
+      const data = c.getContext("2d").getImageData(340, 650, 600, 1).data;
+      let count = 0;
+      for (let n = 0; n < data.length; n += 4)
+        if (data[n] === 108 && data[n + 1] === 203 && data[n + 2] === 187)
+          count++;
+      return count;
+    });
+  const before = await green();
+  await h.locator("[data-action=play]").click();
+  await expect.poll(green).not.toBe(before);
+  await h.locator("[data-action=play]").click();
+  expect(await green()).toBe(before);
 });

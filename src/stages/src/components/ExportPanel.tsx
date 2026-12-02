@@ -114,7 +114,7 @@ export default function ExportPanel() {
         else setScan(sc);
         return;
       }
-      const jsonF = files.find((f) => /\.(json|psychstage)$/i.test(f.name));
+      const jsonF = files.find((f) => /\.(json|psychstage|funklab)$/i.test(f.name));
       const luaF = files.find((f) => /\.lua$/i.test(f.name));
       const imgs = files.filter((f) => /\.(png|jpe?g|webp|xml|txt)$/i.test(f.name));
       const frags: Record<string, string> = {};
@@ -129,7 +129,7 @@ export default function ExportPanel() {
       let jsonHasObjects = false;
       if (jsonF) {
         const text = await jsonF.text();
-        if (/\.psychstage$/i.test(jsonF.name) || text.includes('"psych-stage-studio"')) {
+        if (/\.(psychstage|funklab)$/i.test(jsonF.name) || text.includes('"psych-stage-studio"')) {
           await importProjectFile(text);
           setImportLog(null);
           toast('Proyecto abierto (con sus shaders)');
@@ -287,7 +287,7 @@ export default function ExportPanel() {
 
       <Section title="Importar y proyectos" icon={<FolderOpen size={15} />}>
         <FileButton
-          accept=".json,.lua,.zip,.psychstage,.frag,.png,.xml,.txt,.jpg,.jpeg,.webp,application/zip,application/json"
+          accept=".json,.lua,.zip,.funklab,.frag,.png,.xml,.txt,.jpg,.jpeg,.webp,application/zip,application/json"
           multiple
           onFiles={onImport}
           variant="soft"
@@ -341,14 +341,16 @@ export default function ExportPanel() {
         <div className="grid grid-cols-2 gap-2">
           <Btn
             onClick={async () => {
-              const b = await exportProjectFile();
-              downloadBlob(b, `${name}.psychstage`);
-              toast('Proyecto guardado (.psychstage)');
+              try {
+                const b = await exportProjectFile();
+                downloadBlob(b, `${name}.funklab`);
+                toast('Proyecto guardado (.funklab)');
+              } catch(error) {toast(error instanceof Error ? error.message : 'No se pudo guardar el proyecto');}
             }}
           >
             <Save size={15} /> Guardar proyecto
           </Btn>
-          <FileButton accept=".psychstage,.json" onFiles={onImport}>
+          <FileButton accept=".funklab,.json" onFiles={onImport}>
             <FolderOpen size={15} /> Abrir proyecto
           </FileButton>
         </div>

@@ -1,3 +1,4 @@
+import { decodeProject } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -155,9 +156,9 @@ test("original stage editing, undo, project save/open and Psych ZIP export work 
     .getByRole("button", { name: "Guardar proyecto", exact: true })
     .click();
   const saved = await saveEvent;
-  expect(saved.suggestedFilename()).toBe("gray_stage.psychstage");
+  expect(saved.suggestedFilename()).toBe("gray_stage.funklab");
   const bytes = await downloadedBytes(saved);
-  const project = JSON.parse(bytes.toString());
+  const project = decodeProject(bytes.toString());
   expect(project.format).toBe("psych-stage-studio");
   expect(project.project.settings.name).toBe("gray_stage");
   expect(project.project.layers.some((l) => l.kind === "square")).toBe(true);
@@ -182,9 +183,9 @@ test("original stage editing, undo, project save/open and Psych ZIP export work 
     .first()
     .click();
   await host
-    .locator('input[type=file][accept=".psychstage,.json"]')
+    .locator('input[type=file][accept=".funklab,.json"]')
     .setInputFiles({
-      name: "gray_stage.psychstage",
+      name: "gray_stage.funklab",
       mimeType: "application/json",
       buffer: bytes,
     });
@@ -303,9 +304,8 @@ test("paused scene cache reuses static layers, preserves pixels and bypasses spe
 }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
-    const { PausedSceneCache } = await import(
-      "/src/stages/src/lib/pausedSceneCache.ts"
-    );
+    const { PausedSceneCache } =
+      await import("/src/stages/src/lib/pausedSceneCache.ts");
     const cached = document.createElement("canvas"),
       reference = document.createElement("canvas");
     for (const c of [cached, reference]) {
@@ -394,7 +394,7 @@ test.describe("HiDPI interaction", () => {
       await host
         .getByRole("button", { name: "Guardar proyecto", exact: true })
         .click();
-      const project = JSON.parse(
+      const project = decodeProject(
         (await downloadedBytes(await event)).toString(),
       ).project;
       return project.layers.find((l) => l.name === "rect");
@@ -447,9 +447,8 @@ test("secondary previews pause during gestures, offscreen and outside Stages", a
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const lifecycle = await import("/src/stages/src/workspace-host.ts");
-    const { startPreviewLoop } = await import(
-      "/src/stages/src/lib/previewLoop.ts"
-    );
+    const { startPreviewLoop } =
+      await import("/src/stages/src/lib/previewLoop.ts");
     const host = document.createElement("div");
     host.style.cssText =
       "position:fixed;top:0;left:0;width:40px;height:40px;z-index:100";

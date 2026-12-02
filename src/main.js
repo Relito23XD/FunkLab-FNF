@@ -104,7 +104,7 @@ function preview(t) {
   if (t.id === "notes")
     return `<div class="preview notes-preview"><div class="note-guides"><i></i><i></i><i></i><i></i></div><div class="note-row">${arrow("#cc8de5", -90)}${arrow("#7adbe3", 180)}${arrow("#a8e77b")}${arrow("#f08393", 90)}</div><div class="sustain one"></div><div class="sustain two"></div><span class="preview-label">4 DIRECCIONES · INFINITAS POSIBILIDADES</span><span class="hit-spark">${icon("spark")}</span><span class="preview-chip">${icon("notes")} Tu ritmo. Tu skin.</span></div>`;
   if (t.id === "hud")
-    return `<div class="preview hud-preview"><div class="hud-preview-notes">${[-90, 180, 0, 90].map((r) => arrow("", r)).join("")}</div><div class="hud-preview-frame"><span>HUD</span><small>Score: 0 · Misses: 0</small></div><div class="hud-preview-bar"><i></i></div></div>`;
+    return `<div class="preview hud-preview"><img class="hud-card-image" src="./public/fnf/hud-preview.svg" alt="HUD de FNF con notas individuales, barra de vida, iconos y capas editables" decoding="async"></div>`;
   if (t.id === "stages")
     return `<div class="preview stages-preview"><img class="stage-card-image" src="./public/fnf/stages-preview.png" alt="Escenario de FNF con cortinas, cuadrícula y un plano de diseño" decoding="async" draggable="false"></div>`;
   return `<div class="preview sprites-preview"><div class="sprite-sheet">${Array.from({ length: 12 }, (_, i) => `<div><span>${mascot("#e6b879")}</span><small>idle${String(i).padStart(4, "0")}</small></div>`).join("")}</div><span class="atlas-size">512 × 512</span><span class="preview-chip">${icon("layers")} Todo encaja.</span></div>`;

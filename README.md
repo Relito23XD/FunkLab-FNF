@@ -41,7 +41,7 @@ Se conservan los motores existentes:
 
 ### Stages: mismo editor, interfaz gris
 
-La pestaña **Stages** integra `Editor Stages Web.zip` de `main` sin iframe. Se conserva el editor completo: capas, imágenes y atlas, personajes, escenarios base, ajustes de cámara, animaciones, comportamientos, shaders, guardado/apertura `.psychstage` y exportación JSON/Lua/ZIP para Psych Engine.
+La pestaña **Stages** integra `Editor Stages Web.zip` de `main` sin iframe. Se conserva el editor completo: capas, imágenes y atlas, personajes, escenarios base, ajustes de cámara, animaciones, comportamientos, shaders, guardado/apertura `.funklab` (y lectura de `.psychstage` anterior) y exportación JSON/Lua/ZIP para Psych Engine.
 
 El cambio de apariencia solo afecta al editor: paneles, botones, menús, bordes y tipografía. Las imágenes, los colores elegidos y los efectos de los escenarios no se desaturan. El inicio incluye una cuarta tarjeta informativa de Stages con arte local de FNF; los otros tres editores mantienen sus funciones. Se puede entrar también desde la búsqueda de herramientas.
 
@@ -54,16 +54,28 @@ Código, procedencia y compilación del módulo: [`src/stages/README.md`](src/st
 La pestaña **HUD** incorpora un editor independiente, sin iframe, con paneles de elementos y propiedades alrededor de un lienzo de **1280 × 720**. Usa los receptores e iconos base de FNF como referencia y conserva su sesión al cambiar de herramienta.
 
 - Ocho receptores independientes o selección de las cuatro notas de **BF / oponente**. Mover una línea mantiene la separación de sus notas. Posición, tamaño, giro, opacidad, visibilidad y dirección downscroll por nota/línea; las notas de juego siguen sus receptores en la exportación, no se trata de un editor de charts.
-- Barra de vida, barra de tiempo, iconos y textos con posición y tamaño editables. Las barras conservan sus valores vivos y los iconos conservan sus frames del motor, pero quedan fijos en las posiciones elegidas en vez de seguir el porcentaje de vida.
-- Imágenes PNG/JPEG/WebP por capas, orden, duplicación y eliminación. Animación de hojas PNG en cuadrícula uniforme con frames/FPS, y movimiento sinusoidal horizontal, vertical o de rotación sobre su posición base. Las imágenes se superponen al HUD base; su orden relativo es editable.
-- Shaders `.frag` OpenFL por elemento, para todas las notas o para la cámara HUD completa. Panel de código ampliado con sintaxis, búsqueda y ajuste de líneas. Compilación y vista previa local WebGL; `iTime` se anima con **Probar**. Hay una opción explícita para guardar sin validación si un shader necesita el motor o WebGL no está disponible. Un error de compilación no sustituye el código guardado por defecto.
-- Arrastre, asa para cambiar tamaño, ajuste de cuadrícula, flechas (1 px) y Mayús + flechas (10 px), deshacer/rehacer de 30 pasos, guardado/apertura de proyecto JSON y exportación ZIP con `scripts/funklab-hud.lua`, imágenes PNG, shaders, proyecto y guía de instalación. **Ver Lua** permite descargar una copia; editar esa copia no modifica el proyecto ni el Lua del ZIP.
+- Barra de vida, barra de tiempo, iconos y textos con posición y tamaño editables. Las barras conservan sus valores vivos y los iconos conservan sus frames del motor, y se puede elegir entre seguir el límite de vida (también al cambiar ancho/alto de la barra) o quedarse fijos; arrastrar o editar X/Y de un icono desactiva el seguimiento.
+- Imágenes PNG/JPEG/WebP por capas, orden, duplicación y eliminación. Animación de hojas PNG en cuadrícula uniforme con frames/FPS, y movimiento sinusoidal horizontal, vertical o de rotación sobre su posición base. Las imágenes pueden colocarse detrás de las notas o intercalarse con las barras, iconos y textos; las herramientas de orden permanecen visibles al pie del panel de capas.
+- Shaders `.frag` OpenFL por elemento, para todas las notas o para la cámara HUD completa. Panel de código ampliado con sintaxis, búsqueda y ajuste de líneas; también admite **Lua propio por elemento/línea y global del HUD**, con callbacks aislados que solo se ejecutan dentro de Psych Engine. Compilación y vista previa local WebGL; `iTime` se anima con **Probar**. Hay una opción explícita para guardar sin validación si un shader necesita el motor o WebGL no está disponible. Un error de compilación no sustituye el código guardado por defecto.
+- Arrastre, asa para cambiar tamaño, ajuste de cuadrícula, flechas (1 px) y Mayús + flechas (10 px), deshacer/rehacer de 30 pasos, guardado/apertura de proyecto `.funklab` y exportación ZIP con `scripts/funklab-hud.lua`, imágenes PNG, shaders, proyecto y guía de instalación. **Ver Lua** permite descargar una copia; editar esa copia no modifica el proyecto ni el Lua del ZIP.
 
 **Destino de exportación: Psych Engine 0.7.3 / 1.0, con Lua y HScript. No funciona directamente en el juego oficial vanilla / V-Slice.** El script aplica las posiciones en `onCreatePost`, `onUpdate` y `onUpdatePost` para contrarrestar las recolocaciones habituales del motor, incluidos los iconos. Las notas nuevas reciben el tamaño y shader de su receptor; los sustains mantienen la longitud controlada por el motor. Copia `scripts/`, `images/` y `shaders/` a la raíz de tu mod. Evita otros scripts que también fuercen el HUD.
 
-La previsualización es orientativa, no ejecuta un chart ni el motor FNF; las skins y extensiones GLSL del motor pueden verse distintas. El diseño fijo sustituye las posiciones de middlescroll/downscroll de las preferencias: configura la dirección de cada línea en el editor. Para imágenes animadas usa una hoja PNG: GIF/WebP animado se exportaría como una imagen estática. **Los ZIP se verifican estructuralmente y el Lua se ejecuta con funciones del motor simuladas en pruebas; no se ha probado dentro de Psych Engine.** Prueba tu mod antes de distribuirlo.
+La prueba del HUD genera notas normales de secuencia o aleatorias, desde arriba o abajo según el receptor, con velocidad configurable; simula subidas y bajadas de vida. Incluye presets Normal, Downscroll, Middlescroll y Middle + Downscroll, ocultación de notas del oponente y resets de línea, de notas o de todo el HUD con deshacer.
+
+El diseño es más compacto, con paneles y controles planos, Tiny5 Duo en el cuerpo y Freckle Face en encabezados puntuales. Las incidencias gráficas se consultan con **Diagnóstico → Detalles técnicos**, nunca como un bloque de consola sobre el lienzo. Los recursos base del HUD se incluyen como data URLs para evitar el canvas contaminado al usar WebGL en `file://`.
+
+La previsualización es orientativa, no ejecuta un chart real ni el motor FNF; las skins y extensiones GLSL del motor pueden verse distintas. El diseño fijo sustituye las posiciones de middlescroll/downscroll de las preferencias: configura la dirección de cada línea en el editor. Para imágenes animadas usa una hoja PNG: GIF/WebP animado se exportaría como una imagen estática. **Los ZIP se verifican estructuralmente y el Lua se ejecuta con funciones del motor simuladas en pruebas; no se ha probado dentro de Psych Engine.** Prueba tu mod antes de distribuirlo.
 
 Detalle de arquitectura, formatos y límites: [`src/hud/README.md`](src/hud/README.md).
+
+## Proyectos `.funklab` en los cinco editores
+
+**Guardar proyecto** descarga un archivo `.funklab` con recursos y ajustes editables, identificado para su editor (Personajes, Notas, Sprites, Stages o HUD). Notas y Sprites disponen ahora de botones **Guardar .funklab / Abrir proyecto** junto a su barra de herramientas. Personajes conserva su botón Guardar y abre `.funklab` desde Archivo. Se conservan las exportaciones PNG/XML/JSON/Lua/ZIP/FLA para el juego: no son proyectos y no se cambian de extensión.
+
+El contenedor tiene cabecera `FUNKLAB/1` y metadatos de versión/editor; no es simplemente renombrar un PNG o un ZIP. Incluye imágenes incrustadas, animaciones, propiedades y códigos propios según el editor. En Sprites se conservan además los recursos y matrices de Adobe Animate necesarios para reexportar FLA. Cada editor rechaza proyectos de otra herramienta sin vaciar el trabajo actual. HUD, Stages y Personajes siguen leyendo sus proyectos anteriores para migrarlos al guardar.
+
+Es un formato de proyecto diseñado para abrirse en FunkLab, **no un sistema de cifrado o DRM**. No se puede garantizar que ninguna otra aplicación pueda interpretar sus datos. Los archivos son locales y no se suben a servicios externos. Máximo 150 MB por contenedor; los límites de recursos de cada editor siguen aplicándose. Guarda antes de cerrar o recargar.
 
 ## Rendimiento
 
@@ -131,6 +143,8 @@ Se verifican: inicio informativo, varias resoluciones sin scroll general, búsqu
 
 - `src/main.js`: inicio y navegación.
 - `src/native-editors.js`: contexto DOM, fuentes, recursos diferidos y sesiones.
+- `src/project-file.js`: contenedor `.funklab`, serialización de recursos y validación de editor/versión.
+- `src/project-bridges.js`: adaptadores de proyecto dentro de los motores aislados de Notas y Sprites.
 - `src/editor-mobile.css`: presentación táctil de los tres editores.
 - `src/music.js`: reproductor opcional y audio local.
 - `src/stages/`: editor de stages original, tema gris y adaptador de montaje.

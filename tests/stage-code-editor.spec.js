@@ -1,3 +1,4 @@
+import { decodeProject } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -54,7 +55,7 @@ async function savedProject(page, host) {
   await host
     .getByRole("button", { name: "Guardar proyecto", exact: true })
     .click();
-  return JSON.parse(readFileSync(await (await downloaded).path(), "utf8"))
+  return decodeProject(readFileSync(await (await downloaded).path(), "utf8"))
     .project;
 }
 for (const field of ["lua", "glsl"]) {
