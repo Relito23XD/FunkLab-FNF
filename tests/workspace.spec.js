@@ -40,6 +40,16 @@ test("home is informative and includes all four editor illustrations", async ({
   ).toBe(false);
 });
 
+test("Stages home card shows a real, locally bundled editor preview", async ({ page }) => {
+  await page.goto("/");
+  const card = page.locator(".tool-card").filter({ has: page.getByRole("heading", { name: "Stage Editor", exact: true }) });
+  const image = card.locator(".stage-editor-snapshot");
+  await expect(image).toHaveAttribute("src", "./public/fnf/stages-editor-preview.webp");
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(card.locator(".stage-dad,.stage-gf,.stage-bf")).toHaveCount(0);
+});
+
 test("search still opens a tool and handles no matches", async ({ page }) => {
   await page.goto("/");
   await page.locator("#open-search").click();
