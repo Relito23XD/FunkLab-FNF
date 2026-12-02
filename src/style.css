@@ -1198,119 +1198,76 @@ dialog h2 {
   min-height: 40px;
 }
 .music-panel[hidden],
-#youtube-container[hidden] {
+#music-status[hidden] {
   display: none !important;
 }
 .music-panel {
   position: fixed;
   right: 25px;
   bottom: 52px;
-  width: 360px;
+  width: 255px;
   max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 110px);
-  overflow: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
   z-index: 100;
-  border: 1px solid #6a587c;
-  border-radius: 12px;
-  padding: 16px;
-  background: #302a39;
-  color: #ddccec;
-  box-shadow: 0 12px 55px #0007;
+  border: 1px solid #5b5067;
+  border-radius: 11px;
+  background: #302a38;
+  color: #d8c8e8;
+  box-shadow: 0 7px 24px #0005;
 }
-.music-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+#music-play {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  background: #bda8d1;
+  color: #2c2335;
+  border-radius: 50%;
+  touch-action: manipulation;
 }
-.music-heading h2 {
-  font-size: 22px;
-  margin: 0;
+#music-play svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
 }
-.music-heading button {
-  font-size: 27px;
-  color: #c8addc;
-  min-height: 36px;
-  min-width: 36px;
-}
-.music-panel p {
-  font-size: 13px;
-  color: #b69bc9;
-  line-height: 1.5;
-  margin: 8px 0 12px;
-}
-.music-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.music-actions button {
-  padding: 9px 12px;
-  border-radius: 7px;
-  background: #bda2d3;
-  color: #2b2135;
-  min-height: 40px;
-  font-size: 14px;
-}
-.music-actions button:disabled {
+#music-play:disabled {
   opacity: 0.6;
   cursor: wait;
 }
-.music-actions a {
-  font-size: 12px;
-  color: #c6a7e0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.music-volume {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  margin: 14px 0;
-}
-.music-volume input {
+#music-volume {
   flex: 1;
+  width: 0;
   min-width: 0;
   min-height: 40px;
+  margin: 0;
   accent-color: #c6a4e0;
+  touch-action: pan-x;
 }
-.music-volume output {
-  min-width: 35px;
+#music-level {
+  flex: 0 0 32px;
+  font-size: 13px;
   text-align: right;
-  font-size: 13px;
 }
-.local-audio-label {
-  display: block;
-  font-size: 13px;
-  color: #c9b1df;
+#music-status {
+  flex: 0 0 100%;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0;
+  color: #d2a9c1;
 }
-.local-audio-label input {
-  font-size: 11px;
-  display: block;
-  width: 100%;
-  margin-top: 6px;
-  min-height: 35px;
-}
-.music-panel > small {
-  display: block;
-  font-size: 11px;
-  line-height: 1.5;
-  color: #9f83b6;
-  margin-top: 10px;
-}
-#youtube-container {
-  margin-top: 12px;
-  width: 100%;
-  height: 200px;
-  min-width: 200px;
-}
-#youtube-container iframe {
-  width: 100%;
-  height: 200px;
-  border: 0;
-  border-radius: 6px;
+#music-toggle[data-playing="true"]::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: #c7acd9;
+  border-radius: 50%;
+  margin-left: 3px;
 }
 @media (max-width: 760px) {
   .card-art {
@@ -1374,17 +1331,7 @@ dialog h2 {
   .music-panel {
     right: 12px;
     bottom: 60px;
-    padding: 13px;
-    max-height: calc(100dvh - 125px);
-  }
-  .music-heading h2 {
-    font-size: 21px;
-  }
-  .music-actions button,
-  .music-actions a {
-    min-height: 42px;
-    display: flex;
-    align-items: center;
+    padding: 9px 11px;
   }
   .editor-main {
     touch-action: pan-y;

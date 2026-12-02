@@ -276,129 +276,150 @@ test.describe("Android touch layout", () => {
   });
 });
 
-async function fakeYouTube(page) {
-  await page.addInitScript(() => {
-    window.__yt = {};
-    window.YT = {
-      Player: class {
-        constructor(id, options) {
-          this.options = options;
-          window.__yt.options = options;
-          window.__yt.player = this;
-          const frame = document.createElement("iframe");
-          frame.title = "YouTube test";
-          document.getElementById(id).replaceWith(frame);
-          setTimeout(() => options.events.onReady(), 0);
-        }
-        setVolume(v) {
-          window.__yt.volume = v;
-        }
-        playVideo() {
-          window.__yt.playing = true;
-          this.options.events.onStateChange({ data: 1 });
-        }
-        pauseVideo() {
-          window.__yt.playing = false;
-          this.options.events.onStateChange({ data: 2 });
-        }
-        seekTo(v) {
-          window.__yt.seek = v;
-        }
-      },
-    };
-  });
-}
-
-test("music is user-initiated, loops the requested song and saves volume", async ({
+test("music uses only the bundled MP3 with minimal controls and no initial download", async ({
   page,
 }) => {
-  await fakeYouTube(page);
+  const audioRequests = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("EditorMusic.mp3"))
+      audioRequests.push(request.url());
+  });
   await page.goto("/");
   await expect(page.locator("#music-panel")).not.toBeVisible();
-  expect(await page.locator("iframe").count()).toBe(0);
+  await expect(page.locator("#background-music")).not.toHaveAttribute("src");
+  await page.locator("#music-toggle").click();
+  await expect(page.locator("#music-panel")).toBeVisible();
+  await expect(page.locator("#music-panel button")).toHaveCount(1);
+  await expect(page.locator("#music-panel input")).toHaveCount(1);
+  await expect(
+    page.locator('#music-panel a,input[type="file"][accept="audio/*"],iframe'),
+  ).toHaveCount(0);
+  expect(audioRequests).toEqual([]);
+});
+
+test("the actual EditorMusic MP3 plays, loops and continues across navigation", async ({
+  page,
+}) => {
+  await page.goto("/");
   await page.locator("#music-toggle").click();
   await page.locator("#music-play").click();
-  await expect(page.locator("#music-play")).toContainText("Pausar");
-  expect(await page.evaluate(() => window.__yt.options.videoId)).toBe(
-    "rjJhvb3P8ic",
+  const audio = page.locator("#background-music");
+  await expect(page.locator("#music-play")).toHaveAttribute(
+    "aria-label",
+    "Pausar música",
   );
-  expect(
-    await page.evaluate(() => window.__yt.options.playerVars),
-  ).toMatchObject({ loop: 1, playlist: "rjJhvb3P8ic", playsinline: 1 });
+  await expect
+    .poll(() => audio.evaluate((a) => a.currentTime))
+    .toBeGreaterThan(0);
+  expect(await audio.evaluate((a) => a.loop)).toBe(true);
+  expect(await audio.evaluate((a) => new URL(a.src).pathname)).toBe(
+    "/EditorMusic.mp3",
+  );
+  await audio.evaluate((a) => {
+    a.currentTime = a.duration - 0.15;
+  });
+  await expect
+    .poll(() => audio.evaluate((a) => a.currentTime < 3 && !a.paused), {
+      timeout: 10000,
+    })
+    .toBe(true);
+  await page.locator("#music-toggle").click();
+  await expect(page.locator("#music-panel")).not.toBeVisible();
+  await open(page, "sprites");
+  expect(await audio.evaluate((a) => a.paused)).toBe(false);
+  await page.locator("#music-toggle").click();
+  await page.locator("#music-play").click();
+  await expect(page.locator("#music-play")).toHaveAttribute(
+    "aria-label",
+    "Reproducir música",
+  );
+  expect(await audio.evaluate((a) => a.paused)).toBe(true);
+});
+
+test("volume persists and Escape closes the compact panel", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#music-toggle").click();
   await page.locator("#music-volume").fill("42");
-  expect(await page.evaluate(() => window.__yt.volume)).toBe(42);
-  await page.locator('[data-workspace-tab="sprites"]').click();
-  await expect(page.locator("#music-play")).toContainText("Pausar");
-  await page.evaluate(() =>
-    window.__yt.options.events.onStateChange({ data: 0 }),
-  );
-  expect(await page.evaluate(() => window.__yt.seek)).toBe(0);
-  await page.locator("#close-music").click();
-  expect(await page.evaluate(() => window.__yt.playing)).toBe(false);
+  expect(
+    await page.locator("#background-music").evaluate((a) => a.volume),
+  ).toBe(0.42);
+  await expect(page.locator("#music-level")).toHaveText("42%");
+  await page.locator("#music-volume").focus();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#music-panel")).not.toBeVisible();
+  await expect(page.locator("#music-toggle")).toBeFocused();
   await page.reload();
   await page.locator("#music-toggle").click();
   await expect(page.locator("#music-volume")).toHaveValue("42");
 });
 
-test("YouTube errors provide a clear fallback instead of pretending to play", async ({
+for (const entry of ["index.html", "dist/index.html"]) {
+  test(`the bundled music also plays from ${entry} without a server`, async ({
+    page,
+  }) => {
+    await page.goto(pathToFileURL(resolve(entry)).href);
+    await page.locator("#music-toggle").click();
+    await page.locator("#music-play").click();
+    await expect(page.locator("#music-play")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(
+      await page
+        .locator("#background-music")
+        .evaluate(
+          (a) =>
+            a.src.startsWith("file:") &&
+            a.src.endsWith("/EditorMusic.mp3") &&
+            a.loop &&
+            !a.paused,
+        ),
+    ).toBe(true);
+  });
+}
+
+test("missing audio shows a short error without an upload or external fallback", async ({
   page,
 }) => {
-  await fakeYouTube(page);
+  await page.route("**/EditorMusic.mp3", (route) =>
+    route.fulfill({ status: 404, body: "Not found" }),
+  );
   await page.goto("/");
   await page.locator("#music-toggle").click();
   await page.locator("#music-play").click();
-  await expect(page.locator("#music-play")).toContainText("Pausar");
-  await page.evaluate(() => window.__yt.options.events.onError());
-  await expect(page.locator("#music-status")).toContainText("bloqueado");
-  await expect(page.locator("#music-play")).toContainText("Reproducir");
-  await expect(page.locator("#music-file")).toHaveAttribute(
-    "accept",
-    "audio/*",
+  await expect(page.locator("#music-status")).toHaveText(
+    "No se pudo cargar EditorMusic.mp3.",
   );
+  await expect(page.locator("#music-play")).toBeEnabled();
+  await expect(
+    page.locator("#music-panel input[type=file],#music-panel a"),
+  ).toHaveCount(0);
 });
 
-test("local audio alternative works without YouTube and keeps loop and volume", async ({
-  page,
+test("compact music controls work on Android-sized touch screens", async ({
+  browser,
 }) => {
-  await page.addInitScript(() => {
-    window.__audio = null;
-    window.Audio = class extends EventTarget {
-      constructor() {
-        super();
-        window.__audio = this;
-        this.loop = false;
-        this.volume = 1;
-        this.preload = "";
-        this.paused = true;
-      }
-      async play() {
-        this.paused = false;
-      }
-      pause() {
-        this.paused = true;
-        this.dispatchEvent(new Event("pause"));
-      }
-    };
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 640 },
+    isMobile: true,
+    hasTouch: true,
   });
-  await page.goto("/");
-  await page.locator("#music-toggle").click();
-  await page
-    .locator("#music-file")
-    .setInputFiles({
-      name: "mi-cancion.wav",
-      mimeType: "audio/wav",
-      buffer: Buffer.from("test-audio"),
-    });
-  await expect(page.locator("#music-play")).toContainText("Pausar");
-  expect(await page.evaluate(() => window.__audio.loop)).toBe(true);
-  await page.locator("#music-volume").fill("60");
-  expect(await page.evaluate(() => window.__audio.volume)).toBe(0.6);
-  await page.locator("#close-music").click();
-  expect(await page.evaluate(() => window.__audio.paused)).toBe(false);
-  expect(await page.locator('script[src*="youtube"]').count()).toBe(0);
-  await page.locator("#music-toggle").click();
-  await page.locator("#music-play").click();
-  expect(await page.evaluate(() => window.__audio.paused)).toBe(true);
+  const page = await context.newPage();
+  await page.goto("http://127.0.0.1:5173/");
+  await page.locator("#music-toggle").tap();
+  await expect(page.locator("#music-panel")).toBeInViewport({ ratio: 1 });
+  await page.locator("#music-play").tap();
+  await expect(page.locator("#music-play")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.locator("#music-volume").fill("0");
+  expect(
+    await page.locator("#background-music").evaluate((a) => a.volume),
+  ).toBe(0);
+  await context.close();
 });
 
 test("blocked browser storage does not prevent editors or music controls", async ({

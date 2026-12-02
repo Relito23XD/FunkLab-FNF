@@ -6,7 +6,7 @@ Un espacio en español para Friday Night Funkin’, con tres editores nativos: P
 
 Descarga y descomprime **todo el proyecto** y abre `index.html`. Mantén `src/` y `public/` junto al HTML. También se puede abrir `dist/index.html` después de compilar, conservando todo su contenido.
 
-Las páginas de `Editores Web FNF/` son las fuentes históricas: no se cargan dentro de la aplicación. Los editores utilizan componentes DOM con estilos aislados, no iframes. La única integración con iframe es el reproductor opcional de YouTube, que se crea cuando el usuario pide reproducir música.
+Las páginas de `Editores Web FNF/` son las fuentes históricas: no se cargan dentro de la aplicación. Los editores utilizan componentes DOM con estilos aislados, no iframes. No se cargan reproductores ni servicios externos.
 
 ## Inicio e interfaz
 
@@ -46,13 +46,11 @@ Se conservan los motores existentes:
 
 ## Música de fondo
 
-El botón **Música** abre los controles de la canción solicitada:
+El único tema es **`EditorMusic.mp3`**, tomado de `main` e incluido en la carpeta principal del proyecto. La compilación lo copia a `dist/EditorMusic.mp3`.
 
-https://www.youtube.com/watch?v=rjJhvb3P8ic
+El botón **Música** muestra un panel mínimo: reproducción/pausa, una barra de volumen y su porcentaje. El tema se repite automáticamente. Cerrar el panel o cambiar de editor no interrumpe la canción. El volumen se conserva en este navegador si localStorage está disponible.
 
-Incluye reproducción/pausa, repetición y volumen persistente. No se hacen solicitudes a YouTube antes de que el usuario pulse reproducir. El vídeo permanece visible durante la reproducción; cerrar sus controles o dejar la web en segundo plano lo pausa. Se utiliza el reproductor oficial, no una extracción ni una copia del audio.
-
-YouTube necesita internet y puede impedir la reproducción por permisos del vídeo, políticas del navegador, bloqueadores, origen `file://` u otras restricciones. Se muestran mensajes de error y el enlace original. Como alternativa, se puede seleccionar un archivo de audio propio: se reproduce localmente, en bucle y con el mismo volumen, también sin conexión. El navegador necesita una interacción para iniciar audio; no se fuerza autoplay. Las pruebas automatizadas verifican la integración con una API de YouTube simulada, no la disponibilidad real del vídeo en cada país o dispositivo.
+No hay YouTube, enlaces externos, selector de archivos ni otras pistas. Funciona también al abrir el HTML directamente y sin conexión. El archivo solo se carga al pulsar reproducir por primera vez; no se fuerza autoplay, para respetar las restricciones de Android y otros navegadores.
 
 ## Desarrollo y publicación
 
@@ -68,7 +66,7 @@ npm run build
 npm run preview
 ```
 
-Publica `dist/` en un alojamiento estático, incluida una subcarpeta. Los archivos de edición se procesan en el navegador. No hay API de archivos ni cuentas; la música de YouTube es el único servicio externo opcional.
+Publica `dist/` en un alojamiento estático, incluida una subcarpeta. Los archivos de edición se procesan en el navegador. No hay API de archivos, cuentas ni servicios externos. La música también se sirve desde el propio proyecto.
 
 ## Pruebas
 

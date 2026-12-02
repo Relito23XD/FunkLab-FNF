@@ -21,6 +21,7 @@ export default defineConfig({
         );
         cpSync(resolve("src"), resolve("dist/src"), { recursive: true });
         cpSync(resolve("public"), resolve("dist/public"), { recursive: true });
+        cpSync(resolve("EditorMusic.mp3"), resolve("dist/EditorMusic.mp3"));
       },
     },
   ],
