@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./src/App";
+import { useEditor } from "./src/store";
 import { setStageHost, STAGE_VISIBILITY } from "./src/workspace-host";
 import "./src/index.css";
 import "./gray.css";
@@ -27,9 +28,22 @@ window.FunkLabStages = {
     container.setAttribute("aria-label", "Editor de stages");
     shadow.replaceChildren(style, container);
     await Promise.all([loaded, document.fonts.load('14px "Freckle Face"')]);
+    const booted = new Promise<void>((resolve) => {
+      if (useEditor.getState().loaded) {
+        resolve();
+        return;
+      }
+      const unsubscribe = useEditor.subscribe((state) => {
+        if (state.loaded) {
+          unsubscribe();
+          resolve();
+        }
+      });
+    });
     createRoot(container).render(<App />);
     const visibility = () =>
       document.dispatchEvent(new Event(STAGE_VISIBILITY));
     Object.assign(host, { pauseFrames: visibility, resumeFrames: visibility });
+    await booted;
   },
 };

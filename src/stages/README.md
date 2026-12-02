@@ -33,3 +33,14 @@ Las pruebas originales que necesitan Lua o Haxe se omiten automáticamente cuand
 ## Ajustes de rendimiento
 
 Los presets de render se reutilizan como objetos inmutables en lugar de crear objetos nuevos por fotograma; no se reducen su resolución ni calidad. El autoguardado escribe proyecto y metadatos de recursos en una única transacción atómica de IndexedDB. Los contenidos de paneles se memorizan para evitar renders al expandir la hoja móvil sin cambiar de panel y las miniaturas remotas solicitan decodificación asíncrona.
+
+
+### Interacción del lienzo y entrada a la pestaña
+
+- `StageCanvas.tsx`: conserva el último evento de movimiento de cada puntero y procesa el grupo justo antes del dibujo, como máximo una vez por fotograma. La liberación fuerza la aplicación de la posición pendiente, conservando el gesto, el pellizco y un solo paso de deshacer. No se actualiza el bitmap al recibir medidas nulas de un editor desconectado.
+- `lib/previewLoop.ts`: las miniaturas animadas y RainPreview solo dibujan si el editor y su canvas están visibles y no hay un gesto sobre el lienzo. Se cancelan RAF/timers al ocultarse y se limitan a 24 FPS sin alterar la animación principal.
+- `lib/pausedSceneCache.ts`: rasteriza por separado las capas estáticas anteriores y posteriores a la selección. Compara todos los datos de dibujo y las seis componentes de cada matriz antes de reutilizarlos. Solo agrupa composición source-over; lluvia, shaders propios y mezclas especiales usan el camino original. Se invalida al cambiar un recurso, la selección, la cámara, el tamaño, los valores de dibujo o la calidad. Se evita reconstruir la caché durante movimientos de cámara (se usa directamente el renderer original), se libera al salir de la pestaña o al reproducir, con un límite de 48 MiB para los dos bitmaps.
+- Solo durante la manipulación en modo Nítido se aplica el presupuesto de previsualización Fluido. Al soltar, se vuelve a dibujar con el DPR y los shaders completos de la opción elegida. No modifica ajustes ni exportaciones.
+- `workspace.tsx` no notifica que está listo hasta terminar la restauración/demo inicial. La barra compartida de FunkLab espera esa señal en la primera entrada y conserva las sesiones en las siguientes. Es indeterminada: no simula un porcentaje de descarga.
+
+Las pruebas comprueban reutilización e invalidación de la caché, igualdad de píxeles en una escena de prueba, posición final del arrastre, deshacer, restauración del DPR en HiDPI, carga repetida, error/reintento y navegación rápida. La emulación y estas pruebas no garantizan un número de FPS en todos los teléfonos ni cubren visualmente todos los shaders externos.

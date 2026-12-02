@@ -67,7 +67,8 @@ const tools = [
     icon: "grid",
     desc: "Edita stages y escenarios de Psych Engine con capas, personajes y shaders.",
     formats: ["PNG + XML", "JSON", "LUA", "ZIP", ".psychstage"],
-    homeCard: false,
+    color: "blue",
+    tag: "ESCENARIOS",
   },
 ];
 let current = "home",
@@ -91,6 +92,8 @@ function preview(t) {
     return `<div class="preview character-preview"><span class="preview-label">idle <i></i> 24 FPS</span><div class="crosshair"></div><div class="mascot">${mascot()}</div><div class="mini-frames">${Array.from({ length: 7 }, (_, i) => `<span class="${i === 2 ? "selected" : ""}">${mascot()}<small>0${i + 1}</small></span>`).join("")}</div><span class="preview-chip">${icon("user")} boyfriend.json</span></div>`;
   if (t.id === "notes")
     return `<div class="preview notes-preview"><div class="note-guides"><i></i><i></i><i></i><i></i></div><div class="note-row">${arrow("#cc8de5", -90)}${arrow("#7adbe3", 180)}${arrow("#a8e77b")}${arrow("#f08393", 90)}</div><div class="sustain one"></div><div class="sustain two"></div><span class="preview-label">4 DIRECCIONES · INFINITAS POSIBILIDADES</span><span class="hit-spark">${icon("spark")}</span><span class="preview-chip">${icon("notes")} Tu ritmo. Tu skin.</span></div>`;
+  if (t.id === "stages")
+    return `<div class="preview stages-preview"><div class="stage-lights"></div><img class="stage-dad" src="./public/fnf/dad.png" alt="" draggable="false"><img class="stage-gf" src="./public/fnf/gf.png" alt="" draggable="false"><img class="stage-bf" src="./public/fnf/bf.png" alt="" draggable="false"><span class="preview-chip">${icon("grid")} Tu escenario. Tu mundo.</span></div>`;
   return `<div class="preview sprites-preview"><div class="sprite-sheet">${Array.from({ length: 12 }, (_, i) => `<div><span>${mascot("#e6b879")}</span><small>idle${String(i).padStart(4, "0")}</small></div>`).join("")}</div><span class="atlas-size">512 × 512</span><span class="preview-chip">${icon("layers")} Todo encaja.</span></div>`;
 }
 function shell() {
@@ -124,6 +127,10 @@ function card(t) {
       "Diseña notas, sustains y splashes.",
       "Personaliza colores, prueba la skin y exporta PNG, XML o ZIP.",
     ],
+    stages: [
+      "Crea escenarios con capas, personajes y efectos.",
+      "Importa recursos; guarda .psychstage y exporta JSON, Lua o ZIP.",
+    ],
     sprites: [
       "Organiza imágenes y crea tu atlas.",
       "Importa fotogramas o spritesheets; exporta PNG/XML, JSON o FLA.",
@@ -134,7 +141,7 @@ function card(t) {
 function renderHome() {
   const main = document.querySelector("#main");
   main.className = "dashboard";
-  main.innerHTML = `<section class="intro"><div class="intro-copy"><h1>Tu laboratorio<br>de FNF.</h1><p>Crea recursos para Friday Night Funkin’.<br>Abre cada editor desde el menú.</p><span class="home-note">Exporta tus archivos antes de cerrar.</span></div><div class="intro-art" aria-hidden="true"><img class="intro-gf" src="./public/fnf/gf.png" alt="" decoding="async"><img class="intro-bf" src="./public/fnf/bf.png" alt="" decoding="async"></div></section><section class="tools-section" aria-label="Qué puedes hacer en FunkLab"><div class="tool-grid">${tools.filter(t => t.homeCard !== false).map(card).join("")}</div></section>`;
+  main.innerHTML = `<section class="intro"><div class="intro-copy"><h1>Tu laboratorio<br>de FNF.</h1><p>Crea recursos para Friday Night Funkin’.<br>Abre cada editor desde el menú.</p><span class="home-note">Exporta tus archivos antes de cerrar.</span></div><div class="intro-art" aria-hidden="true"><img class="intro-gf" src="./public/fnf/gf.png" alt="" decoding="async"><img class="intro-bf" src="./public/fnf/bf.png" alt="" decoding="async"></div></section><section class="tools-section" aria-label="Qué puedes hacer en FunkLab"><div class="tool-grid">${tools.map(card).join("")}</div></section>`;
 }
 function setActiveTab(id) {
   document
@@ -146,7 +153,10 @@ function setActiveTab(id) {
     else el.removeAttribute("aria-current");
   });
 }
+let cancelEditorEntry = () => {};
 function parkEditors() {
+  cancelEditorEntry();
+  cancelEditorEntry = () => {};
   for (const el of editorSessions.values()) {
     el.hidden = true;
     el.remove();
@@ -164,6 +174,7 @@ function navigate(id) {
 }
 function openTool(id) {
   const t = tools.find((t) => t.id === id);
+  if (!t) return;
   parkEditors();
   current = id;
   setActiveTab(id);
@@ -177,7 +188,45 @@ function openTool(id) {
     editorSessions.set(id, editor);
   }
   editor.hidden = false;
+  // Install listeners before connecting: an already-cached engine can be ready immediately.
+  showEditorEntry(main, editor, t);
   main.append(editor);
+}
+function showEditorEntry(main, editor, tool) {
+  const overlay = document.createElement("div");
+  overlay.className = "editor-entry";
+  overlay.innerHTML = `<div class="editor-entry-card" role="status" aria-live="polite"><span class="editor-entry-icon">${icon(tool.icon)}</span><strong>${tool.name}</strong><span>Preparando tu espacio…</span><div class="editor-entry-track" role="progressbar" aria-label="Cargando ${tool.name}"><span></span></div></div>`;
+  main.setAttribute("aria-busy", "true");
+  editor.inert = true;
+  main.append(overlay);
+  let timer;
+  let finished = false;
+  const started = performance.now();
+  const cleanup = () => {
+    finished = true;
+    clearTimeout(timer);
+    editor.removeEventListener("editor-ready", finish);
+    editor.removeEventListener("editor-error", finish);
+    overlay.remove();
+    editor.inert = false;
+    main.removeAttribute("aria-busy");
+  };
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    // Brief, consistent transition on every entry; no invented download percentages.
+    timer = setTimeout(
+      () => {
+        overlay.classList.add("is-ready");
+        timer = setTimeout(cleanup, 120);
+      },
+      Math.max(0, 240 - (performance.now() - started)),
+    );
+  };
+  editor.addEventListener("editor-ready", finish, { once: true });
+  editor.addEventListener("editor-error", finish, { once: true });
+  cancelEditorEntry = cleanup;
+  if (editor.ready || editor.failed) finish();
 }
 window.openTool = openTool;
 function bindHelp() {

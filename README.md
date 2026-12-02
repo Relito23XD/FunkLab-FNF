@@ -14,6 +14,7 @@ Las páginas de `Editores Web FNF/` son las fuentes históricas: no se cargan de
 - El menú pequeño es el acceso a los cuatro editores; también hay búsqueda con Ctrl/Cmd + K.
 - Diseño sencillo gris oscuro, sin panel lateral de navegación ni franjas superiores.
 - Freckle Face en toda la interfaz, incluidos controles, menús, ayuda y etiquetas de los lienzos. La fuente y las ilustraciones se sirven localmente.
+- Al entrar en cualquiera de los cuatro editores aparece una barra de carga, también al volver a una sesión abierta. La primera entrada espera al motor (y al proyecto inicial de Stages); las siguientes muestran una transición breve sin recargar el editor.
 - Sesiones en memoria: cambiar de editor o volver al inicio conserva los archivos abiertos. **Exporta antes de cerrar o recargar**. Stages conserva además el autoguardado IndexedDB de su versión original cuando el navegador lo permite; las demás herramientas mantienen sus sesiones en memoria.
 
 ## Android y controles táctiles
@@ -40,7 +41,7 @@ Se conservan los motores existentes:
 
 La pestaña **Stages** integra `Editor Stages Web.zip` de `main` sin iframe. Se conserva el editor completo: capas, imágenes y atlas, personajes, escenarios base, ajustes de cámara, animaciones, comportamientos, shaders, guardado/apertura `.psychstage` y exportación JSON/Lua/ZIP para Psych Engine.
 
-El cambio de apariencia solo afecta al editor: paneles, botones, menús, bordes y tipografía. Las imágenes, los colores elegidos y los efectos de los escenarios no se desaturan. La portada y los otros tres editores permanecen como estaban. Se puede entrar también desde la búsqueda de herramientas.
+El cambio de apariencia solo afecta al editor: paneles, botones, menús, bordes y tipografía. Las imágenes, los colores elegidos y los efectos de los escenarios no se desaturan. El inicio incluye una cuarta tarjeta informativa de Stages con arte local de FNF; los otros tres editores mantienen sus funciones. Se puede entrar también desde la búsqueda de herramientas.
 
 Código, procedencia y compilación del módulo: [`src/stages/README.md`](src/stages/README.md).
 
@@ -50,7 +51,10 @@ Código, procedencia y compilación del módulo: [`src/stages/README.md`](src/st
 - El bootstrap del catálogo pasó de **74.960.721 a 736.665 bytes**: más de un 99% menos para ese archivo, no para el conjunto de todos los recursos.
 - Los 50 recursos de imagen del catálogo están separados en `src/editors/resources/`; se solicita únicamente el atlas que necesita el personaje elegido. El catálogo sigue completo.
 - Los atlas se convierten a URLs Blob reutilizables. Los scripts temporales y sus datos base64 se liberan tras cargarlos; el motor limita los atlas decodificados inactivos.
-- Los bucles de animación de los editores se suspenden al salir de su pestaña y se reanudan al volver.
+- Los bucles de animación de los editores se suspenden al salir de su pestaña y se reanudan al volver. Al abrir Stages, las otras sesiones quedan desconectadas del documento y sus callbacks no ejecutan el dibujo de fondo; no se altera la música elegida.
+- Las miniaturas animadas y la vista de lluvia de Stages se detienen fuera de pantalla, al salir del editor y mientras se manipula el lienzo. Cuando están visibles se actualizan a un máximo de 24 FPS para dar prioridad al escenario.
+- Stages agrupa los movimientos por fotograma, conserva la última posición al soltar y reutiliza las capas estáticas a ambos lados de la selección. La caché tiene un límite de 48 MiB y se desactiva para mezclas especiales, lluvia, shaders personalizados y durante la reproducción.
+- Durante una manipulación en modo Nítido, Stages utiliza temporalmente el presupuesto del modo Fluido (DPR máximo 1,5). Al soltar se restaura el modo elegido. No cambia el proyecto, los archivos exportados ni la calidad final.
 - Se mantienen los scripts clásicos y las rutas relativas para funcionar con `file://`, sin depender de un backend.
 
 ## Música de fondo

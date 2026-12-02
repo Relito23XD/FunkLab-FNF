@@ -1,3 +1,4 @@
+import { startPreviewLoop } from '../lib/previewLoop';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, FileCode2, Plus, Star, Trash2, Wand2 } from 'lucide-react';
 import { useEditor } from '../store';
@@ -18,10 +19,8 @@ function AnimPreview({ rt, def }: { rt: RuntimeAsset; def: AnimDef }) {
     const list = resolveAnim(frames, def.prefix, def.indices);
     const maxW = Math.max(1, ...list.map((i) => frames[i].fw));
     const maxH = Math.max(1, ...list.map((i) => frames[i].fh));
-    let raf = 0;
     const t0 = performance.now();
     const draw = (now: number) => {
-      raf = requestAnimationFrame(draw);
       const c = ref.current;
       if (!c) return;
       const g = c.getContext('2d');
@@ -47,8 +46,7 @@ function AnimPreview({ rt, def }: { rt: RuntimeAsset; def: AnimDef }) {
       if (f.rotated) g.transform(0, -1, 1, 0, 0, f.w);
       if (f.w > 0 && f.h > 0) g.drawImage(rt.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
     };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    return ref.current ? startPreviewLoop(ref.current, draw) : undefined;
   }, [rt, rt.frames, def.prefix, def.indices, def.fps, def.loop, def.offsetX, def.offsetY]);
   return <canvas ref={ref} width={280} height={280} className="pss-checker h-[140px] w-[140px] shrink-0 rounded-xl border border-white/10" />;
 }

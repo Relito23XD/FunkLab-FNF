@@ -1,3 +1,4 @@
+import { startPreviewLoop } from '../lib/previewLoop';
 import { useEffect, useRef } from 'react';
 import { paintRain } from '../lib/rain';
 
@@ -65,7 +66,6 @@ export default function RainPreview({ scale, intensity }: { scale: number; inten
     b.fillStyle = '#080614';
     b.fillRect(0, H * 0.94, W, H * 0.06);
 
-    let raf = 0;
     const t0 = performance.now();
     const frame = (now: number) => {
       // uTime arranca en 1 y suma elapsed cada frame
@@ -77,10 +77,8 @@ export default function RainPreview({ scale, intensity }: { scale: number; inten
       paintRain(g, W, H, { scale, intensity, time }, (dx, dy) =>
         g.drawImage(bg, 0, 0, bg.width, bg.height, dx, dy, W, H),
       );
-      raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return ref.current ? startPreviewLoop(ref.current, frame) : undefined;
   }, [scale, intensity]);
 
   return (

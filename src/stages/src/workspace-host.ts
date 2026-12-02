@@ -8,3 +8,14 @@ export function setStageHost(value: HTMLElement) {
 export function stageIsActive() {
   return !!host?.isConnected && !host.hidden;
 }
+
+export const STAGE_INTERACTION = "funklab:stages-interaction";
+let interacting = false;
+export function stageIsInteracting() {
+  return interacting;
+}
+export function setStageInteracting(value: boolean) {
+  if (interacting === value) return;
+  interacting = value;
+  document.dispatchEvent(new Event(STAGE_INTERACTION));
+}

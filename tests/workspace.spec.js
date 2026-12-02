@@ -18,14 +18,14 @@ async function open(page, id) {
   return host;
 }
 
-test("home is informative and retains all three editor illustrations", async ({
+test("home is informative and includes all four editor illustrations", async ({
   page,
 }) => {
   const requests = [];
   page.on("request", (r) => requests.push(r.url()));
   await page.goto("/");
-  await expect(page.locator(".tool-card")).toHaveCount(3);
-  await expect(page.locator(".card-art")).toHaveCount(3);
+  await expect(page.locator(".tool-card")).toHaveCount(4);
+  await expect(page.locator(".card-art")).toHaveCount(4);
   await expect(
     page.locator(
       "#main button,#main a,[data-favorite],[data-filter],.favorite,.recent-section",
@@ -155,7 +155,7 @@ for (const entry of ["index.html", "dist/index.html"]) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL(resolve(entry)).href);
-    await expect(page.locator(".tool-card")).toHaveCount(3);
+    await expect(page.locator(".tool-card")).toHaveCount(4);
     await expect(page.locator(".sidebar,.workspace-tabs")).toHaveCount(0);
     for (const id of ["sprites", "notes", "character"]) await open(page, id);
     expect(errors).toEqual([]);

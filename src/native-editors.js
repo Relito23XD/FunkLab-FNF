@@ -81,13 +81,16 @@
     return characterData;
   }
   class FunkEditor extends HTMLElement {
-    disconnectedCallback() { this.pauseFrames?.(); }
+    disconnectedCallback() {
+      this.pauseFrames?.();
+    }
     async connectedCallback() {
       if (this.started) {
         this.resumeFrames?.();
         return;
       }
       this.started = true;
+      this.failed = false;
       const key = this.dataset.editor;
       const root = this.shadowRoot || this.attachShadow({ mode: "open" });
       root.innerHTML =
@@ -97,7 +100,9 @@
         if (key === "stages") {
           await window.FunkLabStages.mount(this);
           this.ready = true;
-          this.dispatchEvent(new CustomEvent("editor-ready", { bubbles: true }));
+          this.dispatchEvent(
+            new CustomEvent("editor-ready", { bubbles: true }),
+          );
           return;
         }
         const data = key === "character" ? await assets() : {};
@@ -442,10 +447,13 @@
         this.dispatchEvent(new CustomEvent("editor-ready", { bubbles: true }));
       } catch (error) {
         console.error(error);
+        this.failed = true;
+        this.dispatchEvent(new CustomEvent("editor-error", { bubbles: true }));
         root.innerHTML = `<style>:host{display:grid;place-items:center;height:100%;font:14px "Freckle Face",cursive;color:#ccc}button{padding:10px;margin:14px}</style><div>No se pudo iniciar el editor.<br><span></span><br><button>Reintentar</button></div>`;
         root.querySelector("span").textContent = error.message;
         root.querySelector("button").onclick = () => {
           this.started = false;
+          this.failed = false;
           this.remove();
           window.openTool(key);
         };

@@ -98,7 +98,7 @@ test("Stages loads lazily, uses gray chrome and leaves scene artwork in color", 
   expect(styles.filter).toBe("none");
   expect(styles.colored).toBeGreaterThan(100);
   await page.locator('[data-workspace-tab="home"]').click();
-  await expect(page.locator(".tool-card")).toHaveCount(3);
+  await expect(page.locator(".tool-card")).toHaveCount(4);
   await expect(page.locator("#main button,#main a")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -295,5 +295,258 @@ test.describe("Stages on Android-sized touch screens", () => {
     }));
     expect(scroll.width).toBeLessThanOrEqual(390);
     expect(scroll.height).toBeLessThanOrEqual(scroll.innerHeight);
+  });
+});
+
+test("paused scene cache reuses static layers, preserves pixels and bypasses special effects", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const { PausedSceneCache } = await import(
+      "/src/stages/src/lib/pausedSceneCache.ts"
+    );
+    const cached = document.createElement("canvas"),
+      reference = document.createElement("canvas");
+    for (const c of [cached, reference]) {
+      c.width = 96;
+      c.height = 64;
+    }
+    const ctx = cached.getContext("2d"),
+      ref = reference.getContext("2d");
+    const cache = new PausedSceneCache();
+    const layer = {};
+    const item = (id, x, color) => ({
+      id,
+      layer,
+      blend: "source-over",
+      box: new DOMMatrix([1, 0, 0, 1, x, 0]),
+      fill: color,
+    });
+    let calls = 0;
+    const paint = (g, d) => {
+      calls++;
+      g.save();
+      g.setTransform(d.box);
+      g.fillStyle = d.fill;
+      g.fillRect(0, 0, 35, 60);
+      g.restore();
+    };
+    const items = [
+      item("a", 0, "#ff0088"),
+      item("selected", 20, "#00ff99"),
+      item("b", 50, "#0000ff"),
+    ];
+    cache.draw(ctx, items, "selected", 96, 64, 1, "nitido", paint);
+    const first = calls;
+    const moved = items.map((d) => ({
+      ...d,
+      box: new DOMMatrix(d.box.toString()),
+    }));
+    moved[1].box.e += 8;
+    calls = 0;
+    ctx.clearRect(0, 0, 96, 64);
+    cache.draw(ctx, moved, "selected", 96, 64, 1, "nitido", paint);
+    const repeat = calls;
+    for (const d of moved) paint(ref, d);
+    const a = ctx.getImageData(0, 0, 96, 64).data,
+      b = ref.getImageData(0, 0, 96, 64).data;
+    const equal = a.every((v, i) => v === b[i]);
+    moved[0] = { ...moved[0], fill: "#ffffff" };
+    calls = 0;
+    cache.draw(ctx, moved, "selected", 96, 64, 1, "nitido", paint);
+    const invalidated = calls;
+    moved[0] = { ...moved[0], blend: "multiply" };
+    calls = 0;
+    cache.draw(ctx, moved, "selected", 96, 64, 1, "nitido", paint);
+    const fallback = calls;
+    return { first, repeat, equal, invalidated, fallback };
+  });
+  expect(result).toEqual({
+    first: 3,
+    repeat: 1,
+    equal: true,
+    invalidated: 2,
+    fallback: 3,
+  });
+});
+
+test.describe("HiDPI interaction", () => {
+  test.use({ deviceScaleFactor: 2 });
+  test("coalesced dragging keeps the final position, undo and sharpness after release", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const host = await openStages(page);
+    await expect(page.locator(".editor-entry")).toHaveCount(0);
+    await host.getByRole("button", { name: "Rect", exact: true }).click();
+    const canvas = host.locator("canvas.touch-none");
+    const box = await canvas.boundingBox();
+    const x = box.x + box.width / 2,
+      y = box.y + box.height / 2;
+    // Export snapshots avoid coupling the test to the inspector's layout/labels.
+    const save = async () => {
+      await host
+        .getByRole("button", { name: "Exportar", exact: true })
+        .first()
+        .click();
+      const event = page.waitForEvent("download");
+      await host
+        .getByRole("button", { name: "Guardar proyecto", exact: true })
+        .click();
+      const project = JSON.parse(
+        (await downloadedBytes(await event)).toString(),
+      ).project;
+      return project.layers.find((l) => l.name === "rect");
+    };
+    const before = await save();
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    // A burst in one task must be coalesced, but its release position must not be lost.
+    await canvas.evaluate(
+      (c, { x, y }) => {
+        for (let i = 1; i <= 100; i++)
+          c.dispatchEvent(
+            new PointerEvent("pointermove", {
+              bubbles: true,
+              composed: true,
+              pointerId: 1,
+              clientX: x + i * 0.6,
+              clientY: y + i * 0.2,
+              buttons: 1,
+            }),
+          );
+      },
+      { x, y },
+    );
+    await expect
+      .poll(() => canvas.evaluate((c) => c.width / c.clientWidth))
+      .toBeCloseTo(1.5, 1);
+    await page.mouse.move(x + 60, y + 20);
+    await page.mouse.up();
+    const after = await save();
+    expect(after.x).toBeGreaterThan(before.x);
+    expect(after.y).toBeGreaterThan(before.y);
+    await host
+      .getByRole("button", { name: "Deshacer (Ctrl+Z)", exact: true })
+      .click();
+    const undone = await save();
+    expect(undone.x).toBe(before.x);
+    expect(undone.y).toBe(before.y);
+    const resolution = await canvas.evaluate((c) => ({
+      ratio: c.width / c.clientWidth,
+      dpr: Math.min(devicePixelRatio, 2.5),
+    }));
+    expect(resolution.ratio).toBeCloseTo(resolution.dpr, 1);
+  });
+});
+
+test("secondary previews pause during gestures, offscreen and outside Stages", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const lifecycle = await import("/src/stages/src/workspace-host.ts");
+    const { startPreviewLoop } = await import(
+      "/src/stages/src/lib/previewLoop.ts"
+    );
+    const host = document.createElement("div");
+    host.style.cssText =
+      "position:fixed;top:0;left:0;width:40px;height:40px;z-index:100";
+    const canvas = document.createElement("canvas");
+    canvas.width = 40;
+    canvas.height = 40;
+    canvas.style.cssText = "width:40px;height:40px";
+    host.attachShadow({ mode: "open" }).append(canvas);
+    document.body.append(host);
+    lifecycle.setStageHost(host);
+    let draws = 0;
+    const stop = startPreviewLoop(canvas, () => draws++);
+    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    for (let i = 0; i < 20 && draws < 2; i++) await delay(30);
+    const running = draws >= 2;
+    lifecycle.setStageInteracting(true);
+    const dragging = draws;
+    await delay(100);
+    const gesturePaused = draws === dragging;
+    lifecycle.setStageInteracting(false);
+    await delay(100);
+    const resumed = draws > dragging;
+    host.style.top = "-10000px";
+    await delay(80);
+    const outside = draws;
+    await delay(100);
+    const offscreenPaused = draws === outside;
+    host.style.top = "0";
+    await delay(100);
+    host.remove();
+    document.dispatchEvent(new Event(lifecycle.STAGE_VISIBILITY));
+    const parked = draws;
+    await delay(100);
+    const parkedPaused = draws === parked;
+    stop();
+    document.body.append(host);
+    document.dispatchEvent(new Event(lifecycle.STAGE_VISIBILITY));
+    await delay(100);
+    const disposed = draws === parked;
+    host.remove();
+    return {
+      running,
+      gesturePaused,
+      resumed,
+      offscreenPaused,
+      parkedPaused,
+      disposed,
+    };
+  });
+  expect(result).toEqual({
+    running: true,
+    gesturePaused: true,
+    resumed: true,
+    offscreenPaused: true,
+    parkedPaused: true,
+    disposed: true,
+  });
+});
+
+test.describe("Stages touch gestures", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  test("coalescing preserves two-finger pinch zoom", async ({ page }) => {
+    await page.goto("/");
+    const host = await openStages(page);
+    await expect(page.locator(".editor-entry")).toHaveCount(0);
+    const zoom = host
+      .locator("span")
+      .filter({ hasText: /^\d+%$/ })
+      .first();
+    const before = parseInt(await zoom.textContent());
+    const canvas = host.locator("canvas.touch-none");
+    const box = await canvas.boundingBox();
+    const cx = box.x + box.width / 2,
+      cy = box.y + box.height / 2;
+    const client = await page.context().newCDPSession(page);
+    const points = (distance) => [
+      { x: cx - distance, y: cy, id: 1 },
+      { x: cx + distance, y: cy, id: 2 },
+    ];
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: points(30),
+    });
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: points(60),
+    });
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await expect
+      .poll(async () => parseInt(await zoom.textContent()))
+      .toBeGreaterThan(before);
   });
 });

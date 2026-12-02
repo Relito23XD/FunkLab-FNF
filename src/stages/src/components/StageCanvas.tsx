@@ -1,5 +1,6 @@
+import { PausedSceneCache } from '../lib/pausedSceneCache';
 import StageControls from './StageControls';
-import { stageIsActive, STAGE_VISIBILITY } from '../workspace-host';
+import { setStageInteracting, stageIsActive, STAGE_VISIBILITY } from '../workspace-host';
 import { useEffect, useRef, useState } from 'react';
 import { Gamepad2, Gauge, Grid3x3, Layers, Magnet, Maximize, Minus, Plus } from 'lucide-react';
 import { useEditor } from '../store';
@@ -87,6 +88,7 @@ const SIGNS: Record<string, [number, number]> = {
 };
 
 const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
+type PointerSample = Pick<React.PointerEvent, 'pointerId' | 'clientX' | 'clientY' | 'shiftKey'>;
 const mid = (a: Pt, b: Pt) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
 function isGameView(s: ReturnType<typeof useEditor.getState>) {
@@ -98,6 +100,15 @@ export default function StageCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sizeRef = useRef({ W: 300, H: 300, dpr: 1 });
   const dirty = useRef(true);
+  const staticScene = useRef(new PausedSceneCache());
+  const lastCamera = useRef('');
+  const pendingMoves = useRef(new Map<number, PointerSample>());
+  const processMoveRef = useRef<(event: PointerSample) => void>(() => {});
+  const flushMoves = () => {
+    const moves = [...pendingMoves.current.values()];
+    pendingMoves.current.clear();
+    for (const move of moves) processMoveRef.current(move);
+  };
   const scheduleRef = useRef<() => void>(() => {});
   const resetClock = useRef(true);
   const timeRef = useRef(0);
@@ -178,7 +189,9 @@ export default function StageCanvas() {
     if (!wrap || !canvas) return;
     let first = true;
     const updateCanvasSize = () => {
+      if (!stageIsActive()) return;
       const r = wrap.getBoundingClientRect();
+      if (!r.width || !r.height) return;
       const cfg = perfConfig(useEditor.getState().perfMode);
       const dpr = Math.min(cfg.dprMax, window.devicePixelRatio || 1);
       sizeRef.current = { W: Math.max(1, r.width), H: Math.max(1, r.height), dpr };
@@ -210,7 +223,7 @@ export default function StageCanvas() {
         simRef.current = { x: tgt.x, y: tgt.y, zoom: focusZoom(key, s.project), focus: key, lastBeat: -1, bump: 0 };
       }
     });
-    const unsubRt = onRuntimeChange(invalidate);
+    const unsubRt = onRuntimeChange(() => { staticScene.current.clear(); invalidate(); });
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const st = useEditor.getState();
@@ -239,13 +252,16 @@ export default function StageCanvas() {
     let raf: number | null = null;
     let last = performance.now();
     let lastPaint = 0;
+    let inFrame = false;
     const schedule = () => {
-      if (document.hidden || !stageIsActive()) return;
+      if (inFrame || document.hidden || !stageIsActive()) return;
       if (raf === null) raf = requestAnimationFrame(loop);
     };
     const loop = (now: number) => {
       raf = null;
       if (document.hidden || !stageIsActive()) return;
+      inFrame = true;
+      flushMoves();
       const dt = resetClock.current ? 0 : Math.min(0.1, (now - last) / 1000);
       resetClock.current = false;
       last = now;
@@ -263,15 +279,21 @@ export default function StageCanvas() {
         lastPaint = now;
         render();
       }
-      if (st.playing) schedule();
+      inFrame = false;
+      if (st.playing || dirty.current) schedule();
     };
     const onVisibility = () => {
       if (!document.hidden && stageIsActive()) {
         resetClock.current = true;
         dirty.current = true;
         schedule();
-      } else if (raf !== null) {
-        cancelAnimationFrame(raf);
+      } else {
+        pendingMoves.current.clear();
+        pointers.current.clear();
+        gesture.current = null;
+        setStageInteracting(false);
+        staticScene.current.clear();
+        if (raf !== null) cancelAnimationFrame(raf);
         raf = null;
       }
     };
@@ -283,6 +305,9 @@ export default function StageCanvas() {
       document.removeEventListener('visibilitychange', onVisibility);
       document.removeEventListener(STAGE_VISIBILITY, onVisibility);
       scheduleRef.current = () => {};
+      pendingMoves.current.clear();
+      setStageInteracting(false);
+      staticScene.current.clear();
       if (raf !== null) cancelAnimationFrame(raf);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -294,7 +319,15 @@ export default function StageCanvas() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const st = useEditor.getState();
-    const { W, H, dpr } = sizeRef.current;
+    const { W, H } = sizeRef.current;
+    // Interaction-only preview budget. Full selected quality returns on release;
+    // export settings and user project data are never changed.
+    const moving = gesture.current && gesture.current.type !== 'maybe';
+    const mode = moving && st.perfMode === 'nitido' ? 'equilibrado' : st.perfMode;
+    const dpr = Math.min(window.devicePixelRatio || 1, perfConfig(mode).dprMax);
+    const width = Math.max(1, Math.round(W * dpr)), height = Math.max(1, Math.round(H * dpr));
+    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+    sizeRef.current.dpr = dpr;
     const p = st.project;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
@@ -351,7 +384,17 @@ export default function StageCanvas() {
       hudFrame,
     });
     const viewport = { left: 0, top: 0, right: W, bottom: H };
-    for (const d of drawables) if (drawableInViewport(d, viewport)) drawDrawable(ctx, d, dpr, st.perfMode);
+    const visible = drawables.filter(d => drawableInViewport(d, viewport));
+    const cameraKey = [cam.cx, cam.cy, cam.s, cam.ox, cam.oy, cam.parallax, hudFrame.left, hudFrame.top, hudFrame.vs, W, H, dpr, mode].join('|');
+    const stableCamera = lastCamera.current === cameraKey;
+    lastCamera.current = cameraKey;
+    if (!st.playing && stableCamera) {
+      staticScene.current.draw(ctx, visible, st.selectedId, canvas.width, canvas.height, dpr, mode,
+        (target, d) => drawDrawable(target, d, dpr, mode));
+    } else {
+      staticScene.current.clear();
+      for (const d of visible) drawDrawable(ctx, d, dpr, mode);
+    }
     // destello blanco del rayo (Spooky): blanco con fusión aditiva sobre la escena
     const flash = drawables.reduce((max, drawable) => Math.max(max, drawable.flash ?? 0), 0);
     if (flash > 0.001) {
@@ -403,7 +446,7 @@ export default function StageCanvas() {
     sceneRef.current = { drawables, cam, hudFrame, gizmo, selected: sel, camHandle, gameView };
   }
 
-  const getPt = (e: React.PointerEvent): Pt => {
+  const getPt = (e: PointerSample): Pt => {
     const r = canvasRef.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
@@ -413,12 +456,14 @@ export default function StageCanvas() {
   const onPointerDown = (e: React.PointerEvent) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    flushMoves();
     canvas.setPointerCapture(e.pointerId);
     const p = getPt(e);
     pointers.current.set(e.pointerId, p);
     const st = useEditor.getState();
     const sc = sceneRef.current;
     if (!sc) return;
+    setStageInteracting(true);
     if (pointers.current.size === 2) {
       const [a, b] = Array.from(pointers.current.values());
       if (sc.gameView) {
@@ -503,7 +548,7 @@ export default function StageCanvas() {
     gesture.current = { type: 'maybe', start: p, startView: { ...st.view }, onBody };
   };
 
-  const onPointerMove = (e: React.PointerEvent) => {
+  const processPointerMove = (e: PointerSample) => {
     if (!pointers.current.has(e.pointerId)) return;
     const p = getPt(e);
     pointers.current.set(e.pointerId, p);
@@ -621,7 +666,7 @@ export default function StageCanvas() {
       } else {
         gesture.current = { type: 'pan', start: g.start, startView: g.startView };
       }
-      onPointerMove(e);
+      processPointerMove(e);
       return;
     }
     if (g.type === 'pan') {
@@ -681,10 +726,24 @@ export default function StageCanvas() {
     }
   };
 
+  processMoveRef.current = processPointerMove;
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!pointers.current.has(e.pointerId)) return;
+    // Coalesce high-frequency mouse/touch samples, preserving both pinch contacts.
+    pendingMoves.current.set(e.pointerId, { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey });
+    invalidate();
+  };
+
   const onPointerUp = (e: React.PointerEvent) => {
+    // Never lose the final movement when release happens before the next paint.
+    if (pointers.current.has(e.pointerId) && e.type !== 'pointercancel')
+      pendingMoves.current.set(e.pointerId, { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey });
+    flushMoves();
+    invalidate();
     const p = getPt(e);
     const had = pointers.current.has(e.pointerId);
     pointers.current.delete(e.pointerId);
+    if (!pointers.current.size) setStageInteracting(false);
     const g = gesture.current;
     if (!had || !g) return;
     if (g.type === 'pinch' || g.type === 'gamezoom') {
