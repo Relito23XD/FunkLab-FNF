@@ -56,11 +56,15 @@ No hay YouTube, enlaces externos, selector de archivos ni otras pistas. Funciona
 
 Selecciona juntos `Animation.json`, `spritemap1.json` y su PNG (incluye también las demás spritemaps si existen). Se admiten matrices M3D en objeto o array y MX de BetterTextureAtlas.
 
-Los offsets legacy `BM.POS` y `ASI.POS` se suman a la traslación en los ejes del padre, sin volver a rotarlos o escalarlos. Las matrices de los símbolos anidados sí se componen jerárquicamente; se conservan las reflexiones y escalas no uniformes. `TRP` no se resta como un offset adicional de cada dibujo.
+El modo **Matrices del JSON (estándar)** compone las transformaciones de padres e hijos. `BM.POS` es una posición local del bitmap dentro de su instancia SI, igual que en el [renderer de referencia de Starling para Adobe Animate](https://github.com/Gamua/Starling-Extension-Adobe-Animate/blob/master/src/starling/extensions/animate/Symbol.as). No se confunde con `ASI.POS`, ni se resta `TRP` como otro desplazamiento de cada dibujo.
 
-Los timelines con cambios de transformación o varias instancias se renderizan completos, manteniendo su duración y modos de reproducción. Solo se desenvuelve un contenedor estático de un fotograma sin efectos, para ofrecer las animaciones de su símbolo hijo. La exportación FLA comparte el cálculo de geometría de los bitmaps con el render.
+En **Ajustes del sprite → Bitmaps de Adobe (SI.BM)** también está disponible **Atlas prerenderizado (primera pose)** para PNG cuyas piezas ya incluyen la escala/giro de su primera aparición. Este modo elimina esa base de cada bitmap, pero conserva los cambios relativos de escala, giro, reflexión y posición de las poses siguientes. Solo afecta a bitmaps SI.BM; los símbolos anidados y ASI mantienen sus matrices. No se activa por el nombre del personaje, las dimensiones del PNG ni la versión del exportador: el JSON no declara si el raster se ha transformado previamente.
 
-Las pruebas de regresión incluyen una estructura DJ representativa y un atlas sintético de colores para comprobar posiciones y tamaños en el navegador. No sustituyen la revisión visual con el PNG original de cada personaje.
+Se puede elegir el modo antes de importar o cambiarlo después. En este último caso se pide confirmación y se regeneran únicamente los fotogramas del último atlas Adobe, sin duplicarlos ni borrar otras imágenes importadas. Los cambios manuales de esos fotogramas se pierden al regenerarlos. Se conservan los datos originales en memoria para poder volver al modo estándar sin acumular transformaciones.
+
+Los timelines con cambios de transformación o varias instancias se renderizan completos, manteniendo su duración y modos de reproducción. Solo se desenvuelve un contenedor estático de un fotograma sin efectos, para ofrecer las animaciones de su símbolo hijo. La exportación FLA utiliza la misma geometría y el mismo modo que la previsualización y el PNG/XML Sparrow.
+
+Las pruebas incluyen el atlas PNG de DJ proporcionado por el usuario, sus 19 regiones y una reproducción compacta de su timeline de 14 fotogramas a 24 FPS. Se verifican ambos modos, la regeneración reversible, los tamaños de píxel, las matrices y el origen común de la exportación Sparrow. Un atlas sintético permite comprobar también el color y la transparencia de píxeles concretos. La elección del modo prerenderizado no sustituye la comparación con una reproducción de referencia del proyecto Animate original.
 
 ## Desarrollo y publicación
 
