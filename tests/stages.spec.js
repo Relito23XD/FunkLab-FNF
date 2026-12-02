@@ -85,7 +85,7 @@ test("Stages loads lazily, uses gray chrome and leaves scene artwork in color", 
       )
         colored++;
     return {
-      background: controls.backgroundColor,
+      background: getComputedStyle(host).backgroundColor,
       font: controls.fontFamily,
       filter: getComputedStyle(canvas).filter,
       colored,
@@ -94,7 +94,7 @@ test("Stages loads lazily, uses gray chrome and leaves scene artwork in color", 
   const rgb = styles.background.match(/\d+/g).map(Number);
   expect(rgb[0]).toBe(rgb[1]);
   expect(rgb[1]).toBe(rgb[2]);
-  expect(styles.font).toContain("Freckle Face");
+  expect(styles.font).toContain("Tiny5 Duo");
   expect(styles.filter).toBe("none");
   expect(styles.colored).toBeGreaterThan(100);
   await page.locator('[data-workspace-tab="home"]').click();

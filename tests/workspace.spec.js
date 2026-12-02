@@ -40,13 +40,23 @@ test("home is informative and includes all four editor illustrations", async ({
   ).toBe(false);
 });
 
-for (const viewport of [{width:1440,height:900},{width:1024,height:720},{width:390,height:844},{width:375,height:667}]) {
-  test(`Stages cast stays proportional, separated and grounded at ${viewport.width}px`, async ({ page }) => {
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 720 },
+  { width: 390, height: 844 },
+  { width: 375, height: 667 },
+]) {
+  test(`Stages cast stays proportional, separated and grounded at ${viewport.width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
     const preview = page.locator(".stages-preview");
     await expect(preview.locator(".stage-cast image")).toHaveCount(3);
-    await expect(preview.locator(".stage-bf")).toHaveAttribute("href", "./public/fnf/bf.png");
+    await expect(preview.locator(".stage-bf")).toHaveAttribute(
+      "href",
+      "./public/fnf/bf.png",
+    );
     const dad = await preview.locator(".stage-dad").boundingBox();
     const gf = await preview.locator(".stage-gf").boundingBox();
     const bf = await preview.locator(".stage-bf").boundingBox();
@@ -120,7 +130,7 @@ for (const id of ["notes", "sprites", "character"]) {
     await expect(page.locator("iframe")).toHaveCount(0);
     await expect(host.locator("button").first()).toHaveCSS(
       "font-family",
-      /Freckle Face/,
+      /Tiny5 Duo/,
     );
     await page.locator('[data-workspace-tab="home"]').click();
     await expect(page.locator("h1")).toContainText("laboratorio");
@@ -191,30 +201,28 @@ for (const entry of ["index.html", "dist/index.html"]) {
   });
 }
 
-test("Freckle Face covers the UI, controls and canvas labels", async ({
+test("Tiny5 Duo is local UI type and Freckle Face is limited to display headings", async ({
   page,
 }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  expect(
-    await page
-      .locator("body *")
-      .evaluateAll((els) =>
-        els.every((el) =>
-          getComputedStyle(el).fontFamily.includes("Freckle Face"),
-        ),
-      ),
-  ).toBe(true);
+  await expect(page.locator(".intro h1")).toHaveCSS(
+    "font-family",
+    /Freckle Face/,
+  );
+  await expect(page.locator(".intro p").first()).toHaveCSS(
+    "font-family",
+    /Tiny5 Duo/,
+  );
+  await expect(page.locator(".simple-links button").first()).toHaveCSS(
+    "font-family",
+    /Tiny5 Duo/,
+  );
   const host = await open(page, "sprites");
-  expect(
-    await host
-      .locator("*:not(link)")
-      .evaluateAll((els) =>
-        els.every((el) =>
-          getComputedStyle(el).fontFamily.includes("Freckle Face"),
-        ),
-      ),
-  ).toBe(true);
+  await expect(host.locator("button").first()).toHaveCSS(
+    "font-family",
+    /Tiny5 Duo/,
+  );
   expect(
     await host
       .locator("canvas")
@@ -224,7 +232,7 @@ test("Freckle Face covers the UI, controls and canvas labels", async ({
         c.font = "14px monospace";
         return c.font;
       }),
-  ).toContain("Freckle Face");
+  ).toContain("Tiny5 Duo");
 });
 
 test.describe("Android touch layout", () => {
@@ -467,4 +475,34 @@ test("blocked browser storage does not prevent editors or music controls", async
   await expect(page.locator("#music-volume")).toHaveValue("25");
   await page.locator("#music-volume").fill("0");
   await expect(page.locator("#music-level")).toHaveText("0%");
+});
+
+test("light-blue accent is shared by buttons and scroll controls in all four editors", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator('[data-workspace-tab="home"]')).toHaveCSS(
+    "background-color",
+    "rgb(155, 220, 255)",
+  );
+  await expect(page.locator('[data-workspace-tab="notes"]')).toHaveCSS(
+    "color",
+    "rgb(155, 220, 255)",
+  );
+  for (const id of ["character", "notes", "sprites", "stages"]) {
+    await page.locator(`[data-workspace-tab="${id}"]`).click();
+    await expect(page.locator(".editor-entry")).toHaveCount(0);
+    const host = page.locator(`funk-editor[data-editor="${id}"]`);
+    await expect(host.locator("button").first()).toHaveCSS(
+      "border-top-color",
+      "rgba(155, 220, 255, 0.4)",
+    );
+    const colors = await host.evaluate((host) => ({
+      accent: getComputedStyle(host).getPropertyValue("--fl-accent").trim(),
+      scroll: getComputedStyle(host.shadowRoot.querySelector("button"))
+        .scrollbarColor,
+    }));
+    expect(colors.accent).toBe("#9bdcff");
+    expect(colors.scroll).toContain("155, 220, 255");
+  }
 });

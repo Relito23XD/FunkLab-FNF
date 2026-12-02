@@ -1,11 +1,17 @@
 @font-face {
+  font-family: "Tiny5 Duo";
+  src: url("../public/fonts/Tiny5Duo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
   font-family: "Freckle Face";
   src: url("../public/fonts/FreckleFace-Regular.ttf") format("truetype");
   font-weight: 400;
   font-display: swap;
 }
 :root {
-  font-family: "Freckle Face", cursive;
+  font-family: "Tiny5 Duo", sans-serif;
   font-synthesis: none;
   color: #e9e8ec;
   background: #252528;
@@ -16,12 +22,12 @@
 }
 * {
   box-sizing: border-box;
-  font-family: "Freckle Face", cursive !important;
+  font-family: "Tiny5 Duo", sans-serif;
   font-weight: 400 !important;
 }
 *::before,
 *::after {
-  font-family: "Freckle Face", cursive !important;
+  font-family: "Tiny5 Duo", sans-serif;
 }
 body {
   margin: 0;
@@ -1537,4 +1543,9 @@ dialog h2 {
     animation: none;
     width: 60%;
   }
+}
+
+/* Expressive type is reserved for the logo and short display titles. */
+.brand, .intro h1, .tool-content h3, #modal h2 {
+  font-family: "Freckle Face", cursive;
 }

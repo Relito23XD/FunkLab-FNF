@@ -94,7 +94,7 @@
       const key = this.dataset.editor;
       const root = this.shadowRoot || this.attachShadow({ mode: "open" });
       root.innerHTML =
-        '<style>:host{display:grid;place-items:center;height:100%;color:#aaa;font:14px "Freckle Face",cursive}.loader{text-align:center}.loader b{display:block;color:#eee;margin-bottom:12px}</style><div class="loader"><b>Preparando tu mesa de trabajo…</b>Cargando motor y recursos del juego, todo en local.</div>';
+        '<style>:host{display:grid;place-items:center;height:100%;color:#aaa;font:14px "Tiny5 Duo",cursive}.loader{text-align:center}.loader b{display:block;color:#eee;margin-bottom:12px}</style><div class="loader"><b>Preparando tu mesa de trabajo…</b>Cargando motor y recursos del juego, todo en local.</div>';
       try {
         await script(`./src/editors/${key}.js`);
         if (key === "stages") {
@@ -114,8 +114,8 @@
             .replace(/\bhtml\b/g, ":host")
             .replace(/\bbody\b/g, ".native-body") +
           `
-          :host([hidden]){display:none!important}:host{display:block;height:100%;min-height:0;overflow:hidden;color-scheme:dark;--accent:#c8d0dd;--accent-hover:#e3e7ee;--blue:#a6b4ca;--blue-hi:#d3dce9;--blue-bg:#363c46;--base:#202124;--chrome:#252629;--panel:#292a2e;--border:#414247;--line:#404146;--muted:#989ba4;--bg:#222326;--bg2:#292a2d;--bg3:#303135;--panel-head:#303135;--topbar:#2d2e31;--topbar2:#292a2d;font-family:'Freckle Face',cursive}
-          .native-body{height:100%!important;min-height:0!important;width:100%;margin:0;display:flex;flex-direction:column;overflow:hidden;font-family:'Freckle Face',cursive;font-size:11px;background:#222326;color:#dedfe3}
+          :host([hidden]){display:none!important}:host{display:block;height:100%;min-height:0;overflow:hidden;color-scheme:dark;--accent:#c8d0dd;--accent-hover:#e3e7ee;--blue:#a6b4ca;--blue-hi:#d3dce9;--blue-bg:#363c46;--base:#202124;--chrome:#252629;--panel:#292a2e;--border:#414247;--line:#404146;--muted:#989ba4;--bg:#222326;--bg2:#292a2d;--bg3:#303135;--panel-head:#303135;--topbar:#2d2e31;--topbar2:#292a2d;font-family:'Tiny5 Duo',sans-serif}
+          .native-body{height:100%!important;min-height:0!important;width:100%;margin:0;display:flex;flex-direction:column;overflow:hidden;font-family:'Tiny5 Duo',sans-serif;font-size:11px;background:#222326;color:#dedfe3}
           .native-body>main,.native-body>.app,.native-body>.shell{flex:1;min-height:0;height:auto;overflow:hidden}
           .native-body>.topbar{position:relative;height:46px;min-height:46px;padding:0 14px;gap:12px;background:#2b2c30;border-bottom:1px solid #414247}
           .primary,button.primary,.btn.primary{background:#c4ccda!important;color:#222631!important;border-color:#d0d7e2!important}
@@ -145,9 +145,9 @@
 
         `;
         style.textContent += `
-          :host{font-family:'Freckle Face',cursive!important;--mono:'Freckle Face',cursive}
-          *,*::before,*::after{font-family:'Freckle Face',cursive!important;font-weight:400!important;letter-spacing:normal!important}
-          button,input,select,textarea,option,pre,code,kbd{font-family:'Freckle Face',cursive!important}
+          :host{font-family:'Tiny5 Duo',sans-serif!important;--mono:'Tiny5 Duo',sans-serif}
+          *,*::before,*::after{font-family:'Tiny5 Duo',sans-serif!important;font-weight:400!important;letter-spacing:normal!important}
+          button,input,select,textarea,option,pre,code,kbd{font-family:'Tiny5 Duo',sans-serif!important}
           .panel-heading,.panel-head,.right-head,.prop-label{font-size:11px!important}
           .native-body>.topbar{background:#292a2e;border-bottom-color:#3e3d44}
         `;
@@ -157,7 +157,10 @@
         const mobileStyle = document.createElement("link");
         mobileStyle.rel = "stylesheet";
         mobileStyle.href = "./src/editor-mobile.css";
-        root.replaceChildren(style, mobileStyle, body);
+        const theme = document.createElement("link");
+        theme.rel = "stylesheet";
+        theme.href = "./src/ui-theme.css";
+        root.replaceChildren(style, mobileStyle, theme, body);
         this.dataset.mobilePanel = "canvas";
         const mobileNav = document.createElement("nav");
         mobileNav.className = "mobile-editor-nav";
@@ -267,7 +270,7 @@
                 match
                   ? String(value).slice(0, match.index) +
                       match[0] +
-                      ' "Freckle Face"'
+                      ' "Tiny5 Duo"'
                   : value,
               );
             },
@@ -279,11 +282,11 @@
               return original.apply(this, args);
             };
           }
-          context.font = '12px "Freckle Face"';
+          context.font = '12px "Tiny5 Duo"';
           return canvas;
         };
         body.querySelectorAll("canvas").forEach(decorateCanvas);
-        await document.fonts.load('14px "Freckle Face"');
+        await document.fonts.load('14px "Tiny5 Duo"');
         const immediate = (fn, ...args) => setTimeout(fn, 0, ...args);
         const pending = new Map();
         let frameToken = 0;
@@ -449,7 +452,7 @@
         console.error(error);
         this.failed = true;
         this.dispatchEvent(new CustomEvent("editor-error", { bubbles: true }));
-        root.innerHTML = `<style>:host{display:grid;place-items:center;height:100%;font:14px "Freckle Face",cursive;color:#ccc}button{padding:10px;margin:14px}</style><div>No se pudo iniciar el editor.<br><span></span><br><button>Reintentar</button></div>`;
+        root.innerHTML = `<style>:host{display:grid;place-items:center;height:100%;font:14px "Tiny5 Duo",cursive;color:#ccc}button{padding:10px;margin:14px}</style><div>No se pudo iniciar el editor.<br><span></span><br><button>Reintentar</button></div>`;
         root.querySelector("span").textContent = error.message;
         root.querySelector("button").onclick = () => {
           this.started = false;

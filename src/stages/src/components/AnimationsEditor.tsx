@@ -30,7 +30,7 @@ function AnimPreview({ rt, def }: { rt: RuntimeAsset; def: AnimDef }) {
       g.clearRect(0, 0, S, S);
       if (!list.length) {
         g.fillStyle = '#ff3c78';
-        g.font = 'bold 22px "Freckle Face"';
+        g.font = 'bold 22px "Tiny5 Duo"';
         g.textAlign = 'center';
         g.fillText('Sin frames', S / 2, S / 2);
         return;

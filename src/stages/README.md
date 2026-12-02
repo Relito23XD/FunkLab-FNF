@@ -6,7 +6,7 @@ Se conserva el código del editor en `src/`, sus documentos en `docs/` y sus pru
 
 ## Cambios limitados a apariencia e integración
 
-- `gray.css` y `vite.stages.config.js`: interfaz en tonos grises y Freckle Face. La neutralización se hace sobre las declaraciones de la hoja CSS compilada, nunca sobre imágenes, valores de colores del proyecto, shaders o arte del canvas. La insignia Erect es la excepción explícita: azul claro con texto oscuro. Se inicializan las variables de Tailwind en el Shadow DOM para conservar gradientes, sombras y centrado de los paneles en navegadores que no registran allí `@property`.
+- `gray.css` y `vite.stages.config.js`: interfaz en tonos grises con Tiny5 Duo y acentos azules compartidos (`src/ui-theme.css`). La neutralización se hace sobre las declaraciones de la hoja CSS compilada, nunca sobre imágenes, valores de colores del proyecto, shaders o arte del canvas. Los colores `--fl-*` conservan explícitamente el azul claro solicitado en botones, controles e insignias; el código resaltado conserva sus colores de sintaxis. Se inicializan las variables de Tailwind en el Shadow DOM para conservar gradientes, sombras y centrado de los paneles en navegadores que no registran allí `@property`.
 - `workspace.tsx` y `src/workspace-host.ts`: montaje y estado de visibilidad de la pestaña.
 - `components/StageControls.tsx`: sustituye la antigua franja con el nombre del editor por controles flotantes sobre el lienzo, sin perder deshacer, rehacer, probar ni exportar.
 - `App.tsx`: tamaños relativos al espacio disponible en FunkLab en lugar de a la ventana completa; atajos activos solo dentro de esta herramienta y detección de inputs a través del Shadow DOM.
@@ -44,3 +44,12 @@ Los presets de render se reutilizan como objetos inmutables en lugar de crear ob
 - `workspace.tsx` no notifica que está listo hasta terminar la restauración/demo inicial. La barra compartida de FunkLab espera esa señal en la primera entrada y conserva las sesiones en las siguientes. Es indeterminada: no simula un porcentaje de descarga.
 
 Las pruebas comprueban reutilización e invalidación de la caché, igualdad de píxeles en una escena de prueba, posición final del arrastre, deshacer, restauración del DPR en HiDPI, carga repetida, error/reintento y navegación rápida. La emulación y estas pruebas no garantizan un número de FPS en todos los teléfonos ni cubren visualmente todos los shaders externos.
+
+
+## Panel ampliado de código
+
+`components/ExpandedCodeEditor.tsx` añade el panel nativo `<dialog>` a los cuatro campos propios: Lua y GLSL de personajes, y Lua/GLSL de comportamientos de las capas del escenario. Reutiliza los setters originales, sin cambiar formato ni exportación.
+
+El motor CodeMirror vive en `lib/codeEditorRuntime.ts`, se compila por separado con `vite.code.config.js` a `src/editors/code-editor.js` y se solicita como script clásico solo al abrir el panel. No se añade al motor inicial de Stages. El editor se destruye al cerrar para liberar observadores y memoria. El borrador no recompila shaders ni escribe el proyecto hasta pulsar Aplicar. Su historial y teclado están aislados de los atajos del escenario. Los paneles secundarios y la reproducción se pausan durante la sesión de código.
+
+`npm run build:stages` también reconstruye este motor; ambos scripts generados se versionan para conservar `file://`. Las pruebas de `tests/stage-code-editor.spec.js` comprueban los cuatro campos, exportación, cancelación, herramientas, móvil y ambos HTML sin servidor.

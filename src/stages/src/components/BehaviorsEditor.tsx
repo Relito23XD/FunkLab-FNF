@@ -1,3 +1,4 @@
+import { ExpandCodeButton } from './ExpandedCodeEditor';
 import { useEffect, useState } from 'react';
 import { Loader2, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useEditor } from '../store';
@@ -672,6 +673,7 @@ function CustomBehavior({ b, layerName, onChange }: { b: Behavior; layerName: st
           }}
           className="w-full resize-y overflow-x-auto whitespace-pre rounded-xl border border-white/10 border-l-2 border-l-violet-400/60 bg-[#0b0818] px-3 py-2.5 font-mono text-[12px] leading-relaxed text-emerald-100/90 outline-none placeholder:text-white/20 focus:border-violet-400/60 focus:border-l-violet-300"
         />
+      <ExpandCodeButton value={code} onApply={value => onChange({ code: value })} language="lua" title="Lua propio de la capa / escenario" />
       </Field>
 
       <div>
@@ -809,6 +811,7 @@ function FragBehavior({ b, onChange }: { b: Behavior; onChange: (patch: Partial<
           }}
           className="w-full resize-y overflow-x-auto whitespace-pre rounded-xl border border-white/10 border-l-2 border-l-cyan-400/60 bg-[#061018] px-3 py-2.5 font-mono text-[12px] leading-relaxed text-cyan-100/90 outline-none placeholder:text-white/20 focus:border-cyan-400/60 focus:border-l-cyan-300"
         />
+      <ExpandCodeButton value={code} onApply={value => onChange({ fragCode: value })} language="glsl" title="Shader propio de la capa / escenario" />
       </Field>
 
       {canFix && (

@@ -13,7 +13,8 @@ Las páginas de `Editores Web FNF/` son las fuentes históricas: no se cargan de
 - Inicio exclusivamente informativo: presenta la función y los formatos de cada editor y conserva sus ilustraciones de FNF. No tiene favoritos, filtros, historial ni botones de selección de herramientas.
 - El menú pequeño es el acceso a los cuatro editores; también hay búsqueda con Ctrl/Cmd + K.
 - Diseño sencillo gris oscuro, sin panel lateral de navegación ni franjas superiores.
-- Freckle Face en toda la interfaz, incluidos controles, menús, ayuda y etiquetas de los lienzos. La fuente y las ilustraciones se sirven localmente.
+- **Tiny5 Duo** en textos, menús, controles y etiquetas de los lienzos. **Freckle Face** queda solo en el logotipo y títulos cortos de la portada/ayuda. El código utiliza una fuente monoespaciada del sistema para facilitar su lectura. Ambas fuentes de la interfaz se sirven localmente; Tiny5 Duo está comprimida a WOFF2 (~83 KB).
+- Acento azul claro en botones, estados activos, controles de rango y barras de desplazamiento de las cuatro herramientas. Icono de la web: una flecha sencilla de estilo FNF, con el mismo acento.
 - Al entrar en cualquiera de los cuatro editores aparece una barra de carga, también al volver a una sesión abierta. La primera entrada espera al motor (y al proyecto inicial de Stages); las siguientes muestran una transición breve sin recargar el editor.
 - Sesiones en memoria: cambiar de editor o volver al inicio conserva los archivos abiertos. **Exporta antes de cerrar o recargar**. Stages conserva además el autoguardado IndexedDB de su versión original cuando el navegador lo permite; las demás herramientas mantienen sus sesiones en memoria.
 
@@ -42,6 +43,8 @@ Se conservan los motores existentes:
 La pestaña **Stages** integra `Editor Stages Web.zip` de `main` sin iframe. Se conserva el editor completo: capas, imágenes y atlas, personajes, escenarios base, ajustes de cámara, animaciones, comportamientos, shaders, guardado/apertura `.psychstage` y exportación JSON/Lua/ZIP para Psych Engine.
 
 El cambio de apariencia solo afecta al editor: paneles, botones, menús, bordes y tipografía. Las imágenes, los colores elegidos y los efectos de los escenarios no se desaturan. El inicio incluye una cuarta tarjeta informativa de Stages con arte local de FNF; los otros tres editores mantienen sus funciones. Se puede entrar también desde la búsqueda de herramientas.
+
+Los campos de **Lua propio y shader propio (.frag)** de personajes y capas del escenario tienen un botón **Abrir editor ampliado**. El panel permite ver números de línea, colores de sintaxis, plegar bloques, buscar/reemplazar, ajustar líneas y cambiar el tamaño del código. Se edita un borrador con su propio deshacer: **Aplicar cambios** lo guarda en el proyecto y **Cancelar** lo descarta tras confirmar si hay cambios. La reproducción se pausa mientras se edita y se recupera al cerrar. El motor de código se carga solo cuando se abre el panel, también sin servidor; no se descarga ni arranca desde Inicio.
 
 Código, procedencia y compilación del módulo: [`src/stages/README.md`](src/stages/README.md).
 

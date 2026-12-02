@@ -77,7 +77,7 @@
     border-radius: 7px;
     background: #322d3a;
     color: #beb1cd;
-    font-family: "Freckle Face", cursive !important;
+    font-family: "Tiny5 Duo", sans-serif !important;
     font-size: 13px !important;
   }
   .mobile-editor-nav button[aria-pressed="true"] {

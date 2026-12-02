@@ -9,7 +9,7 @@
   color-scheme: dark;
   background: #252629;
   color: #ededee;
-  font-family: "Freckle Face", cursive;
+  font-family: "Tiny5 Duo", sans-serif;
 }
 :host([hidden]) {
   display: none !important;
@@ -22,7 +22,7 @@
 *,
 *::before,
 *::after {
-  font-family: "Freckle Face", cursive !important;
+  font-family: "Tiny5 Duo", sans-serif !important;
   letter-spacing: normal;
   scrollbar-color: #626367 transparent;
 }

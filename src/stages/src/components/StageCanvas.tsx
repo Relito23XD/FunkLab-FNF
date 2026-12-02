@@ -439,7 +439,7 @@ export default function StageCanvas() {
       ctx.arc(24, H - 22, 6 + (1 - ph) * 3, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#fff';
-      ctx.font = '600 11px "Freckle Face", cursive';
+      ctx.font = '600 11px "Tiny5 Duo", sans-serif';
       ctx.fillText(`Beat ${beat} · Sección ${Math.floor(beat / 4)} · ${p.settings.bpm} BPM`, 36, H - 18);
       ctx.restore();
     }

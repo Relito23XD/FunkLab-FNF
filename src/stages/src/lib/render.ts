@@ -860,7 +860,7 @@ export function drawGrid(ctx: CanvasRenderingContext2D, cam: ViewCam, W: number,
   ctx.lineTo(W, y0);
   ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,0.28)';
-  ctx.font = '10px "Freckle Face", cursive';
+  ctx.font = '10px "Tiny5 Duo", sans-serif';
   for (let x = Math.ceil(left / step) * step; x <= right; x += step) {
     const px = cam.ox + (x - cam.cx) * cam.s;
     ctx.fillText(String(x), px + 3, 11);
@@ -1007,7 +1007,7 @@ export function hitTest(drawables: Drawable[], px: number, py: number): string[]
 }
 
 function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, bg: string, align: 'left' | 'center' = 'center') {
-  ctx.font = '600 11px "Freckle Face", cursive';
+  ctx.font = '600 11px "Tiny5 Duo", sans-serif';
   const w = ctx.measureText(text).width + 12;
   const lx = align === 'center' ? x - w / 2 : x;
   ctx.fillStyle = bg;
@@ -1160,7 +1160,7 @@ export function drawHudMock(ctx: CanvasRenderingContext2D, dpr: number, f: Frame
   circle(ctx, 700, 646, 52);
   ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.font = 'bold 20px "Freckle Face", cursive';
+  ctx.font = 'bold 20px "Tiny5 Duo", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('Score: 0 | Misses: 0 | Rating: ?', 640, 690);
   ctx.restore();

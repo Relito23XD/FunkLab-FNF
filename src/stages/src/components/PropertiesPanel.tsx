@@ -1,3 +1,4 @@
+import { ExpandCodeButton } from './ExpandedCodeEditor';
 import { useEffect, useState } from 'react';
 import {
   ArrowDownToLine,
@@ -576,6 +577,7 @@ function CodeArea({
   accent: 'violet' | 'cyan';
 }) {
   return (
+    <>
     <textarea
       value={value}
       spellCheck={false}
@@ -600,6 +602,8 @@ function CodeArea({
           : 'border-l-cyan-400/60 bg-[#061018] text-cyan-100/90 focus:border-cyan-400/60',
       )}
     />
+    <ExpandCodeButton value={value} onApply={onChange} language={accent === 'violet' ? 'lua' : 'glsl'} title={accent === 'violet' ? 'Lua propio del personaje' : 'Shader propio del personaje'} />
+    </>
   );
 }
 

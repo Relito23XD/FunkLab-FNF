@@ -16,6 +16,7 @@ function gray(r, g, b) {
 const grayChrome = {
   postcssPlugin: "funklab-stage-gray-chrome",
   Declaration(decl) {
+    if (decl.prop.startsWith("--fl-")) return;
     // Keep the explicitly requested light-blue Erect badges in an otherwise gray UI.
     if (decl.parent.type === "rule" && decl.parent.selector === ".pss-erect-badge") return;
     decl.value = decl.value
