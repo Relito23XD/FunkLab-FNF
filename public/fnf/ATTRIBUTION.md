@@ -4,6 +4,7 @@ The character and note PNG previews in this directory are crops of the original 
 
 - Characters: Boyfriend, Girlfriend, Daddy Dearest, Pico.
 - Notes: the four directional receptor sprites.
+- HUD: `icon-bf.png` and `icon-dad.png` are the original two-frame health-icon strips extracted unchanged from the same bundled Character Editor assets; the HUD preview uses the normal frame.
 - Original game: Friday Night Funkin’, The Funkin’ Crew and its artists, including PhantomArcade and evilsk8r.
 - Upstream game: https://github.com/FunkinCrew/Funkin
 - Bundled resource provenance: P-Slice, https://github.com/Psych-Slice/P-Slice

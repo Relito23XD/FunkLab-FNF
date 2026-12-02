@@ -97,8 +97,10 @@
         '<style>:host{display:grid;place-items:center;height:100%;color:#aaa;font:14px "Tiny5 Duo",cursive}.loader{text-align:center}.loader b{display:block;color:#eee;margin-bottom:12px}</style><div class="loader"><b>Preparando tu mesa de trabajo…</b>Cargando motor y recursos del juego, todo en local.</div>';
       try {
         await script(`./src/editors/${key}.js`);
-        if (key === "stages") {
-          await window.FunkLabStages.mount(this);
+        if (key === "stages" || key === "hud") {
+          await (
+            key === "stages" ? window.FunkLabStages : window.FunkLabHUD
+          ).mount(this);
           this.ready = true;
           this.dispatchEvent(
             new CustomEvent("editor-ready", { bubbles: true }),

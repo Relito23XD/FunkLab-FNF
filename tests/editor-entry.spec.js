@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.setTimeout(60000);
-for (const id of ["character", "notes", "sprites", "stages"]) {
+for (const id of ["character", "notes", "sprites", "stages", "hud"]) {
   test(`${id} shows loading on first entry and every cached return`, async ({
     page,
   }) => {
@@ -60,7 +60,7 @@ test("a slow editor never leaves a stale loader after rapid navigation", async (
   release();
   await page.locator('[data-workspace-tab="home"]').click();
   await expect(page.locator(".editor-entry")).toHaveCount(0);
-  await expect(page.locator(".tool-card")).toHaveCount(4);
+  await expect(page.locator(".tool-card")).toHaveCount(5);
   await page.locator('[data-workspace-tab="stages"]').click();
   await expect(page.locator(".editor-entry")).toHaveCount(0, {
     timeout: 30000,

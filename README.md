@@ -1,6 +1,6 @@
 # FunkLab
 
-Un espacio en español para Friday Night Funkin’, con cuatro editores nativos: Personajes, Notas, Sprites y Stages.
+Un espacio en español para Friday Night Funkin’, con cinco editores nativos: Personajes, Notas, Sprites, Stages y HUD.
 
 ## Abrir sin instalar nada
 
@@ -11,11 +11,11 @@ Las páginas de `Editores Web FNF/` son las fuentes históricas: no se cargan de
 ## Inicio e interfaz
 
 - Inicio exclusivamente informativo: presenta la función y los formatos de cada editor y conserva sus ilustraciones de FNF. No tiene favoritos, filtros, historial ni botones de selección de herramientas.
-- El menú pequeño es el acceso a los cuatro editores; también hay búsqueda con Ctrl/Cmd + K.
+- El menú pequeño es el acceso a los cinco editores; también hay búsqueda con Ctrl/Cmd + K.
 - Diseño sencillo gris oscuro, sin panel lateral de navegación ni franjas superiores.
 - **Tiny5 Duo** en textos, menús, controles y etiquetas de los lienzos. **Freckle Face** queda en el logotipo, títulos cortos de la portada/ayuda y el menú superior de editores, que conserva su estilo gris original. El código utiliza una fuente monoespaciada del sistema para facilitar su lectura. Ambas fuentes de la interfaz se sirven localmente; Tiny5 Duo está comprimida a WOFF2 (~83 KB).
 - Botones, pestañas y barras de desplazamiento mayoritariamente grises. El azul claro queda como acento puntual en rangos, foco de teclado, insignias Erect, el icono de ampliar código y la acción Aplicar; el pulgar de desplazamiento solo se colorea al pasar el ratón. Icono de la web: una flecha sencilla de estilo FNF, con el mismo acento.
-- Al entrar en cualquiera de los cuatro editores aparece una barra de carga, también al volver a una sesión abierta. La primera entrada espera al motor (y al proyecto inicial de Stages); las siguientes muestran una transición breve sin recargar el editor.
+- Al entrar en cualquiera de los cinco editores aparece una barra de carga, también al volver a una sesión abierta. La primera entrada espera al motor (y al proyecto inicial de Stages); las siguientes muestran una transición breve sin recargar el editor.
 - Sesiones en memoria: cambiar de editor o volver al inicio conserva los archivos abiertos. **Exporta antes de cerrar o recargar**. Stages conserva además el autoguardado IndexedDB de su versión original cuando el navegador lo permite; las demás herramientas mantienen sus sesiones en memoria.
 
 ## Android y controles táctiles
@@ -26,6 +26,7 @@ Los editores se reorganizan al ancho del teléfono, en lugar de mostrar una pág
 - **Notas:** paneles Piezas y Propiedades; seleccionar una pieza abre su inspector. El simulador dispone de cuatro teclas táctiles además del teclado físico.
 - **Sprites:** paneles Fotogramas, Ajustes y Animación; importación desde el selector de archivos, controles de empaquetado y menús accesibles al tacto.
 - **Stages:** conserva sus paneles inferiores táctiles de Capas, Editar, Escenario, Recursos, Exportar y Créditos.
+- **HUD:** paneles inferiores Capas, Lienzo y Editar; arrastre y redimensionado táctil, campos numéricos y editor GLSL ampliado.
 - Inputs de 16 px, controles más grandes, barras de herramientas reorganizadas y consideración de las áreas seguras de pantalla.
 
 El inicio cabe en la ventana. Los paneles con muchas opciones, matrices o fotogramas tienen desplazamiento interno cuando lo necesitan. La adaptación se prueba en Chromium con viewport móvil, emulación táctil e `isMobile`; no equivale a probar cada modelo físico de Android.
@@ -47,6 +48,22 @@ El cambio de apariencia solo afecta al editor: paneles, botones, menús, bordes 
 Los campos de **Lua propio y shader propio (.frag)** de personajes y capas del escenario tienen un botón **Abrir editor ampliado**. El panel permite ver números de línea, colores de sintaxis, plegar bloques, buscar/reemplazar, ajustar líneas y cambiar el tamaño del código. Se edita un borrador con su propio deshacer: **Aplicar cambios** lo guarda en el proyecto y **Cancelar** lo descarta tras confirmar si hay cambios. La reproducción se pausa mientras se edita y se recupera al cerrar. El motor de código se carga solo cuando se abre el panel, también sin servidor; no se descarga ni arranca desde Inicio.
 
 Código, procedencia y compilación del módulo: [`src/stages/README.md`](src/stages/README.md).
+
+### HUD: notas, barras, iconos y capas
+
+La pestaña **HUD** incorpora un editor independiente, sin iframe, con paneles de elementos y propiedades alrededor de un lienzo de **1280 × 720**. Usa los receptores e iconos base de FNF como referencia y conserva su sesión al cambiar de herramienta.
+
+- Ocho receptores independientes o selección de las cuatro notas de **BF / oponente**. Mover una línea mantiene la separación de sus notas. Posición, tamaño, giro, opacidad, visibilidad y dirección downscroll por nota/línea; las notas de juego siguen sus receptores en la exportación, no se trata de un editor de charts.
+- Barra de vida, barra de tiempo, iconos y textos con posición y tamaño editables. Las barras conservan sus valores vivos y los iconos conservan sus frames del motor, pero quedan fijos en las posiciones elegidas en vez de seguir el porcentaje de vida.
+- Imágenes PNG/JPEG/WebP por capas, orden, duplicación y eliminación. Animación de hojas PNG en cuadrícula uniforme con frames/FPS, y movimiento sinusoidal horizontal, vertical o de rotación sobre su posición base. Las imágenes se superponen al HUD base; su orden relativo es editable.
+- Shaders `.frag` OpenFL por elemento, para todas las notas o para la cámara HUD completa. Panel de código ampliado con sintaxis, búsqueda y ajuste de líneas. Compilación y vista previa local WebGL; `iTime` se anima con **Probar**. Hay una opción explícita para guardar sin validación si un shader necesita el motor o WebGL no está disponible. Un error de compilación no sustituye el código guardado por defecto.
+- Arrastre, asa para cambiar tamaño, ajuste de cuadrícula, flechas (1 px) y Mayús + flechas (10 px), deshacer/rehacer de 30 pasos, guardado/apertura de proyecto JSON y exportación ZIP con `scripts/funklab-hud.lua`, imágenes PNG, shaders, proyecto y guía de instalación. **Ver Lua** permite descargar una copia; editar esa copia no modifica el proyecto ni el Lua del ZIP.
+
+**Destino de exportación: Psych Engine 0.7.3 / 1.0, con Lua y HScript. No funciona directamente en el juego oficial vanilla / V-Slice.** El script aplica las posiciones en `onCreatePost`, `onUpdate` y `onUpdatePost` para contrarrestar las recolocaciones habituales del motor, incluidos los iconos. Las notas nuevas reciben el tamaño y shader de su receptor; los sustains mantienen la longitud controlada por el motor. Copia `scripts/`, `images/` y `shaders/` a la raíz de tu mod. Evita otros scripts que también fuercen el HUD.
+
+La previsualización es orientativa, no ejecuta un chart ni el motor FNF; las skins y extensiones GLSL del motor pueden verse distintas. El diseño fijo sustituye las posiciones de middlescroll/downscroll de las preferencias: configura la dirección de cada línea en el editor. Para imágenes animadas usa una hoja PNG: GIF/WebP animado se exportaría como una imagen estática. **Los ZIP se verifican estructuralmente y el Lua se ejecuta con funciones del motor simuladas en pruebas; no se ha probado dentro de Psych Engine.** Prueba tu mod antes de distribuirlo.
+
+Detalle de arquitectura, formatos y límites: [`src/hud/README.md`](src/hud/README.md).
 
 ## Rendimiento
 
@@ -105,6 +122,7 @@ npx playwright install chromium
 npm run build
 npm test
 npm run test:stages
+npm run test:hud
 ```
 
 Se verifican: inicio informativo, varias resoluciones sin scroll general, búsqueda, carga diferida del atlas, catálogo completo, persistencia de sesiones, importación PNG, exportaciones JSON y ZIP, apertura directa de ambos HTML, tipografía, paneles Android, teclas táctiles y controles de música. Define `CHROMIUM_PATH` para usar un Chromium instalado.
@@ -116,6 +134,8 @@ Se verifican: inicio informativo, varias resoluciones sin scroll general, búsqu
 - `src/editor-mobile.css`: presentación táctil de los tres editores.
 - `src/music.js`: reproductor opcional y audio local.
 - `src/stages/`: editor de stages original, tema gris y adaptador de montaje.
+- `src/hud/`: modelo, lienzo, exportador Psych Lua/ZIP y vista previa GLSL del HUD.
+- `vite.hud.config.js`: genera `src/editors/hud.js` como script clásico diferido (se recompila en `dev` y `build`).
 - `vite.stages.config.js`: genera el módulo clásico y sus estilos aislados.
 - `src/editors/{character,notes,sprites}.js`: controles y motores migrados.
 

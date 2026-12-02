@@ -70,6 +70,17 @@ const tools = [
     color: "blue",
     tag: "ESCENARIOS",
   },
+  {
+    id: "hud",
+    name: "HUD Editor",
+    label: "HUD",
+    navLabel: "HUD",
+    icon: "layers",
+    desc: "Personaliza el HUD: notas individuales, líneas BF y oponente, barra de vida, iconos, imágenes animadas y shaders.",
+    formats: ["PNG", "LUA", "ZIP", "JSON", ".frag"],
+    color: "purple",
+    tag: "HUD",
+  },
 ];
 let current = "home",
   query = "";
@@ -92,6 +103,8 @@ function preview(t) {
     return `<div class="preview character-preview"><span class="preview-label">idle <i></i> 24 FPS</span><div class="crosshair"></div><div class="mascot">${mascot()}</div><div class="mini-frames">${Array.from({ length: 7 }, (_, i) => `<span class="${i === 2 ? "selected" : ""}">${mascot()}<small>0${i + 1}</small></span>`).join("")}</div><span class="preview-chip">${icon("user")} boyfriend.json</span></div>`;
   if (t.id === "notes")
     return `<div class="preview notes-preview"><div class="note-guides"><i></i><i></i><i></i><i></i></div><div class="note-row">${arrow("#cc8de5", -90)}${arrow("#7adbe3", 180)}${arrow("#a8e77b")}${arrow("#f08393", 90)}</div><div class="sustain one"></div><div class="sustain two"></div><span class="preview-label">4 DIRECCIONES · INFINITAS POSIBILIDADES</span><span class="hit-spark">${icon("spark")}</span><span class="preview-chip">${icon("notes")} Tu ritmo. Tu skin.</span></div>`;
+  if (t.id === "hud")
+    return `<div class="preview hud-preview"><div class="hud-preview-notes">${[-90, 180, 0, 90].map((r) => arrow("", r)).join("")}</div><div class="hud-preview-frame"><span>HUD</span><small>Score: 0 · Misses: 0</small></div><div class="hud-preview-bar"><i></i></div></div>`;
   if (t.id === "stages")
     return `<div class="preview stages-preview"><img class="stage-card-image" src="./public/fnf/stages-preview.png" alt="Escenario de FNF con cortinas, cuadrícula y un plano de diseño" decoding="async" draggable="false"></div>`;
   return `<div class="preview sprites-preview"><div class="sprite-sheet">${Array.from({ length: 12 }, (_, i) => `<div><span>${mascot("#e6b879")}</span><small>idle${String(i).padStart(4, "0")}</small></div>`).join("")}</div><span class="atlas-size">512 × 512</span><span class="preview-chip">${icon("layers")} Todo encaja.</span></div>`;
@@ -130,6 +143,10 @@ function card(t) {
     stages: [
       "Crea escenarios con capas, personajes y efectos.",
       "Importa recursos; guarda .psychstage y exporta JSON, Lua o ZIP.",
+    ],
+    hud: [
+      "Edita notas, iconos, barras e imágenes por capas.",
+      "Anima imágenes, añade shaders y exporta tu HUD para Psych Engine.",
     ],
     sprites: [
       "Organiza imágenes y crea tu atlas.",
@@ -261,7 +278,7 @@ function showModal(html) {
 }
 function showSearch() {
   const modal = showModal(
-    `<div class="modal-eyebrow">TU CAJA DE HERRAMIENTAS</div><h2>¿Qué vamos a crear?</h2><label class="modal-search">${icon("search")}<input id="search-input" placeholder="Buscar personajes, notas, atlas…" autocomplete="off"></label><div id="search-results"></div><p class="modal-hint">Todo funciona en tu navegador. Sin instalaciones.</p>`,
+    `<div class="modal-eyebrow">TU CAJA DE HERRAMIENTAS</div><h2>¿Qué vamos a crear?</h2><label class="modal-search">${icon("search")}<input id="search-input" placeholder="Buscar personajes, notas, atlas, HUD…" autocomplete="off"></label><div id="search-results"></div><p class="modal-hint">Todo funciona en tu navegador. Sin instalaciones.</p>`,
   );
   function results() {
     const items = tools.filter((t) =>
