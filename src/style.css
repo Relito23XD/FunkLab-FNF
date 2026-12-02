@@ -1389,28 +1389,15 @@ dialog h2 {
     #37313f;
   border-top: 1px solid #a89ab34a;
 }
-.stages-preview > img {
+/* One coordinate system keeps the three characters scaled and grounded together. */
+.stages-preview .stage-cast {
   position: absolute;
+  left: 3%;
   bottom: 20%;
-  object-fit: contain;
+  width: 94%;
+  height: 74%;
   z-index: 1;
-}
-.stage-dad {
-  left: 4%;
-  width: 28%;
-  height: 66%;
-}
-.stage-gf {
-  left: 36%;
-  width: 29%;
-  height: 48%;
-}
-/* Keep BF's natural proportions, clear of GF, with his feet on the stage. */
-.stages-preview .stage-bf {
-  right: 7%;
-  bottom: 24%;
-  width: 27%;
-  height: auto;
+  pointer-events: none;
 }
 .stages-preview .preview-chip {
   z-index: 2;

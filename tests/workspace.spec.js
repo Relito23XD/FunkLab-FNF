@@ -40,22 +40,32 @@ test("home is informative and includes all four editor illustrations", async ({
   ).toBe(false);
 });
 
-for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:375,height:667}]) {
-  test(`Stages illustration keeps BF proportional and beside GF at ${viewport.width}px`, async ({ page }) => {
+for (const viewport of [{width:1440,height:900},{width:1024,height:720},{width:390,height:844},{width:375,height:667}]) {
+  test(`Stages cast stays proportional, separated and grounded at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    const preview=page.locator(".stages-preview");
-    const bf=preview.locator(".stage-bf"), gf=preview.locator(".stage-gf");
-    await expect(bf).toHaveAttribute("src","./public/fnf/bf.png");
-    await expect(preview.locator("img")).toHaveCount(3);
-    await expect.poll(()=>bf.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
-    const box=await bf.boundingBox(), bounds=await preview.boundingBox(), girlfriend=await gf.boundingBox();
-    expect(box.width/box.height).toBeCloseTo(406/392,2);
-    expect(box.x).toBeGreaterThanOrEqual(girlfriend.x+girlfriend.width-1);
-    expect(box.x+box.width).toBeLessThan(bounds.x+bounds.width);
-    expect(box.y+box.height).toBeLessThan(bounds.y+bounds.height);
-    expect(box.width/bounds.width).toBeCloseTo(.27,2);
-    await expect(preview.locator(".stage-editor-snapshot")).toHaveCount(0);
+    const preview = page.locator(".stages-preview");
+    await expect(preview.locator(".stage-cast image")).toHaveCount(3);
+    await expect(preview.locator(".stage-bf")).toHaveAttribute("href", "./public/fnf/bf.png");
+    const dad = await preview.locator(".stage-dad").boundingBox();
+    const gf = await preview.locator(".stage-gf").boundingBox();
+    const bf = await preview.locator(".stage-bf").boundingBox();
+    const bounds = await preview.boundingBox();
+    expect(dad.width / dad.height).toBeCloseTo(286 / 600, 3);
+    expect(gf.width / gf.height).toBeCloseTo(600 / 564, 3);
+    expect(bf.width / bf.height).toBeCloseTo(406 / 392, 3);
+    expect(dad.height / bf.height).toBeCloseTo(280 / 180, 2);
+    expect(gf.height / bf.height).toBeCloseTo(192.7 / 180, 2);
+    expect(dad.y + dad.height).toBeCloseTo(bf.y + bf.height, 1);
+    expect(gf.y + gf.height).toBeLessThan(bf.y + bf.height);
+    expect(dad.x + dad.width).toBeLessThan(gf.x);
+    expect(gf.x + gf.width).toBeLessThan(bf.x);
+    for (const box of [dad, gf, bf]) {
+      expect(box.x).toBeGreaterThanOrEqual(bounds.x);
+      expect(box.y).toBeGreaterThanOrEqual(bounds.y);
+      expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(bounds.y + bounds.height);
+    }
   });
 }
 
