@@ -30,6 +30,15 @@ async function stageName(host, value) {
   await input.press("Enter");
   return input;
 }
+async function expectStageName(host, value, negate = false) {
+  await host.getByRole("button", { name: "Escenario", exact: true }).click();
+  const input = host
+    .getByText("Nombre del escenario", { exact: true })
+    .locator("..")
+    .locator("input");
+  if (negate) await expect(input).not.toHaveValue(value);
+  else await expect(input).toHaveValue(value);
+}
 async function downloadedBytes(download) {
   return readFileSync(await download.path());
 }
@@ -45,6 +54,10 @@ test("Stages loads lazily, uses gray chrome and leaves scene artwork in color", 
   expect(requests.some((url) => /editors\/stages\./.test(url))).toBe(false);
   const host = await openStages(page);
   await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(host.locator("header")).toHaveCount(0);
+  await expect(
+    host.getByText("Psych Stage Studio", { exact: true }),
+  ).toHaveCount(0);
   await expect(
     host.getByRole("button", { name: "Rect", exact: true }),
   ).toBeVisible();
@@ -53,7 +66,11 @@ test("Stages loads lazily, uses gray chrome and leaves scene artwork in color", 
   ).toBeVisible();
   const styles = await host.evaluate((host) => {
     const root = host.shadowRoot;
-    const header = getComputedStyle(root.querySelector("header"));
+    const controls = getComputedStyle(
+      root.querySelector(
+        '[role="toolbar"][aria-label="Controles del escenario"]',
+      ),
+    );
     const canvas = [...root.querySelectorAll("canvas")].find(
       (c) => c.width > 300,
     );
@@ -68,8 +85,8 @@ test("Stages loads lazily, uses gray chrome and leaves scene artwork in color", 
       )
         colored++;
     return {
-      background: header.backgroundColor,
-      font: header.fontFamily,
+      background: controls.backgroundColor,
+      font: controls.fontFamily,
       filter: getComputedStyle(canvas).filter,
       colored,
     };
@@ -86,13 +103,36 @@ test("Stages loads lazily, uses gray chrome and leaves scene artwork in color", 
   expect(errors).toEqual([]);
 });
 
+test("Erect badges stay light blue while the rest of Stages stays neutral", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const host = await openStages(page);
+  await host.getByRole("button", { name: "Escenario", exact: true }).click();
+  const badges = host.locator(".pss-erect-badge");
+  await expect(badges.first()).toBeAttached();
+  const colors = await badges.evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      text: node.textContent.trim(),
+      background: getComputedStyle(node).backgroundColor,
+      color: getComputedStyle(node).color,
+    })),
+  );
+  expect(colors.length).toBeGreaterThan(1);
+  for (const badge of colors) {
+    expect(badge.text).toBe("Erect");
+    expect(badge.background).toBe("rgb(155, 220, 255)");
+    expect(badge.color).toBe("rgb(16, 44, 60)");
+  }
+});
+
 test("original stage editing, undo, project save/open and Psych ZIP export work natively", async ({
   page,
 }) => {
   await page.goto("/");
   const host = await openStages(page);
   await stageName(host, "gray stage");
-  await expect(host.locator("header")).toContainText("gray_stage");
+  await expectStageName(host, "gray_stage");
   // Typing in a shadow-root input must not activate the space/play shortcut.
   await expect(
     host.getByRole("button", { name: "Probar", exact: true }),
@@ -100,11 +140,11 @@ test("original stage editing, undo, project save/open and Psych ZIP export work 
   await host
     .getByRole("button", { name: "Deshacer (Ctrl+Z)", exact: true })
     .click();
-  await expect(host.locator("header")).not.toContainText("gray_stage");
+  await expectStageName(host, "gray_stage", true);
   await host
     .getByRole("button", { name: "Rehacer (Ctrl+Y)", exact: true })
     .click();
-  await expect(host.locator("header")).toContainText("gray_stage");
+  await expectStageName(host, "gray_stage");
   await host.getByRole("button", { name: "Rect", exact: true }).click();
   await host
     .getByRole("button", { name: "Exportar", exact: true })
@@ -148,7 +188,7 @@ test("original stage editing, undo, project save/open and Psych ZIP export work 
       mimeType: "application/json",
       buffer: bytes,
     });
-  await expect(host.locator("header")).toContainText("gray_stage");
+  await expectStageName(host, "gray_stage");
 });
 
 test("stage sessions and canvas playback survive navigation without running in other tabs", async ({
@@ -179,7 +219,7 @@ test("stage sessions and canvas playback survive navigation without running in o
   await page.waitForTimeout(150);
   expect(await page.evaluate(() => window.stagePaints)).toBe(parked);
   await openStages(page);
-  await expect(host.locator("header")).toContainText("session_stage");
+  await expectStageName(host, "session_stage");
   await expect(
     host.getByRole("button", { name: "Detener", exact: true }),
   ).toBeVisible();
@@ -200,7 +240,7 @@ for (const entry of ["index.html", "dist/index.html"]) {
       host.getByRole("button", { name: "Rect", exact: true }),
     ).toBeVisible();
     await stageName(host, "local_stage");
-    await expect(host.locator("header")).toContainText("local_stage");
+    await expectStageName(host, "local_stage");
     expect(errors).toEqual([]);
   });
 }

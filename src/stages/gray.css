@@ -52,12 +52,10 @@ button {
 button:disabled {
   opacity: 0.4;
 }
-#stage-root > div > header {
-  background: #2c2d30;
-  border-color: #48494d;
-}
-#stage-root > div > header svg stop {
-  stop-color: #a6a7ab;
+/* Deliberate accent exception to the neutral editor chrome. */
+.pss-erect-badge {
+  background-color: #9bdcff;
+  color: #102c3c;
 }
 .pss-range::-webkit-slider-runnable-track {
   background: linear-gradient(90deg, #64656a, #d4d4d8);

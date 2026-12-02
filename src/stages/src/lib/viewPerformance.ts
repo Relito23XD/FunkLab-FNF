@@ -16,37 +16,23 @@ export interface PerfConfig {
   highQualityAA: boolean;
 }
 
-export function perfConfig(mode: PerfMode = 'nitido'): PerfConfig {
-  switch (mode) {
-    case 'equilibrado':
-      return {
-        dprMax: 1.5,
-        fragMaxSide: 1600,
-        erectMaxPixels: 2_400_000,
-        rainMaxArea: 1440 * 900,
-        fpsCap: 60,
-        highQualityAA: false,
-      };
-    case 'rendimiento':
-      return {
-        dprMax: 1,
-        fragMaxSide: 640,
-        erectMaxPixels: 900_000,
-        rainMaxArea: 512 * 512,
-        fpsCap: 30,
-        highQualityAA: false,
-      };
-    case 'nitido':
-    default:
-      return {
-        dprMax: 2.5,
-        fragMaxSide: 0,
-        erectMaxPixels: 0,
-        rainMaxArea: 0,
-        fpsCap: 0,
-        highQualityAA: true,
-      };
-  }
+// Reuse immutable presets: queried on every animation frame and shader pass.
+const PERF_CONFIGS: Record<PerfMode, Readonly<PerfConfig>> = {
+  equilibrado: Object.freeze({
+    dprMax: 1.5, fragMaxSide: 1600, erectMaxPixels: 2_400_000,
+    rainMaxArea: 1440 * 900, fpsCap: 60, highQualityAA: false,
+  }),
+  rendimiento: Object.freeze({
+    dprMax: 1, fragMaxSide: 640, erectMaxPixels: 900_000,
+    rainMaxArea: 512 * 512, fpsCap: 30, highQualityAA: false,
+  }),
+  nitido: Object.freeze({
+    dprMax: 2.5, fragMaxSide: 0, erectMaxPixels: 0,
+    rainMaxArea: 0, fpsCap: 0, highQualityAA: true,
+  }),
+};
+export function perfConfig(mode: PerfMode = 'nitido'): Readonly<PerfConfig> {
+  return PERF_CONFIGS[mode] ?? PERF_CONFIGS.nitido;
 }
 
 export interface CanvasBounds { left: number; top: number; right: number; bottom: number }

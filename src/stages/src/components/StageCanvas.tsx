@@ -1,3 +1,4 @@
+import StageControls from './StageControls';
 import { stageIsActive, STAGE_VISIBILITY } from '../workspace-host';
 import { useEffect, useRef, useState } from 'react';
 import { Gamepad2, Gauge, Grid3x3, Layers, Magnet, Maximize, Minus, Plus } from 'lucide-react';
@@ -726,6 +727,7 @@ export default function StageCanvas() {
         onContextMenu={(e) => e.preventDefault()}
       />
       <CanvasToolbar onFit={() => fitView('all')} />
+      <StageControls />
     </div>
   );
 }
@@ -859,7 +861,7 @@ function CanvasToolbar({ onFit }: { onFit: () => void }) {
       {gameView && hint && !playing && (
         <button
           onClick={() => setHint(false)}
-          className="absolute bottom-2 left-1/2 max-w-[92%] -translate-x-1/2 rounded-xl bg-black/70 px-3 py-1.5 text-center text-[11px] text-white/80 backdrop-blur"
+          className="absolute bottom-14 left-1/2 max-w-[92%] -translate-x-1/2 rounded-xl bg-black/70 px-3 py-1.5 text-center text-[11px] text-white/80 backdrop-blur"
         >
           Vista de juego {fixed ? '(cámara fija)' : `· ${focus === 'free' ? 'DAD' : characterInfo(useEditor.getState().project, focus as CharacterSlot).short}`}: arrastra para encuadrar la cámara, pellizca para cambiar el zoom ✕
         </button>

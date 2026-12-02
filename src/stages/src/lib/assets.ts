@@ -1,4 +1,4 @@
-import { del as idbDel, get as idbGet, keys as idbKeys, set as idbSet } from 'idb-keyval';
+import { del as idbDel, get as idbGet, keys as idbKeys, set as idbSet, setMany as idbSetMany } from 'idb-keyval';
 import { onProjectSwap, useEditor } from '../store';
 import type { AssetMeta, CharCategory, CharLibEntry, CustomChar, Project } from '../types';
 import { normalizeProject } from './defaults';
@@ -25,8 +25,8 @@ async function saveBlob(id: string, png: Blob, xml: string | null) {
 
 export async function saveState(project: Project, assets: AssetMeta[]) {
   try {
-    await idbSet('project', project);
-    await idbSet('assets', assets);
+    // One atomic transaction avoids serial writes and mismatched saved metadata.
+    await idbSetMany([['project', project], ['assets', assets]]);
   } catch {
     useEditor.setState({ storageWarning: true });
   }

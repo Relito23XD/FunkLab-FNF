@@ -1,5 +1,5 @@
 import { stageIsActive } from './workspace-host';
-import { useEffect, useState, type ComponentType } from 'react';
+import { memo, useEffect, useState, type ComponentType } from 'react';
 import { Award, ChevronDown, ChevronUp, Clapperboard, Images, Layers, Loader2, PackageOpen, SlidersHorizontal, X } from 'lucide-react';
 import { useEditor } from './store';
 import type { PanelId } from './types';
@@ -7,7 +7,6 @@ import { loadState, saveState } from './lib/assets';
 import { loadDemo } from './lib/demo';
 import { deleteLayer, duplicateLayer, nudgeSelected } from './lib/actions';
 import StageCanvas from './components/StageCanvas';
-import TopBar from './components/TopBar';
 import LayersPanel from './components/LayersPanel';
 import PropertiesPanel from './components/PropertiesPanel';
 import StagePanel from './components/StagePanel';
@@ -34,7 +33,7 @@ const PANELS: { id: PanelId; label: string; title: string; icon: ComponentType<{
   { id: 'credits', label: 'Créditos', title: 'Créditos', icon: Award },
 ];
 
-function PanelContent({ id }: { id: PanelId }) {
+const PanelContent = memo(function PanelContent({ id }: { id: PanelId }) {
   switch (id) {
     case 'layers':
       return <LayersPanel />;
@@ -50,7 +49,7 @@ function PanelContent({ id }: { id: PanelId }) {
     case 'credits':
       return null;
   }
-}
+});
 
 /** Los créditos ocupan toda la pantalla en móvil y en escritorio */
 function CreditsOverlay() {
@@ -227,7 +226,6 @@ function MobileLayout() {
   const info = PANELS.find((p) => p.id === panel);
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[#0b0916] text-white">
-      <TopBar />
       <StorageBanner />
       <div className="relative min-h-0 flex-1">
         <StageCanvas />
@@ -286,7 +284,6 @@ function DesktopLayout() {
     cn('flex-1 rounded-xl py-2 text-[12px] font-bold transition', active ? 'bg-violet-500/25 text-white' : 'text-white/50 hover:text-white/80');
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[#0b0916] text-white">
-      <TopBar />
       <StorageBanner />
       <div className="flex min-h-0 flex-1">
         <aside className="flex w-[310px] shrink-0 flex-col border-r border-white/[0.07] bg-[#100c20]">

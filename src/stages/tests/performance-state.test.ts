@@ -3,7 +3,7 @@ import test from 'node:test';
 import { emptyProject, newExtraChar, newLayer } from '../src/lib/defaults';
 import { extraCharacter } from '../src/lib/characters';
 import { useEditor } from '../src/store';
-import { boundsIntersect, canvasStateChanged, transformedBounds, virtualRowWindow } from '../src/lib/viewPerformance';
+import { perfConfig, boundsIntersect, canvasStateChanged, transformedBounds, virtualRowWindow } from '../src/lib/viewPerformance';
 import { retainCustomBehaviors, runCustomBehavior } from '../src/lib/customPreview';
 
 test('large edits share unchanged layers and character metadata while preserving undo', () => {
@@ -98,4 +98,15 @@ test('plain character snippets run each preview frame with a single beat edge', 
   assert.equal(frame(0.02).y, 0);
   assert.equal(frame(0.5).angle, 45);
   assert.equal(frame(0.52).y, 0);
+});
+
+test('performance presets reuse immutable configurations without changing quality', () => {
+  for (const mode of ['nitido', 'equilibrado', 'rendimiento'] as const) {
+    assert.strictEqual(perfConfig(mode), perfConfig(mode));
+    assert.ok(Object.isFrozen(perfConfig(mode)));
+  }
+  assert.equal(perfConfig().dprMax, 2.5);
+  assert.equal(perfConfig().fpsCap, 0);
+  assert.equal(perfConfig('equilibrado').fpsCap, 60);
+  assert.equal(perfConfig('rendimiento').fpsCap, 30);
 });

@@ -608,7 +608,7 @@ export default function BaseStagesPanel() {
               <img
                 src={RAW + def.thumb}
                 alt=""
-                loading="lazy"
+                loading="lazy" decoding="async"
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
                 style={{ imageRendering: def.pixel ? 'pixelated' : undefined }}
               />
@@ -643,7 +643,7 @@ export default function BaseStagesPanel() {
             )}
           >
             <div className="relative h-16 overflow-hidden bg-[#1a1530]">
-              <img src={PSLICE_RAW + def.thumb} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
+              <img src={PSLICE_RAW + def.thumb} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
               <span className="absolute left-1 top-1 rounded-md bg-cyan-600/90 px-1.5 py-0.5 text-[9px] font-black uppercase text-white">P-Slice</span>
             </div>
             <div className="p-2">
@@ -676,11 +676,11 @@ export default function BaseStagesPanel() {
               <img
                 src={(def.thumbSrc === 'pslice' ? PSLICE_RAW : FUNKIN_RAW) + def.thumb}
                 alt=""
-                loading="lazy"
+                loading="lazy" decoding="async"
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
                 style={{ imageRendering: def.pixel ? 'pixelated' : undefined, filter: def.thumbFilter }}
               />
-              <span className={cn('absolute left-1 top-1 rounded-md px-1.5 py-0.5 text-[9px] font-black uppercase text-white', def.credit ? 'bg-red-600/95' : 'bg-fuchsia-600/90')}>
+              <span className="pss-erect-badge absolute left-1 top-1 rounded-md px-1.5 py-0.5 text-[9px] font-black uppercase">
                 Erect
               </span>
               <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-md bg-black/60 text-white/80">
