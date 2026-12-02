@@ -201,7 +201,7 @@ for (const entry of ["index.html", "dist/index.html"]) {
   });
 }
 
-test("Tiny5 Duo is local UI type and Freckle Face is limited to display headings", async ({
+test("Tiny5 Duo covers UI text while display headings and navigation retain Freckle Face", async ({
   page,
 }) => {
   await page.goto("/");
@@ -216,7 +216,7 @@ test("Tiny5 Duo is local UI type and Freckle Face is limited to display headings
   );
   await expect(page.locator(".simple-links button").first()).toHaveCSS(
     "font-family",
-    /Tiny5 Duo/,
+    /Freckle Face/,
   );
   const host = await open(page, "sprites");
   await expect(host.locator("button").first()).toHaveCSS(
@@ -477,32 +477,31 @@ test("blocked browser storage does not prevent editors or music controls", async
   await expect(page.locator("#music-level")).toHaveText("0%");
 });
 
-test("light-blue accent is shared by buttons and scroll controls in all four editors", async ({
+test("navigation stays neutral and blue is limited to small accents", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator('[data-workspace-tab="home"]')).toHaveCSS(
-    "background-color",
-    "rgb(155, 220, 255)",
-  );
+  const home = page.locator('[data-workspace-tab="home"]');
+  await expect(home).toHaveCSS("background-color", "rgb(59, 57, 65)");
+  await expect(home).toHaveCSS("font-family", /Freckle Face/);
   await expect(page.locator('[data-workspace-tab="notes"]')).toHaveCSS(
     "color",
-    "rgb(155, 220, 255)",
+    "rgb(164, 161, 175)",
   );
   for (const id of ["character", "notes", "sprites", "stages"]) {
     await page.locator(`[data-workspace-tab="${id}"]`).click();
     await expect(page.locator(".editor-entry")).toHaveCount(0);
     const host = page.locator(`funk-editor[data-editor="${id}"]`);
-    await expect(host.locator("button").first()).toHaveCSS(
-      "border-top-color",
-      "rgba(155, 220, 255, 0.4)",
-    );
-    const colors = await host.evaluate((host) => ({
-      accent: getComputedStyle(host).getPropertyValue("--fl-accent").trim(),
-      scroll: getComputedStyle(host.shadowRoot.querySelector("button"))
-        .scrollbarColor,
-    }));
-    expect(colors.accent).toBe("#9bdcff");
-    expect(colors.scroll).toContain("155, 220, 255");
+    const colors = await host
+      .locator("button")
+      .first()
+      .evaluate((button) => ({
+        background: getComputedStyle(button).backgroundColor,
+        color: getComputedStyle(button).color,
+        scroll: getComputedStyle(button).scrollbarColor,
+      }));
+    expect(colors.background).not.toBe("rgb(155, 220, 255)");
+    expect(colors.color).not.toBe("rgb(155, 220, 255)");
+    expect(colors.scroll).not.toContain("155, 220, 255");
   }
 });

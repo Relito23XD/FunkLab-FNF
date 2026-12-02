@@ -11,13 +11,13 @@
   --fl-ink: #102c3c;
   --fl-soft: #9bdcff1c;
   --fl-border: #9bdcff66;
-  --accent: var(--fl-accent);
-  --accent-hover: var(--fl-accent-hover);
+  --accent: #c8d0dd;
+  --accent-hover: #e3e7ee;
 }
 *,
 *::before,
 *::after {
-  scrollbar-color: var(--fl-accent) #252a30;
+  scrollbar-color: #626970 #252a30;
   scrollbar-width: thin;
 }
 ::-webkit-scrollbar {
@@ -28,35 +28,13 @@
   background: #252a30;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--fl-accent);
+  background: #626970;
   border: 2px solid #252a30;
   border-radius: 8px;
 }
-button,
-input[type="button"],
-input[type="submit"],
-.primary-button,
-.secondary-button {
-  background-color: var(--fl-soft) !important;
-  background-image: none !important;
-  color: var(--fl-accent) !important;
-  border-color: var(--fl-border) !important;
-}
-button:hover:not(:disabled),
-input[type="button"]:hover,
-input[type="submit"]:hover {
-  background-color: var(--fl-border) !important;
-  color: var(--fl-accent-hover) !important;
-}
-button.primary,
-.primary-button,
-button.active,
-button.selected,
-button[aria-current="page"],
-button[aria-pressed="true"],
-button[aria-selected="true"] {
-  background-color: var(--fl-accent) !important;
-  color: var(--fl-ink) !important;
+/* Most controls stay neutral; blue is reserved for small, intentional accents. */
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fl-accent);
 }
 button:disabled {
   opacity: 0.4;
@@ -256,34 +234,38 @@ code,
 textarea[spellcheck="false"] {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
 }
-button.bg-white,
-button[class*="bg-violet-500/25"],
-button[class*="bg-violet-500/30"],
-button:has(> [class*="bg-fuchsia-500/20"]) {
-  background-color: var(--fl-accent) !important;
-  color: var(--fl-ink) !important;
+/* Keep the original outer editor navigation, including its display type. */
+.simple-links button {
+  font-family: "Freckle Face", cursive;
+  font-variation-settings: normal;
 }
-
-@media (max-width: 760px) {
-  .simple-links {
-    display: grid;
-    grid-template-columns: 0.8fr 1.4fr 0.8fr 0.9fr 0.9fr;
-    min-width: 0;
-    width: 100%;
-  }
-  .simple-links button {
-    min-width: 0;
-    padding-left: 4px;
-    padding-right: 4px;
-    font-size: 13px;
-  }
+/* The expanded code editor is neutral too; only its main apply action is blue. */
+.pss-expand-code,
+.pss-code-tools button,
+.pss-code-header button,
+.pss-code-footer button,
+.pss-code-dialog .cm-panels button {
+  background: #30353b;
+  color: #dce1e7;
+  border-color: #515961;
 }
-/* Legacy engines include important primary rules; override them in their scope. */
-.native-body button.primary, .native-body .btn.primary {
-  background: var(--fl-accent) !important;
-  color: var(--fl-ink) !important;
-  border-color: var(--fl-border) !important;
+.pss-expand-code:hover,
+.pss-code-tools button:hover,
+.pss-code-header button:hover,
+.pss-code-footer button:hover {
+  background: #3d444c;
 }
-.native-body button.primary:hover, .native-body .btn.primary:hover {
-  background: var(--fl-accent-hover) !important;
+.pss-expand-code > svg {
+  color: var(--fl-accent);
+}
+.pss-code-tools button[aria-pressed="true"] {
+  border-color: var(--fl-accent);
+}
+.pss-code-footer button.primary {
+  background: var(--fl-accent);
+  color: var(--fl-ink);
+  border-color: var(--fl-accent);
+}
+.pss-code-footer button.primary:hover {
+  background: var(--fl-accent-hover);
 }
