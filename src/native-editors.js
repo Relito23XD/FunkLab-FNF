@@ -81,6 +81,7 @@
     return characterData;
   }
   class FunkEditor extends HTMLElement {
+    disconnectedCallback() { this.pauseFrames?.(); }
     async connectedCallback() {
       if (this.started) {
         this.resumeFrames?.();
@@ -93,6 +94,12 @@
         '<style>:host{display:grid;place-items:center;height:100%;color:#aaa;font:14px "Freckle Face",cursive}.loader{text-align:center}.loader b{display:block;color:#eee;margin-bottom:12px}</style><div class="loader"><b>Preparando tu mesa de trabajo…</b>Cargando motor y recursos del juego, todo en local.</div>';
       try {
         await script(`./src/editors/${key}.js`);
+        if (key === "stages") {
+          await window.FunkLabStages.mount(this);
+          this.ready = true;
+          this.dispatchEvent(new CustomEvent("editor-ready", { bubbles: true }));
+          return;
+        }
         const data = key === "character" ? await assets() : {};
         const spec = window.FunkLabEditors[key];
         const style = document.createElement("style");

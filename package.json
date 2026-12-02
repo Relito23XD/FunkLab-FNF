@@ -5,12 +5,33 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build": "npm run build:stages && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "playwright test"
+    "test": "playwright test",
+    "build:stages": "vite build --config vite.stages.config.js",
+    "predev": "npm run build:stages",
+    "test:stages": "cd src/stages && node --import tsx --test tests/*.test.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.0",
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "postcss": "8.5.34",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
     "vite": "^6.1.0"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "idb-keyval": "6.3.0",
+    "immer": "11.2.10",
+    "jszip": "3.10.2",
+    "lucide-react": "1.68.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "tailwind-merge": "3.4.0",
+    "zustand": "5.0.16"
   }
 }

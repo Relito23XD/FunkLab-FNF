@@ -1,20 +1,20 @@
 # FunkLab
 
-Un espacio en español para Friday Night Funkin’, con tres editores nativos: Personajes, Notas y Sprites.
+Un espacio en español para Friday Night Funkin’, con cuatro editores nativos: Personajes, Notas, Sprites y Stages.
 
 ## Abrir sin instalar nada
 
 Descarga y descomprime **todo el proyecto** y abre `index.html`. Mantén `src/` y `public/` junto al HTML. También se puede abrir `dist/index.html` después de compilar, conservando todo su contenido.
 
-Las páginas de `Editores Web FNF/` son las fuentes históricas: no se cargan dentro de la aplicación. Los editores utilizan componentes DOM con estilos aislados, no iframes. No se cargan reproductores ni servicios externos.
+Las páginas de `Editores Web FNF/` son las fuentes históricas: no se cargan dentro de la aplicación. Los editores utilizan componentes DOM con estilos aislados, no iframes. Los motores se cargan localmente. Stages conserva los catálogos y créditos opcionales de su versión original, que pueden descargar recursos de Internet al solicitarlos.
 
 ## Inicio e interfaz
 
 - Inicio exclusivamente informativo: presenta la función y los formatos de cada editor y conserva sus ilustraciones de FNF. No tiene favoritos, filtros, historial ni botones de selección de herramientas.
-- El menú pequeño es el acceso a los tres editores; también hay búsqueda con Ctrl/Cmd + K.
+- El menú pequeño es el acceso a los cuatro editores; también hay búsqueda con Ctrl/Cmd + K.
 - Diseño sencillo gris oscuro, sin panel lateral de navegación ni franjas superiores.
 - Freckle Face en toda la interfaz, incluidos controles, menús, ayuda y etiquetas de los lienzos. La fuente y las ilustraciones se sirven localmente.
-- Sesiones en memoria: cambiar de editor o volver al inicio conserva los archivos abiertos. **Exporta antes de cerrar o recargar**; no hay guardado permanente automático.
+- Sesiones en memoria: cambiar de editor o volver al inicio conserva los archivos abiertos. **Exporta antes de cerrar o recargar**. Stages conserva además el autoguardado IndexedDB de su versión original cuando el navegador lo permite; las demás herramientas mantienen sus sesiones en memoria.
 
 ## Android y controles táctiles
 
@@ -23,6 +23,7 @@ Los editores se reorganizan al ancho del teléfono, en lugar de mostrar una pág
 - **Personajes:** botones para Lienzo, Personajes y Propiedades; arrastre táctil del personaje y línea de tiempo adaptada.
 - **Notas:** paneles Piezas y Propiedades; seleccionar una pieza abre su inspector. El simulador dispone de cuatro teclas táctiles además del teclado físico.
 - **Sprites:** paneles Fotogramas, Ajustes y Animación; importación desde el selector de archivos, controles de empaquetado y menús accesibles al tacto.
+- **Stages:** conserva sus paneles inferiores táctiles de Capas, Editar, Escenario, Recursos, Exportar y Créditos.
 - Inputs de 16 px, controles más grandes, barras de herramientas reorganizadas y consideración de las áreas seguras de pantalla.
 
 El inicio cabe en la ventana. Los paneles con muchas opciones, matrices o fotogramas tienen desplazamiento interno cuando lo necesitan. La adaptación se prueba en Chromium con viewport móvil, emulación táctil e `isMobile`; no equivale a probar cada modelo físico de Android.
@@ -35,6 +36,14 @@ Se conservan los motores existentes:
 - **Notas:** notas, splashes, variantes pixel, colores, tamaños, prueba de juego y exportación PNG/XML/ZIP.
 - **Sprites:** importación PNG, PNG/XML y atlas; selección, clonación, orden, animación, empaquetado y exportaciones PNG/XML/ZIP, JSON y conversión de atlas Adobe Animate a FLA.
 
+### Stages: mismo editor, interfaz gris
+
+La pestaña **Stages** integra `Editor Stages Web.zip` de `main` sin iframe. Se conserva el editor completo: capas, imágenes y atlas, personajes, escenarios base, ajustes de cámara, animaciones, comportamientos, shaders, guardado/apertura `.psychstage` y exportación JSON/Lua/ZIP para Psych Engine.
+
+El cambio de apariencia solo afecta al editor: paneles, botones, menús, bordes y tipografía. Las imágenes, los colores elegidos y los efectos de los escenarios no se desaturan. La portada y los otros tres editores permanecen como estaban. Se puede entrar también desde la búsqueda de herramientas.
+
+Código, procedencia y compilación del módulo: [`src/stages/README.md`](src/stages/README.md).
+
 ## Rendimiento
 
 - El inicio no descarga motores, catálogo ni recursos de los editores.
@@ -46,11 +55,11 @@ Se conservan los motores existentes:
 
 ## Música de fondo
 
-El único tema es **`EditorMusic.mp3`**, tomado de `main` e incluido en la carpeta principal del proyecto. La compilación lo copia a `dist/EditorMusic.mp3`.
+El tema del reproductor global sigue siendo **`EditorMusic.mp3`**, tomado de `main` e incluido en la carpeta principal del proyecto. La compilación lo copia a `dist/EditorMusic.mp3`.
 
 El botón **Música** muestra un panel mínimo: reproducción/pausa, una barra de volumen y su porcentaje. El tema se repite automáticamente. Cerrar el panel o cambiar de editor no interrumpe la canción. El volumen se conserva en este navegador si localStorage está disponible.
 
-No hay YouTube, enlaces externos, selector de archivos ni otras pistas. Funciona también al abrir el HTML directamente y sin conexión. El archivo solo se carga al pulsar reproducir por primera vez; no se fuerza autoplay, para respetar las restricciones de Android y otros navegadores.
+El panel global no tiene YouTube, enlaces externos, selector de archivos ni otras pistas. La sección de créditos interna de Stages conserva su reproductor original y se detiene al salir de esa herramienta. Funciona también al abrir el HTML directamente y sin conexión. El archivo solo se carga al pulsar reproducir por primera vez; no se fuerza autoplay, para respetar las restricciones de Android y otros navegadores.
 
 ## Importación Adobe Animate (Sprites / XML)
 
@@ -80,7 +89,7 @@ npm run build
 npm run preview
 ```
 
-Publica `dist/` en un alojamiento estático, incluida una subcarpeta. Los archivos de edición se procesan en el navegador. No hay API de archivos, cuentas ni servicios externos. La música también se sirve desde el propio proyecto.
+Publica `dist/` en un alojamiento estático, incluida una subcarpeta. Los archivos de edición se procesan en el navegador. No hay API de archivos, cuentas ni servicios externos. La música global también se sirve desde el propio proyecto; los catálogos y créditos opcionales de Stages mantienen sus fuentes originales.
 
 ## Pruebas
 
@@ -88,6 +97,7 @@ Publica `dist/` en un alojamiento estático, incluida una subcarpeta. Los archiv
 npx playwright install chromium
 npm run build
 npm test
+npm run test:stages
 ```
 
 Se verifican: inicio informativo, varias resoluciones sin scroll general, búsqueda, carga diferida del atlas, catálogo completo, persistencia de sesiones, importación PNG, exportaciones JSON y ZIP, apertura directa de ambos HTML, tipografía, paneles Android, teclas táctiles y controles de música. Define `CHROMIUM_PATH` para usar un Chromium instalado.
@@ -98,6 +108,8 @@ Se verifican: inicio informativo, varias resoluciones sin scroll general, búsqu
 - `src/native-editors.js`: contexto DOM, fuentes, recursos diferidos y sesiones.
 - `src/editor-mobile.css`: presentación táctil de los tres editores.
 - `src/music.js`: reproductor opcional y audio local.
+- `src/stages/`: editor de stages original, tema gris y adaptador de montaje.
+- `vite.stages.config.js`: genera el módulo clásico y sus estilos aislados.
 - `src/editors/{character,notes,sprites}.js`: controles y motores migrados.
 
 `scripts/migrate-editors.py` documenta la extracción inicial de los HTML históricos (Python y Pillow). Después de una nueva extracción, ejecuta `python3 scripts/split-catalog.py` para repartir los atlas. No se ejecutan durante desarrollo o compilación; no hace falta regenerarlos al modificar el diseño.
