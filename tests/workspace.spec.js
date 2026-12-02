@@ -28,7 +28,7 @@ test("filters tools and persists favorites", async ({ page }) => {
     "aria-pressed",
     "true",
   );
-  await page.locator('.sidebar [data-nav="favorites"]').click();
+  await page.locator('[data-nav="favorites"]').click();
   await expect(page.locator(".tool-card")).toHaveCount(1);
 });
 
@@ -76,6 +76,9 @@ for (const id of ["notes", "sprites", "character"]) {
     await page.goto("/");
     await open(page, id);
     await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(
+      page.locator("funk-editor").locator("button").first(),
+    ).toHaveCSS("font-family", /Freckle Face/);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollHeight <= innerHeight,
@@ -135,7 +138,9 @@ for (const entry of ["index.html", "dist/index.html"]) {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL(resolve(entry)).href);
     await expect(page.locator(".tool-card")).toHaveCount(3);
-    await expect(page.locator(".sidebar")).toHaveCSS("position", "fixed");
+    await expect(
+      page.locator(".sidebar, .topbar, .workspace-tabs"),
+    ).toHaveCount(0);
     for (const id of ["sprites", "notes", "character"]) await open(page, id);
     await expect(page.locator("iframe")).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -157,9 +162,8 @@ test("mobile navigation fits the width", async ({ page }) => {
   ).toBe(true);
   for (const card of await page.locator(".tool-card").all())
     await expect(card).toBeInViewport({ ratio: 1 });
-  await page.locator("#mobile-menu").click();
-  await page.locator('.sidebar [data-nav="favorites"]').click();
-  await expect(page.locator("h1")).toHaveText("Tus herramientas favoritas");
+  await page.locator('[data-nav="favorites"]').click();
+  await expect(page.locator("h1")).toHaveText("Tus herramientas favoritas.");
   await expect(page.locator(".empty-state")).toBeVisible();
 });
 
@@ -178,4 +182,49 @@ test("tools still work when localStorage is blocked", async ({ page }) => {
     "true",
   );
   await open(page, "sprites");
+});
+
+test("simple layout removes sidebar and header bands and uses Freckle Face everywhere", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.locator(".sidebar,.topbar,.workspace-tabs,.breadcrumb"),
+  ).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
+  expect(
+    await page.evaluate(() => document.fonts.check('16px "Freckle Face"')),
+  ).toBe(true);
+  const families = await page
+    .locator("body *")
+    .evaluateAll((elements) =>
+      elements.map((el) => getComputedStyle(el).fontFamily),
+    );
+  expect(families.every((font) => font.includes("Freckle Face"))).toBe(true);
+  await page.locator("#open-search").click();
+  await expect(page.locator("#search-input")).toHaveCSS(
+    "font-family",
+    /Freckle Face/,
+  );
+});
+
+test("native editor inputs, code labels and canvas text use the requested font", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const editor = await open(page, "sprites");
+  const families = await editor
+    .locator("*")
+    .evaluateAll((elements) =>
+      elements.map((el) => getComputedStyle(el).fontFamily),
+    );
+  expect(families.every((font) => font.includes("Freckle Face"))).toBe(true);
+  const canvas = editor.locator("canvas").first();
+  expect(
+    await canvas.evaluate((el) => {
+      const ctx = el.getContext("2d");
+      ctx.font = "bold 14px monospace";
+      return ctx.font;
+    }),
+  ).toContain("Freckle Face");
 });

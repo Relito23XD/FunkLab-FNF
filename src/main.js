@@ -102,12 +102,20 @@ function preview(t) {
     return `<div class="preview notes-preview"><div class="note-guides"><i></i><i></i><i></i><i></i></div><div class="note-row">${arrow("#cc8de5", -90)}${arrow("#7adbe3", 180)}${arrow("#a8e77b")}${arrow("#f08393", 90)}</div><div class="sustain one"></div><div class="sustain two"></div><span class="preview-label">4 DIRECCIONES · INFINITAS POSIBILIDADES</span><span class="hit-spark">${icon("spark")}</span><span class="preview-chip">${icon("notes")} Tu ritmo. Tu skin.</span></div>`;
   return `<div class="preview sprites-preview"><div class="sprite-sheet">${Array.from({ length: 12 }, (_, i) => `<div><span>${mascot("#e6b879")}</span><small>idle${String(i).padStart(4, "0")}</small></div>`).join("")}</div><span class="atlas-size">512 × 512</span><span class="preview-chip">${icon("layers")} Todo encaja.</span></div>`;
 }
-function navItem(id, label, ico, badge = "") {
-  return `<button class="nav-item ${current === id ? "active" : ""}" data-nav="${id}">${icon(ico)}<span>${label}</span>${badge ? `<small>${badge}</small>` : ""}</button>`;
-}
 function shell() {
-  document.querySelector("#app").innerHTML =
-    `<aside class="sidebar"><a class="brand" href="#" aria-label="FunkLab inicio"><img src="./public/favicon.svg" alt=""><span>funklab<span class="brand-dot">.</span></span><b>BETA</b></a><div class="workspace-label"><span class="workspace-avatar">F</span><div>Mi espacio creativo<small>Friday Night Funkin’ tools</small></div><span class="workspace-chevron">⌄</span></div><div class="nav-caption">WORKSPACE</div><nav>${navItem("home", "Inicio", "home")}${navItem("all", "Todas las herramientas", "grid", "3")}${navItem("favorites", "Favoritos", "star")}<div class="nav-caption tools-caption">HERRAMIENTAS</div>${tools.map((t) => navItem(t.id, t.label, t.icon)).join("")}</nav><div class="sidebar-bottom"><div class="local-card"><span class="local-symbol">${icon("shield")}</span><strong>Tu creatividad. Tus archivos.</strong><p>Todo se procesa en tu navegador.<br>Sin subir nada. Sin límites.</p><span><i></i> 100% local y gratuito</span></div><button class="nav-item" data-help="guide">${icon("help")}<span>Ayuda y documentación</span>${icon("external")}</button><div class="sidebar-footer"><span class="tiny-logo">f.</span><span>Hecho para la comunidad FNF</span><span class="version">v1.0</span></div></div></aside><div class="app-body"><header class="topbar"><div class="breadcrumb"><button id="mobile-menu" aria-label="Abrir menú">☰</button><span>Workspace</span>${icon("chevron")}<strong id="breadcrumb-name">Inicio</strong></div><button class="search-button" id="open-search">${icon("search")}<span>Buscar herramientas...</span><kbd>⌘ K</kbd></button><div class="top-actions"><span class="online-dot"></span><span>Todos los sistemas listos</span><div class="top-divider"></div><button class="avatar" data-help="local" aria-label="Información de mi espacio local">FL</button></div></header><div class="workspace-tabs" role="tablist" aria-label="Mesas de trabajo"><button role="tab" class="active" data-workspace-tab="home">${icon("home")} Inicio</button>${tools.map((t) => `<button role="tab" data-workspace-tab="${t.id}">${icon(t.icon)} ${t.name}<span class="tab-dot"></span></button>`).join("")}<span class="tabs-local">${icon("shield")} LOCAL WORKSPACE</span></div><main id="main"></main><footer class="main-footer"><span>Menos complicaciones. Más creación.</span><span>Hecho con ${icon("notes")} para Friday Night Funkin’<b>·</b>FunkLab © ${new Date().getFullYear()}</span></footer></div><dialog id="modal"></dialog><div id="toast" role="status"></div>`;
+  document.querySelector("#app").innerHTML = `
+    <div class="app-body">
+      <div class="simple-navigation">
+        <a class="brand" href="#" aria-label="FunkLab inicio">funklab<span>.</span></a>
+        <nav class="simple-links" aria-label="Herramientas">
+          <button class="active" aria-current="page" data-workspace-tab="home">Inicio</button>
+          ${tools.map((t) => `<button data-workspace-tab="${t.id}">${t.label === "Spritesheets y atlas" ? "Sprites" : t.label === "Skins de notas" ? "Notas" : "Personajes"}</button>`).join("")}
+        </nav>
+        <div class="simple-actions"><button id="open-search" aria-label="Buscar herramientas">${icon("search")}</button><button data-help="guide" aria-label="Ayuda">${icon("help")}</button></div>
+      </div>
+      <main id="main"></main>
+      <footer class="main-footer"><span>Hecho para crear. Sin instalar nada.</span><button data-help="local">Todo se queda en tu navegador ${icon("shield")}</button></footer>
+    </div><dialog id="modal"></dialog><div id="toast" role="status"></div>`;
   document
     .querySelectorAll("[data-workspace-tab]")
     .forEach((b) => (b.onclick = () => navigate(b.dataset.workspaceTab)));
@@ -118,16 +126,18 @@ function card(t) {
   return `<article class="tool-card ${t.color}"><button class="card-preview-button" data-open="${t.id}" aria-label="Abrir ${t.name}">${preview(t)}</button><div class="tool-content"><div class="card-kicker"><span>${icon(t.icon)} ${t.tag}</span><button class="favorite ${favorites.includes(t.id) ? "is-favorite" : ""}" data-favorite="${t.id}" aria-label="${favorites.includes(t.id) ? "Quitar de" : "Añadir a"} favoritos: ${t.name}" aria-pressed="${favorites.includes(t.id)}">${icon("star")}</button></div><h3><button data-open="${t.id}">${t.name}</button></h3><p>${t.desc}</p><div class="tool-card-bottom"><div class="formats">${t.formats.map((x) => `<span>${x}</span>`).join("")}</div><button class="open-tool" data-open="${t.id}" aria-label="Abrir ${t.name}">${icon("arrow")}</button></div></div></article>`;
 }
 function renderHome() {
-  let fav = current === "favorites",
-    all = current === "all";
-  document.querySelector("#breadcrumb-name").textContent = fav
-    ? "Favoritos"
-    : all
-      ? "Todas las herramientas"
-      : "Inicio";
-  document.querySelector("#main").className = "dashboard";
-  document.querySelector("#main").innerHTML =
-    `<div class="page-heading"><div><div class="eyebrow"><span></span> TU LABORATORIO CREATIVO</div><h1>${fav ? "Tus herramientas favoritas" : all ? "Todo lo que necesitas, aquí." : "Un buen mod empieza con una idea."}</h1><p>${fav ? "Guarda tus herramientas más usadas y tenlas siempre a mano." : "Las herramientas para hacerla realidad, en un solo lugar."}</p></div><span class="heading-sticker">LET’S MAKE<br><b>SOME NOISE!</b><svg viewBox="0 0 50 25"><path d="M3 10q20 20 43-3m-10 0h11v11"/></svg></span></div>${!fav && !all ? `<section class="hero"><div class="hero-text"><div class="hero-badge"><span>${icon("spark")}</span> MENOS SETUP. MÁS FUNKIN’.</div><h2>Tu próximo mod <br>empieza <span>aquí<svg viewBox="0 0 210 15"><path d="M3 9Q95-2 205 6M12 14Q120 4 192 11"/></svg></span><em>.</em></h2><p>Crea personajes, diseña tus notas y construye tus spritesheets.<br>Sin instalaciones. Sin vueltas. A tu ritmo.</p><button class="primary-button" id="start-creating">Empezar a crear ${icon("arrow")}</button><span class="hero-footnote">Gratis. En tu navegador. Hecho para ti.</span></div><div class="hero-art" aria-hidden="true"><div class="fnf-halo"></div><img class="hero-dad" src="./public/fnf/dad.png" alt=""><img class="hero-gf" src="./public/fnf/gf.png" alt=""><img class="hero-bf" src="./public/fnf/bf.png" alt=""><span class="fnf-art-label">FREEPLAY YOUR CREATIVITY.</span></div><div class="hero-index">01 / CREATE WITHOUT LIMITS</div></section>` : ""}<section class="tools-section" id="tools"><div class="section-heading"><div><h2>${fav ? "Hechas para tu workflow" : "Abre una herramienta. Desata una idea."}</h2><p>Tres editores, infinitas posibilidades. ¿Qué vas a crear hoy?</p></div><span class="tool-count">${fav ? favorites.length : 3} herramientas ${icon("grid")}</span></div><div class="filter-row"><div class="filter-tabs"><button data-filter="all" class="${filter === "all" ? "selected" : ""}">Todas <span>3</span></button><button data-filter="character" class="${filter === "character" ? "selected" : ""}">Personajes</button><button data-filter="notes" class="${filter === "notes" ? "selected" : ""}">Notas</button><button data-filter="sprites" class="${filter === "sprites" ? "selected" : ""}">Sprites y atlas</button></div><span class="browser-label">${icon("check")} Listas para tu navegador</span></div><div class="tool-grid">${
+  const fav = current === "favorites";
+  const main = document.querySelector("#main");
+  main.className = "dashboard";
+  main.innerHTML = `
+  <section class="intro">
+    <div class="intro-copy"><span class="intro-label">Tu pequeño laboratorio de FNF</span><h1>${fav ? "Tus herramientas favoritas." : "Una idea. Un mod.<br>Mucho funkin’."}</h1><p>Personajes, notas y sprites.<br>Todo lo que necesitas, sin complicaciones.</p><button class="intro-help" data-help="guide">¿Primera vez por aquí? ${icon("arrow")}</button></div>
+    <div class="intro-art" aria-hidden="true"><span class="art-doodle doodle-one">✧</span><img class="intro-gf" src="./public/fnf/gf.png" alt=""><img class="intro-bf" src="./public/fnf/bf.png" alt=""><span class="art-doodle doodle-two">+</span><span class="art-caption">Let’s make some noise!</span></div>
+  </section>
+  <section class="tools-section" id="tools">
+    <div class="section-heading"><h2>¿Qué vas a crear hoy?</h2><div class="tool-options"><button data-nav="${fav ? "home" : "favorites"}" class="text-button">${icon("star")} ${fav ? "Ver todas" : "Favoritos"}</button></div></div>
+    <div class="filter-tabs" aria-label="Filtrar herramientas"><button data-filter="all" class="${filter === "all" ? "selected" : ""}">Todas</button><button data-filter="character" class="${filter === "character" ? "selected" : ""}">Personajes</button><button data-filter="notes" class="${filter === "notes" ? "selected" : ""}">Notas</button><button data-filter="sprites" class="${filter === "sprites" ? "selected" : ""}">Sprites</button></div>
+    <div class="tool-grid">${
       tools
         .filter(
           (t) =>
@@ -136,17 +146,21 @@ function renderHome() {
         )
         .map(card)
         .join("") ||
-      `<div class="empty-state">${icon("star")}<h3>Aquí empieza tu colección</h3><p>Pulsa la estrella de una herramienta para guardarla en favoritos.</p><button class="secondary-button" data-nav="all">Explorar herramientas ${icon("arrow")}</button></div>`
-    }</div></section><section class="recent-section"><div class="section-heading"><div class="recent-title">${icon("clock")}<h2>Tu actividad reciente</h2></div>${recent.length ? '<button class="text-button" id="clear-recent">Limpiar historial</button>' : '<span class="subtle">Tu siguiente gran idea te está esperando</span>'}</div>${
-      recent.length
-        ? `<div class="recent-list">${recent
-            .map((r) => {
-              let t = tools.find((t) => t.id === r.id);
-              return `<button class="recent-item" data-open="${t.id}"><span class="recent-icon ${t.color}">${icon(t.icon)}</span><span><strong>${t.name}</strong><small>Volver al editor · Sesión disponible en esta pestaña</small></span><time>${new Date(r.at).toLocaleDateString("es", { day: "numeric", month: "short" })}</time>${icon("arrow")}</button>`;
-            })
-            .join("")}</div>`
-        : `<div class="recent-empty"><span class="empty-folder">${icon("folder")}</span><div><strong>Un lienzo en blanco, mil posibilidades.</strong><p>Las herramientas que abras aparecerán aquí para que vuelvas más rápido.</p></div><button class="text-button" id="first-project">Crear algo nuevo ${icon("arrow")}</button></div>`
-    }</section><section class="bottom-banner"><span class="banner-icon">${icon("spark")}</span><div><strong>De la primera nota al último fotograma.</strong><p>Un solo espacio para todo tu proceso creativo.</p></div><button class="text-button" data-help="guide">Conoce FunkLab ${icon("arrow")}</button></section>`;
+      `<div class="empty-state">${icon("star")}<h3>Tus favoritos, a un clic.</h3><p>Marca la estrella de una herramienta para guardarla aquí.</p><button class="secondary-button" data-nav="home">Ver herramientas ${icon("arrow")}</button></div>`
+    }</div>
+  </section>
+  ${
+    recent.length
+      ? `<div class="recent-section"><span>Seguir creando</span><div class="recent-list">${recent
+          .map((r) => {
+            const t = tools.find((t) => t.id === r.id);
+            return `<button class="recent-item" data-open="${t.id}">${t.label} ${icon("arrow")}</button>`;
+          })
+          .join(
+            "",
+          )}</div><button id="clear-recent" aria-label="Limpiar historial">${icon("close")}</button></div>`
+      : ""
+  }`;
   bindContent();
 }
 function setActiveTab(id) {
@@ -155,7 +169,8 @@ function setActiveTab(id) {
     .forEach((el) => el.classList.toggle("active", el.dataset.nav === id));
   document.querySelectorAll("[data-workspace-tab]").forEach((el) => {
     el.classList.toggle("active", el.dataset.workspaceTab === id);
-    el.setAttribute("aria-selected", String(el.dataset.workspaceTab === id));
+    if (el.dataset.workspaceTab === id) el.setAttribute("aria-current", "page");
+    else el.removeAttribute("aria-current");
   });
 }
 function parkEditors() {
@@ -165,7 +180,6 @@ function parkEditors() {
   }
 }
 function navigate(id) {
-  document.querySelector(".sidebar").classList.remove("mobile-open");
   if (tools.some((t) => t.id === id)) {
     openTool(id);
     return;
@@ -178,7 +192,6 @@ function navigate(id) {
 }
 function openTool(id) {
   const t = tools.find((t) => t.id === id);
-  document.querySelector(".sidebar").classList.remove("mobile-open");
   parkEditors();
   recent = [{ id, at: Date.now() }, ...recent.filter((r) => r.id !== id)].slice(
     0,
@@ -187,7 +200,6 @@ function openTool(id) {
   save();
   current = id;
   setActiveTab(id);
-  document.querySelector("#breadcrumb-name").textContent = t.name;
   const main = document.querySelector("#main");
   main.className = "editor-main";
   main.innerHTML = "";
@@ -254,12 +266,8 @@ function bindShell() {
     e.preventDefault();
     navigate("home");
   };
-  document
-    .querySelectorAll(".sidebar [data-nav]")
-    .forEach((b) => (b.onclick = () => navigate(b.dataset.nav)));
   document.querySelector("#open-search").onclick = showSearch;
-  document.querySelector("#mobile-menu").onclick = () =>
-    document.querySelector(".sidebar").classList.toggle("mobile-open");
+  bindHelp();
   const modal = document.querySelector("#modal");
   modal.addEventListener("click", (e) => {
     if (e.target === modal) modal.close();

@@ -10,10 +10,11 @@ No se cargan las páginas de `Editores Web FNF/` ni se usan iframes. Esa carpeta
 
 ## Interfaz
 
-- Tema gris grafito y acentos gris azulado; Freckle Face solo en títulos y detalles.
+- Diseño sencillo gris oscuro, sin panel lateral, barras de estado ni franjas superiores. Una navegación mínima permite volver al inicio y alternar entre los tres editores.
+- Freckle Face en **toda** la interfaz: textos, botones, campos, menús, ayuda, código y etiquetas dibujadas en los lienzos de los editores. La fuente se sirve localmente.
 - Sprites reales de Boyfriend, Girlfriend, Daddy Dearest, Pico y notas del juego, procedentes de los recursos ya incluidos en el repositorio.
 - Inicio ajustado al alto de la ventana, sin desplazamiento general. Bibliotecas y paneles densos pueden desplazarse internamente; en móvil los editores complejos mantienen desplazamiento interno para acceder a todos sus controles.
-- Pestañas permanentes con sesiones en memoria: cambiar de herramienta o volver al inicio no destruye el trabajo abierto.
+- Navegación sencilla con sesiones en memoria: cambiar de herramienta o volver al inicio no destruye el trabajo abierto.
 - Buscador Ctrl/Cmd + K, filtros, favoritos e historial local.
 
 ## Editores

@@ -61,7 +61,7 @@
       const key = this.dataset.editor;
       const root = this.attachShadow({ mode: "open" });
       root.innerHTML =
-        '<style>:host{display:grid;place-items:center;height:100%;color:#aaa;font:12px sans-serif}.loader{text-align:center}.loader b{display:block;color:#eee;margin-bottom:12px}</style><div class="loader"><b>Preparando tu mesa de trabajo…</b>Cargando motor y recursos del juego, todo en local.</div>';
+        '<style>:host{display:grid;place-items:center;height:100%;color:#aaa;font:14px "Freckle Face",cursive}.loader{text-align:center}.loader b{display:block;color:#eee;margin-bottom:12px}</style><div class="loader"><b>Preparando tu mesa de trabajo…</b>Cargando motor y recursos del juego, todo en local.</div>';
       try {
         await script(`./src/editors/${key}.js`);
         const data = key === "character" ? await assets() : {};
@@ -73,8 +73,8 @@
             .replace(/\bhtml\b/g, ":host")
             .replace(/\bbody\b/g, ".native-body") +
           `
-          :host([hidden]){display:none!important}:host{display:block;height:100%;min-height:0;overflow:hidden;color-scheme:dark;--accent:#c8d0dd;--accent-hover:#e3e7ee;--blue:#a6b4ca;--blue-hi:#d3dce9;--blue-bg:#363c46;--base:#202124;--chrome:#252629;--panel:#292a2e;--border:#414247;--line:#404146;--muted:#989ba4;--bg:#222326;--bg2:#292a2d;--bg3:#303135;--panel-head:#303135;--topbar:#2d2e31;--topbar2:#292a2d;font-family:'DM Sans',sans-serif}
-          .native-body{height:100%!important;min-height:0!important;width:100%;margin:0;display:flex;flex-direction:column;overflow:hidden;font-family:'DM Sans',sans-serif;font-size:11px;background:#222326;color:#dedfe3}
+          :host([hidden]){display:none!important}:host{display:block;height:100%;min-height:0;overflow:hidden;color-scheme:dark;--accent:#c8d0dd;--accent-hover:#e3e7ee;--blue:#a6b4ca;--blue-hi:#d3dce9;--blue-bg:#363c46;--base:#202124;--chrome:#252629;--panel:#292a2e;--border:#414247;--line:#404146;--muted:#989ba4;--bg:#222326;--bg2:#292a2d;--bg3:#303135;--panel-head:#303135;--topbar:#2d2e31;--topbar2:#292a2d;font-family:'Freckle Face',cursive}
+          .native-body{height:100%!important;min-height:0!important;width:100%;margin:0;display:flex;flex-direction:column;overflow:hidden;font-family:'Freckle Face',cursive;font-size:11px;background:#222326;color:#dedfe3}
           .native-body>main,.native-body>.app,.native-body>.shell{flex:1;min-height:0;height:auto;overflow:hidden}
           .native-body>.topbar{position:relative;height:46px;min-height:46px;padding:0 14px;gap:12px;background:#2b2c30;border-bottom:1px solid #414247}
           .primary,button.primary,.btn.primary{background:#c4ccda!important;color:#222631!important;border-color:#d0d7e2!important}
@@ -103,6 +103,13 @@
           @media(max-width:1100px){main{grid-template-columns:185px minmax(150px,1fr) 220px}.view-nav button{padding:6px;font-size:9px}.topbar{gap:8px!important}.view-nav .icon{display:none}.app{grid-template-columns:160px minmax(150px,1fr) 200px}}
           @media(max-width:760px){.native-body{overflow:auto}.native-body>main,.native-body>.app,.native-body>.shell{overflow:auto;min-width:700px;min-height:540px}.topbar,.workspace-bar,.toolbar{min-width:700px}.native-body>.topbar{min-height:48px}}
         `;
+        style.textContent += `
+          :host{font-family:'Freckle Face',cursive!important;--mono:'Freckle Face',cursive}
+          *,*::before,*::after{font-family:'Freckle Face',cursive!important;font-weight:400!important;letter-spacing:normal!important}
+          button,input,select,textarea,option,pre,code,kbd{font-family:'Freckle Face',cursive!important}
+          .panel-heading,.panel-head,.right-head,.prop-label{font-size:11px!important}
+          .native-body>.topbar{background:#292a2e;border-bottom-color:#3e3d44}
+        `;
         const body = document.createElement("div");
         body.className = "native-body";
         body.innerHTML = spec.body;
@@ -112,6 +119,45 @@
           empty.innerHTML =
             '<img src="./public/fnf/pico.png" alt="Pico" style="height:145px;max-width:140px;object-fit:contain;display:block;margin:0 auto 20px;opacity:.85"><strong style="font-size:16px;color:#c4c9d4">Cada fotograma cuenta.</strong><p>Arrastra tus PNG aquí o importa un spritesheet o atlas.<br>Las opciones de empaquetado y animación están a los lados.</p>';
         }
+        // Canvas labels need the same typeface as the DOM controls.
+        const decorateCanvas = (canvas) => {
+          const context = canvas.getContext("2d");
+          if (!context || Object.hasOwn(context, "font")) return canvas;
+          const descriptor = Object.getOwnPropertyDescriptor(
+            CanvasRenderingContext2D.prototype,
+            "font",
+          );
+          Object.defineProperty(context, "font", {
+            configurable: true,
+            get() {
+              return descriptor.get.call(this);
+            },
+            set(value) {
+              const match = String(value).match(
+                /(?:\d*\.)?\d+(?:px|pt|em|rem|%)(?:\/[^\s]+)?/,
+              );
+              descriptor.set.call(
+                this,
+                match
+                  ? String(value).slice(0, match.index) +
+                      match[0] +
+                      ' "Freckle Face"'
+                  : value,
+              );
+            },
+          });
+          for (const method of ["fillText", "strokeText", "measureText"]) {
+            const original = context[method];
+            context[method] = function (...args) {
+              this.font = this.font;
+              return original.apply(this, args);
+            };
+          }
+          context.font = '12px "Freckle Face"';
+          return canvas;
+        };
+        body.querySelectorAll("canvas").forEach(decorateCanvas);
+        await document.fonts.load('14px "Freckle Face"');
         const immediate = (fn, ...args) => setTimeout(fn, 0, ...args);
         const state = {
           ...data,
@@ -130,6 +176,13 @@
         const scopedDocument = new Proxy(document, {
           get: (target, prop) => {
             if (prop === "body" || prop === "documentElement") return body;
+            if (prop === "createElement")
+              return (...args) => {
+                const element = target.createElement(...args);
+                return String(args[0]).toLowerCase() === "canvas"
+                  ? decorateCanvas(element)
+                  : element;
+              };
             if (prop === "activeElement") return root.activeElement || body;
             if (prop === "getElementById")
               return (id) => root.getElementById(id);
@@ -195,8 +248,7 @@
         this.dispatchEvent(new CustomEvent("editor-ready", { bubbles: true }));
       } catch (error) {
         console.error(error);
-        root.innerHTML =
-          "<style>:host{display:grid;place-items:center;height:100%;font:12px sans-serif;color:#ccc}button{padding:10px;margin:14px}</style><div>No se pudo iniciar el editor.<br><span></span><br><button>Reintentar</button></div>";
+        root.innerHTML = `<style>:host{display:grid;place-items:center;height:100%;font:14px "Freckle Face",cursive;color:#ccc}button{padding:10px;margin:14px}</style><div>No se pudo iniciar el editor.<br><span></span><br><button>Reintentar</button></div>`;
         root.querySelector("span").textContent = error.message;
         root.querySelector("button").onclick = () => {
           this.started = false;
