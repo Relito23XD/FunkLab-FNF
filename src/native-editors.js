@@ -34,6 +34,32 @@
       );
     return loading.get(src);
   }
+  const resourceCache = new Map();
+  async function loadResource(source) {
+    if (!source?.startsWith("funklab:")) return source;
+    const id = source.slice(8);
+    if (!resourceCache.has(id))
+      resourceCache.set(
+        id,
+        (async () => {
+          await script(`./src/editors/resources/${id}.js`);
+          const binary = atob(window.FunkLabResourceChunks[id]);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++)
+            bytes[i] = binary.charCodeAt(i);
+          delete window.FunkLabResourceChunks[id];
+          document
+            .querySelector(`script[src="./src/editors/resources/${id}.js"]`)
+            ?.remove();
+          return URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+        })().catch((error) => {
+          resourceCache.delete(id);
+          loading.delete(`./src/editors/resources/${id}.js`);
+          throw error;
+        }),
+      );
+    return resourceCache.get(id);
+  }
   let characterData;
   async function assets() {
     if (!characterData)
@@ -56,10 +82,13 @@
   }
   class FunkEditor extends HTMLElement {
     async connectedCallback() {
-      if (this.started) return;
+      if (this.started) {
+        this.resumeFrames?.();
+        return;
+      }
       this.started = true;
       const key = this.dataset.editor;
-      const root = this.attachShadow({ mode: "open" });
+      const root = this.shadowRoot || this.attachShadow({ mode: "open" });
       root.innerHTML =
         '<style>:host{display:grid;place-items:center;height:100%;color:#aaa;font:14px "Freckle Face",cursive}.loader{text-align:center}.loader b{display:block;color:#eee;margin-bottom:12px}</style><div class="loader"><b>Preparando tu mesa de trabajo…</b>Cargando motor y recursos del juego, todo en local.</div>';
       try {
@@ -101,7 +130,7 @@
           .grid-wrap{background:#222326}.frame.selected{border-color:#c5cedc}
           .modal-bg,.modal-overlay{position:absolute;inset:0;z-index:300}
           @media(max-width:1100px){main{grid-template-columns:185px minmax(150px,1fr) 220px}.view-nav button{padding:6px;font-size:9px}.topbar{gap:8px!important}.view-nav .icon{display:none}.app{grid-template-columns:160px minmax(150px,1fr) 200px}}
-          @media(max-width:760px){.native-body{overflow:auto}.native-body>main,.native-body>.app,.native-body>.shell{overflow:auto;min-width:700px;min-height:540px}.topbar,.workspace-bar,.toolbar{min-width:700px}.native-body>.topbar{min-height:48px}}
+
         `;
         style.textContent += `
           :host{font-family:'Freckle Face',cursive!important;--mono:'Freckle Face',cursive}
@@ -113,11 +142,96 @@
         const body = document.createElement("div");
         body.className = "native-body";
         body.innerHTML = spec.body;
-        root.replaceChildren(style, body);
+        const mobileStyle = document.createElement("link");
+        mobileStyle.rel = "stylesheet";
+        mobileStyle.href = "./src/editor-mobile.css";
+        root.replaceChildren(style, mobileStyle, body);
+        this.dataset.mobilePanel = "canvas";
+        const mobileNav = document.createElement("nav");
+        mobileNav.className = "mobile-editor-nav";
+        mobileNav.setAttribute("aria-label", "Paneles del editor");
+        const panels =
+          key === "character"
+            ? [
+                ["canvas", "Lienzo"],
+                ["left", "Personajes"],
+                ["right", "Propiedades"],
+              ]
+            : key === "sprites"
+              ? [
+                  ["canvas", "Fotogramas"],
+                  ["left", "Ajustes"],
+                  ["right", "Animación"],
+                ]
+              : [
+                  ["canvas", "Piezas"],
+                  ["right", "Propiedades"],
+                ];
+        mobileNav.innerHTML = panels
+          .map(
+            ([id, label]) =>
+              `<button data-panel-target="${id}" aria-pressed="${id === "canvas"}">${label}</button>`,
+          )
+          .join("");
+        mobileNav.querySelectorAll("button").forEach(
+          (button) =>
+            (button.onclick = () => {
+              this.dataset.mobilePanel = button.dataset.panelTarget;
+              mobileNav
+                .querySelectorAll("button")
+                .forEach((b) =>
+                  b.setAttribute("aria-pressed", String(b === button)),
+                );
+              window.dispatchEvent(new Event("resize"));
+            }),
+        );
+        body.append(mobileNav);
+        if (key === "notes")
+          body.addEventListener("click", (event) => {
+            if (
+              matchMedia("(max-width:760px)").matches &&
+              event.target.closest("#matrix .card")
+            )
+              mobileNav.querySelector('[data-panel-target="right"]').click();
+          });
+        // Touch control for the simulator, which otherwise expects a physical keyboard.
+        if (key === "notes") {
+          const touchKeys = document.createElement("div");
+          touchKeys.className = "touch-note-keys";
+          touchKeys.setAttribute("aria-label", "Teclas táctiles de prueba");
+          touchKeys.innerHTML = ["←", "↓", "↑", "→"]
+            .map(
+              (label, index) =>
+                `<button data-key="${["d", "f", "j", "k"][index]}" aria-label="Nota ${label}">${label}</button>`,
+            )
+            .join("");
+          touchKeys.querySelectorAll("button").forEach((button) => {
+            const dispatch = (type) =>
+              window.dispatchEvent(
+                new KeyboardEvent(type, {
+                  key: button.dataset.key,
+                  code: "Key" + button.dataset.key.toUpperCase(),
+                  bubbles: true,
+                }),
+              );
+            button.addEventListener("pointerdown", (event) => {
+              event.preventDefault();
+              button.setPointerCapture(event.pointerId);
+              dispatch("keydown");
+            });
+            for (const type of [
+              "pointerup",
+              "pointercancel",
+              "lostpointercapture",
+            ])
+              button.addEventListener(type, () => dispatch("keyup"));
+          });
+          root.querySelector(".play-controls")?.after(touchKeys);
+        }
         if (key === "sprites") {
           const empty = root.querySelector("#gridEmpty");
           empty.innerHTML =
-            '<img src="./public/fnf/pico.png" alt="Pico" style="height:145px;max-width:140px;object-fit:contain;display:block;margin:0 auto 20px;opacity:.85"><strong style="font-size:16px;color:#c4c9d4">Cada fotograma cuenta.</strong><p>Arrastra tus PNG aquí o importa un spritesheet o atlas.<br>Las opciones de empaquetado y animación están a los lados.</p>';
+            '<img src="./public/fnf/pico.png" alt="Pico" style="height:145px;max-width:140px;object-fit:contain;display:block;margin:0 auto 20px;opacity:.85"><strong style="font-size:16px;color:#c4c9d4">Cada fotograma cuenta.</strong><p>Arrastra tus PNG aquí o importa un spritesheet o atlas.<br>Usa Ajustes y Animación para configurar el atlas.</p>';
         }
         // Canvas labels need the same typeface as the DOM controls.
         const decorateCanvas = (canvas) => {
@@ -159,8 +273,31 @@
         body.querySelectorAll("canvas").forEach(decorateCanvas);
         await document.fonts.load('14px "Freckle Face"');
         const immediate = (fn, ...args) => setTimeout(fn, 0, ...args);
+        const pending = new Map();
+        let frameToken = 0;
+        const scheduleFrame = (token) =>
+          requestAnimationFrame((time) => {
+            const callback = pending.get(token);
+            if (callback && this.isConnected && !this.hidden) {
+              pending.delete(token);
+              callback(time);
+            }
+          });
+        const raf = (callback) => {
+          const token = ++frameToken;
+          pending.set(token, callback);
+          if (this.isConnected && !this.hidden) scheduleFrame(token);
+          return token;
+        };
+        const cancelRaf = (token) => pending.delete(token);
+        this.resumeFrames = () => {
+          for (const token of pending.keys()) scheduleFrame(token);
+        };
         const state = {
           ...data,
+          FunkLabLoadResource: loadResource,
+          requestAnimationFrame: raf,
+          cancelAnimationFrame: cancelRaf,
           setImmediate: immediate,
           clearImmediate: clearTimeout,
         };
@@ -235,6 +372,8 @@
           "self",
           "setImmediate",
           "clearImmediate",
+          "requestAnimationFrame",
+          "cancelAnimationFrame",
           spec.code,
         ).call(
           scopedWindow,
@@ -243,7 +382,55 @@
           scopedWindow,
           immediate,
           clearTimeout,
+          raf,
+          cancelRaf,
         );
+        if (key === "character") {
+          const canvas = root.querySelector("#canvas");
+          let pointer = null;
+          canvas.addEventListener("pointerdown", (event) => {
+            if (event.pointerType === "mouse") return;
+            event.preventDefault();
+            pointer = event.pointerId;
+            canvas.setPointerCapture(pointer);
+            canvas.dispatchEvent(
+              new MouseEvent("mousedown", {
+                clientX: event.clientX,
+                clientY: event.clientY,
+                button: 0,
+                bubbles: true,
+                composed: true,
+              }),
+            );
+          });
+          canvas.addEventListener("pointermove", (event) => {
+            if (pointer !== event.pointerId) return;
+            event.preventDefault();
+            canvas.dispatchEvent(
+              new MouseEvent("mousemove", {
+                clientX: event.clientX,
+                clientY: event.clientY,
+                buttons: 1,
+                bubbles: true,
+                composed: true,
+              }),
+            );
+          });
+          for (const type of ["pointerup", "pointercancel"])
+            canvas.addEventListener(type, (event) => {
+              if (pointer !== event.pointerId) return;
+              pointer = null;
+              canvas.dispatchEvent(
+                new MouseEvent("mouseup", {
+                  clientX: event.clientX,
+                  clientY: event.clientY,
+                  button: 0,
+                  bubbles: true,
+                  composed: true,
+                }),
+              );
+            });
+        }
         this.ready = true;
         this.dispatchEvent(new CustomEvent("editor-ready", { bubbles: true }));
       } catch (error) {

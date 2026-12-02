@@ -60,27 +60,8 @@ const tools = [
     file: "Spritesheet-XML-Atlas.html",
   },
 ];
-function load(key, fallback) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) || fallback;
-  } catch {
-    return fallback;
-  }
-}
-let favorites = load("funklab-favorites", []),
-  recent = load("funklab-recent", []),
-  current = "home",
-  filter = "all",
+let current = "home",
   query = "";
-function save() {
-  try {
-    localStorage.setItem("funklab-favorites", JSON.stringify(favorites));
-    localStorage.setItem("funklab-recent", JSON.stringify(recent));
-  } catch {
-    // Storage may be blocked for local files or in private browsing.
-    // Keep the workspace functional with in-memory preferences.
-  }
-}
 const mascot = () =>
   '<img src="./public/fnf/bf.png" alt="Boyfriend, Friday Night Funkin’" draggable="false">';
 const arrow = (color, rotation = 0) => {
@@ -114,54 +95,36 @@ function shell() {
         <div class="simple-actions"><button id="open-search" aria-label="Buscar herramientas">${icon("search")}</button><button data-help="guide" aria-label="Ayuda">${icon("help")}</button></div>
       </div>
       <main id="main"></main>
-      <footer class="main-footer"><span>Hecho para crear. Sin instalar nada.</span><button data-help="local">Todo se queda en tu navegador ${icon("shield")}</button></footer>
+      <footer class="main-footer"><button id="music-toggle" aria-expanded="false" aria-controls="music-panel">♫ Música</button><button data-help="local">Tus archivos se quedan aquí ${icon("shield")}</button></footer>
     </div><dialog id="modal"></dialog><div id="toast" role="status"></div>`;
   document
     .querySelectorAll("[data-workspace-tab]")
     .forEach((b) => (b.onclick = () => navigate(b.dataset.workspaceTab)));
   bindShell();
+  window.FunkLabMusic.mount();
   renderHome();
 }
 function card(t) {
-  return `<article class="tool-card ${t.color}"><button class="card-preview-button" data-open="${t.id}" aria-label="Abrir ${t.name}">${preview(t)}</button><div class="tool-content"><div class="card-kicker"><span>${icon(t.icon)} ${t.tag}</span><button class="favorite ${favorites.includes(t.id) ? "is-favorite" : ""}" data-favorite="${t.id}" aria-label="${favorites.includes(t.id) ? "Quitar de" : "Añadir a"} favoritos: ${t.name}" aria-pressed="${favorites.includes(t.id)}">${icon("star")}</button></div><h3><button data-open="${t.id}">${t.name}</button></h3><p>${t.desc}</p><div class="tool-card-bottom"><div class="formats">${t.formats.map((x) => `<span>${x}</span>`).join("")}</div><button class="open-tool" data-open="${t.id}" aria-label="Abrir ${t.name}">${icon("arrow")}</button></div></div></article>`;
+  const info = {
+    character: [
+      "Ajusta animaciones, offsets e iconos.",
+      "Importa PNG, XML y JSON; exporta tu personaje o mod ZIP.",
+    ],
+    notes: [
+      "Diseña notas, sustains y splashes.",
+      "Personaliza colores, prueba la skin y exporta PNG, XML o ZIP.",
+    ],
+    sprites: [
+      "Organiza imágenes y crea tu atlas.",
+      "Importa fotogramas o spritesheets; exporta PNG/XML, JSON o FLA.",
+    ],
+  }[t.id];
+  return `<article class="tool-card ${t.color}"><div class="card-art" role="img" aria-label="Vista del editor ${t.label}">${preview(t)}</div><div class="tool-content"><h3>${t.name}</h3><p>${info[0]}</p><p class="tool-detail">${info[1]}</p></div></article>`;
 }
 function renderHome() {
-  const fav = current === "favorites";
   const main = document.querySelector("#main");
   main.className = "dashboard";
-  main.innerHTML = `
-  <section class="intro">
-    <div class="intro-copy"><span class="intro-label">Tu pequeño laboratorio de FNF</span><h1>${fav ? "Tus herramientas favoritas." : "Una idea. Un mod.<br>Mucho funkin’."}</h1><p>Personajes, notas y sprites.<br>Todo lo que necesitas, sin complicaciones.</p><button class="intro-help" data-help="guide">¿Primera vez por aquí? ${icon("arrow")}</button></div>
-    <div class="intro-art" aria-hidden="true"><span class="art-doodle doodle-one">✧</span><img class="intro-gf" src="./public/fnf/gf.png" alt=""><img class="intro-bf" src="./public/fnf/bf.png" alt=""><span class="art-doodle doodle-two">+</span><span class="art-caption">Let’s make some noise!</span></div>
-  </section>
-  <section class="tools-section" id="tools">
-    <div class="section-heading"><h2>¿Qué vas a crear hoy?</h2><div class="tool-options"><button data-nav="${fav ? "home" : "favorites"}" class="text-button">${icon("star")} ${fav ? "Ver todas" : "Favoritos"}</button></div></div>
-    <div class="filter-tabs" aria-label="Filtrar herramientas"><button data-filter="all" class="${filter === "all" ? "selected" : ""}">Todas</button><button data-filter="character" class="${filter === "character" ? "selected" : ""}">Personajes</button><button data-filter="notes" class="${filter === "notes" ? "selected" : ""}">Notas</button><button data-filter="sprites" class="${filter === "sprites" ? "selected" : ""}">Sprites</button></div>
-    <div class="tool-grid">${
-      tools
-        .filter(
-          (t) =>
-            (!fav || favorites.includes(t.id)) &&
-            (filter === "all" || filter === t.id),
-        )
-        .map(card)
-        .join("") ||
-      `<div class="empty-state">${icon("star")}<h3>Tus favoritos, a un clic.</h3><p>Marca la estrella de una herramienta para guardarla aquí.</p><button class="secondary-button" data-nav="home">Ver herramientas ${icon("arrow")}</button></div>`
-    }</div>
-  </section>
-  ${
-    recent.length
-      ? `<div class="recent-section"><span>Seguir creando</span><div class="recent-list">${recent
-          .map((r) => {
-            const t = tools.find((t) => t.id === r.id);
-            return `<button class="recent-item" data-open="${t.id}">${t.label} ${icon("arrow")}</button>`;
-          })
-          .join(
-            "",
-          )}</div><button id="clear-recent" aria-label="Limpiar historial">${icon("close")}</button></div>`
-      : ""
-  }`;
-  bindContent();
+  main.innerHTML = `<section class="intro"><div class="intro-copy"><h1>Tu laboratorio<br>de FNF.</h1><p>Crea recursos para Friday Night Funkin’.<br>Abre cada editor desde el menú.</p><span class="home-note">Exporta tus archivos antes de cerrar.</span></div><div class="intro-art" aria-hidden="true"><img class="intro-gf" src="./public/fnf/gf.png" alt="" decoding="async"><img class="intro-bf" src="./public/fnf/bf.png" alt="" decoding="async"></div></section><section class="tools-section" aria-label="Qué puedes hacer en FunkLab"><div class="tool-grid">${tools.map(card).join("")}</div></section>`;
 }
 function setActiveTab(id) {
   document
@@ -186,18 +149,12 @@ function navigate(id) {
   }
   parkEditors();
   current = id;
-  filter = "all";
   setActiveTab(id);
   renderHome();
 }
 function openTool(id) {
   const t = tools.find((t) => t.id === id);
   parkEditors();
-  recent = [{ id, at: Date.now() }, ...recent.filter((r) => r.id !== id)].slice(
-    0,
-    3,
-  );
-  save();
   current = id;
   setActiveTab(id);
   const main = document.querySelector("#main");
@@ -213,49 +170,6 @@ function openTool(id) {
   main.append(editor);
 }
 window.openTool = openTool;
-function bindContent() {
-  document
-    .querySelectorAll("[data-open]")
-    .forEach((b) => (b.onclick = () => openTool(b.dataset.open)));
-  document.querySelectorAll("[data-filter]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        filter = b.dataset.filter;
-        renderHome();
-      }),
-  );
-  document.querySelectorAll("[data-favorite]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        let id = b.dataset.favorite;
-        favorites = favorites.includes(id)
-          ? favorites.filter((x) => x !== id)
-          : [...favorites, id];
-        save();
-        renderHome();
-      }),
-  );
-  document
-    .querySelectorAll("main [data-nav]")
-    .forEach((b) => (b.onclick = () => navigate(b.dataset.nav)));
-  document.querySelector("#start-creating")?.addEventListener("click", () => {
-    document
-      .querySelector("#tools")
-      .scrollIntoView({ behavior: "smooth", block: "start" });
-    document
-      .querySelector('[data-open="character"]')
-      .focus({ preventScroll: true });
-  });
-  document
-    .querySelector("#first-project")
-    ?.addEventListener("click", () => showSearch());
-  document.querySelector("#clear-recent")?.addEventListener("click", () => {
-    recent = [];
-    save();
-    renderHome();
-  });
-  bindHelp();
-}
 function bindHelp() {
   document
     .querySelectorAll("[data-help]")

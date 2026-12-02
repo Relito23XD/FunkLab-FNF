@@ -160,10 +160,6 @@ button .icon {
 .intro-copy {
   z-index: 2;
 }
-.intro-label {
-  font-size: 14px;
-  color: #a8a2b9;
-}
 .intro h1 {
   font-size: clamp(34px, 4.4vw, 62px);
   line-height: 1.03;
@@ -176,19 +172,6 @@ button .icon {
   line-height: 1.5;
   color: #aaa6b6;
   margin: 0;
-}
-.intro-help {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 13px;
-  color: #c9c0dd;
-  padding: 0;
-  margin-top: 14px;
-}
-.intro-help .icon {
-  width: 15px;
-  height: 15px;
 }
 .intro-art {
   position: relative;
@@ -216,29 +199,6 @@ button .icon {
   right: 0;
   bottom: 0;
   transform: rotate(4deg);
-}
-.art-doodle {
-  position: absolute;
-  font-size: 36px;
-  color: #a19bad;
-}
-.doodle-one {
-  top: 0;
-  right: 8%;
-}
-.doodle-two {
-  bottom: 10px;
-  left: 0;
-  font-size: 27px;
-  transform: rotate(15deg);
-}
-.art-caption {
-  position: absolute;
-  right: 8%;
-  bottom: -8px;
-  color: #b1a8c6;
-  font-size: 14px;
-  transform: rotate(-6deg);
 }
 .tools-section {
   flex: 1.1;
@@ -270,26 +230,6 @@ button .icon {
   width: 14px;
   height: 14px;
 }
-.filter-tabs {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 12px 0;
-  flex-shrink: 0;
-}
-.filter-tabs button {
-  color: #9c96ab;
-  font-size: 13px;
-  padding: 5px 11px;
-  border-radius: 6px;
-}
-.filter-tabs button.selected {
-  color: #e0d9ef;
-  background: #3a3642;
-}
-.filter-tabs button:hover {
-  background: #35323b;
-}
 .tool-grid {
   flex: 1;
   min-height: 0;
@@ -312,15 +252,6 @@ button .icon {
 .tool-card:hover {
   border-color: #797083;
   transform: translateY(-2px);
-}
-.card-preview-button {
-  padding: 0;
-  display: block;
-  width: 100%;
-  flex: 1;
-  min-height: 80px;
-  overflow: hidden;
-  text-align: left;
 }
 .preview {
   height: 100%;
@@ -541,42 +472,6 @@ button .icon {
   padding: 14px 17px;
   flex-shrink: 0;
 }
-.card-kicker {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.card-kicker > span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10px;
-  color: #b2a2c4;
-}
-.card-kicker .icon {
-  width: 12px;
-  height: 12px;
-}
-.green .card-kicker > span {
-  color: #a4b9b1;
-}
-.orange .card-kicker > span {
-  color: #c2ad93;
-}
-.favorite {
-  color: #8f859d;
-  padding: 2px;
-}
-.favorite .icon {
-  width: 15px;
-  height: 15px;
-}
-.favorite.is-favorite {
-  color: #d4c5ef;
-}
-.favorite.is-favorite svg {
-  fill: currentColor;
-}
 .tool-content h3 {
   font-size: 23px;
   margin: 8px 0 7px;
@@ -592,78 +487,6 @@ button .icon {
   line-height: 1.5;
   margin: 0;
   min-height: 39px;
-}
-.tool-card-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 12px;
-  gap: 7px;
-}
-.formats {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-.formats span {
-  color: #9c92ab;
-  font-size: 10px;
-  background: #36313d;
-  padding: 3px 6px;
-  border-radius: 4px;
-}
-.open-tool {
-  display: grid;
-  place-items: center;
-  background: #46404f;
-  border-radius: 50%;
-  width: 27px;
-  height: 27px;
-  color: #d3c9e3;
-  flex-shrink: 0;
-}
-.open-tool .icon {
-  width: 15px;
-  height: 15px;
-}
-.open-tool:hover {
-  background: #ccc0de;
-  color: #29232f;
-  transform: rotate(-25deg);
-}
-.recent-section {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  flex-shrink: 0;
-  min-height: 20px;
-  color: #81788f;
-  font-size: 12px;
-}
-.recent-list {
-  display: flex;
-  gap: 15px;
-}
-.recent-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #a89ab9;
-  font-size: 12px;
-  padding: 0;
-}
-.recent-item .icon {
-  width: 12px;
-  height: 12px;
-}
-#clear-recent {
-  margin-left: auto;
-  padding: 0;
-  color: #867a94;
-}
-#clear-recent .icon {
-  width: 13px;
-  height: 13px;
 }
 .main-footer {
   display: flex;
@@ -717,31 +540,6 @@ button .icon {
   padding-top: 10px;
   padding-bottom: 11px;
   font-size: 10px;
-}
-.empty-state {
-  grid-column: 1/-1;
-  border: 1px dashed #595063;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 25px;
-  color: #c3b4d9;
-}
-.empty-state > .icon {
-  height: 25px;
-  width: 25px;
-}
-.empty-state h3 {
-  font-size: 23px;
-  margin: 12px 0 7px;
-}
-.empty-state p {
-  color: #a396b3;
-  font-size: 14px;
-  margin: 0 0 15px;
 }
 .secondary-button,
 .primary-button {
@@ -998,13 +796,6 @@ dialog h2 {
     font-size: 14px;
     line-height: 1.4;
   }
-  .intro-label {
-    font-size: 12px;
-  }
-  .intro-help {
-    font-size: 12px;
-    margin-top: 9px;
-  }
   .intro-art {
     min-height: 150px;
   }
@@ -1013,13 +804,6 @@ dialog h2 {
   }
   .section-heading h2 {
     font-size: 19px;
-  }
-  .filter-tabs {
-    margin: 8px 0;
-  }
-  .filter-tabs button {
-    font-size: 12px;
-    padding: 4px 9px;
   }
   .tool-content {
     padding: 10px 14px;
@@ -1032,27 +816,12 @@ dialog h2 {
     font-size: 12px;
     min-height: 36px;
   }
-  .tool-card-bottom {
-    margin-top: 8px;
-  }
-  .formats span {
-    font-size: 9px;
-  }
-  .card-kicker > span {
-    font-size: 9px;
-  }
   .main-footer {
     padding: 12px 0;
     font-size: 10px;
   }
   .main-footer button {
     font-size: 10px;
-  }
-  .recent-section {
-    font-size: 11px;
-  }
-  .recent-item {
-    font-size: 11px;
   }
 }
 @media (max-width: 1100px) and (min-width: 761px) {
@@ -1078,12 +847,6 @@ dialog h2 {
   .tool-content > p {
     font-size: 12px;
     min-height: 54px;
-  }
-  .tool-card-bottom {
-    margin-top: 8px;
-  }
-  .formats span {
-    font-size: 9px;
   }
   .preview-label {
     font-size: 8px;
@@ -1158,9 +921,6 @@ dialog h2 {
     max-height: 210px;
     padding: 7px 0 0;
   }
-  .intro-label {
-    font-size: 10px;
-  }
   .intro h1 {
     font-size: 32px;
     line-height: 1.03;
@@ -1169,15 +929,6 @@ dialog h2 {
   .intro p {
     font-size: 12px;
     line-height: 1.4;
-  }
-  .intro-help {
-    font-size: 10px;
-    margin-top: 8px;
-    gap: 6px;
-  }
-  .intro-help .icon {
-    width: 12px;
-    height: 12px;
   }
   .intro-copy {
     max-width: 63%;
@@ -1200,24 +951,6 @@ dialog h2 {
     height: 95%;
     bottom: 0;
   }
-  .art-caption {
-    font-size: 9px;
-    right: 0;
-    bottom: -3px;
-    white-space: nowrap;
-  }
-  .art-doodle {
-    font-size: 22px;
-  }
-  .doodle-one {
-    right: 0;
-    top: 0;
-  }
-  .doodle-two {
-    font-size: 19px;
-    left: -10px;
-    bottom: 5px;
-  }
   .tools-section {
     flex: 1.4;
     min-height: 290px;
@@ -1233,14 +966,6 @@ dialog h2 {
     width: 12px;
     height: 12px;
   }
-  .filter-tabs {
-    margin: 9px 0;
-    gap: 5px;
-  }
-  .filter-tabs button {
-    font-size: 11px;
-    padding: 4px 8px;
-  }
   .tool-grid {
     grid-template-columns: 1fr;
     grid-template-rows: repeat(3, minmax(0, 1fr));
@@ -1250,10 +975,6 @@ dialog h2 {
     display: grid;
     grid-template-columns: 30% minmax(0, 1fr);
     border-radius: 9px;
-  }
-  .card-preview-button {
-    height: 100%;
-    min-height: 0;
   }
   .preview {
     border-bottom: 0;
@@ -1265,18 +986,6 @@ dialog h2 {
     justify-content: center;
     padding: 7px 10px;
   }
-  .card-kicker > span {
-    font-size: 7px;
-    gap: 4px;
-  }
-  .card-kicker .icon {
-    height: 9px;
-    width: 9px;
-  }
-  .favorite .icon {
-    height: 12px;
-    width: 12px;
-  }
   .tool-content h3 {
     font-size: 18px;
     line-height: 1.1;
@@ -1286,25 +995,6 @@ dialog h2 {
     font-size: 10px;
     line-height: 1.3;
     min-height: 0;
-  }
-  .tool-card-bottom {
-    margin-top: 5px;
-    gap: 3px;
-  }
-  .formats {
-    gap: 3px;
-  }
-  .formats span {
-    font-size: 7px;
-    padding: 2px 4px;
-  }
-  .open-tool {
-    height: 20px;
-    width: 20px;
-  }
-  .open-tool .icon {
-    width: 12px;
-    height: 12px;
   }
   .preview-label,
   .preview-chip,
@@ -1356,9 +1046,6 @@ dialog h2 {
   .sprite-sheet small {
     display: none;
   }
-  .recent-section {
-    display: none;
-  }
   .main-footer {
     padding: 12px 0 13px;
     font-size: 8px;
@@ -1386,15 +1073,6 @@ dialog h2 {
   }
   .app-body:has(.editor-main) .main-footer {
     font-size: 8px;
-  }
-  .empty-state {
-    padding: 16px;
-  }
-  .empty-state h3 {
-    font-size: 22px;
-  }
-  .empty-state p {
-    font-size: 13px;
   }
   .secondary-button {
     font-size: 13px;
@@ -1435,28 +1113,14 @@ dialog h2 {
   .intro h1 {
     font-size: 28px;
   }
-  .intro-label {
-    font-size: 9px;
-  }
   .intro p {
     font-size: 10px;
-  }
-  .intro-help {
-    font-size: 9px;
-    margin-top: 6px;
   }
   .tools-section {
     min-height: 270px;
   }
   .section-heading h2 {
     font-size: 15px;
-  }
-  .filter-tabs {
-    margin: 6px 0;
-  }
-  .filter-tabs button {
-    font-size: 10px;
-    padding: 3px 7px;
   }
   .tool-grid {
     gap: 7px;
@@ -1471,19 +1135,6 @@ dialog h2 {
   .tool-content > p {
     font-size: 9px;
   }
-  .card-kicker > span {
-    font-size: 6px;
-  }
-  .formats span {
-    font-size: 6px;
-  }
-  .tool-card-bottom {
-    margin-top: 4px;
-  }
-  .open-tool {
-    height: 17px;
-    width: 17px;
-  }
   .main-footer {
     padding: 10px 0;
   }
@@ -1497,5 +1148,280 @@ dialog h2 {
   *::after {
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+/* The landing page is informational: navigation lives only in the small menu. */
+.card-art {
+  display: block;
+  flex: 1;
+  min-height: 80px;
+  overflow: hidden;
+}
+.tool-card:hover {
+  transform: none;
+  border-color: #45424c;
+}
+.tool-content h3 {
+  margin-top: 0;
+}
+.tool-content > p {
+  min-height: 0;
+}
+.tool-content .tool-detail {
+  font-size: 12px;
+  color: #9991a5;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+.home-note {
+  display: block;
+  color: #978ba7;
+  font-size: 12px;
+  margin-top: 14px;
+}
+.dashboard > .intro {
+  max-height: 320px;
+}
+.intro-copy {
+  min-width: 0;
+}
+.intro-art {
+  contain: layout paint;
+}
+.tool-grid {
+  contain: layout;
+}
+.main-footer {
+  padding-bottom: max(13px, env(safe-area-inset-bottom));
+}
+.simple-navigation button {
+  min-height: 40px;
+}
+.music-panel[hidden],
+#youtube-container[hidden] {
+  display: none !important;
+}
+.music-panel {
+  position: fixed;
+  right: 25px;
+  bottom: 52px;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 110px);
+  overflow: auto;
+  z-index: 100;
+  border: 1px solid #6a587c;
+  border-radius: 12px;
+  padding: 16px;
+  background: #302a39;
+  color: #ddccec;
+  box-shadow: 0 12px 55px #0007;
+}
+.music-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.music-heading h2 {
+  font-size: 22px;
+  margin: 0;
+}
+.music-heading button {
+  font-size: 27px;
+  color: #c8addc;
+  min-height: 36px;
+  min-width: 36px;
+}
+.music-panel p {
+  font-size: 13px;
+  color: #b69bc9;
+  line-height: 1.5;
+  margin: 8px 0 12px;
+}
+.music-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.music-actions button {
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: #bda2d3;
+  color: #2b2135;
+  min-height: 40px;
+  font-size: 14px;
+}
+.music-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.music-actions a {
+  font-size: 12px;
+  color: #c6a7e0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.music-volume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  margin: 14px 0;
+}
+.music-volume input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  accent-color: #c6a4e0;
+}
+.music-volume output {
+  min-width: 35px;
+  text-align: right;
+  font-size: 13px;
+}
+.local-audio-label {
+  display: block;
+  font-size: 13px;
+  color: #c9b1df;
+}
+.local-audio-label input {
+  font-size: 11px;
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  min-height: 35px;
+}
+.music-panel > small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #9f83b6;
+  margin-top: 10px;
+}
+#youtube-container {
+  margin-top: 12px;
+  width: 100%;
+  height: 200px;
+  min-width: 200px;
+}
+#youtube-container iframe {
+  width: 100%;
+  height: 200px;
+  border: 0;
+  border-radius: 6px;
+}
+@media (max-width: 760px) {
+  .card-art {
+    height: 100%;
+    min-height: 0;
+  }
+  .tool-content .tool-detail {
+    font-size: 9px;
+    line-height: 1.4;
+    margin-top: 5px;
+  }
+  .tool-content > p {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .tool-content h3 {
+    font-size: 18px;
+    margin-bottom: 7px;
+  }
+  .tool-content {
+    padding: 10px;
+  }
+  .home-note {
+    font-size: 10px;
+    margin-top: 9px;
+    max-width: 210px;
+    line-height: 1.4;
+  }
+  .intro h1 {
+    font-size: 34px;
+  }
+  .intro p {
+    font-size: 12px;
+    max-width: 225px;
+  }
+  .tools-section {
+    min-height: 270px;
+  }
+  .tool-card {
+    grid-template-columns: 31% minmax(0, 1fr);
+  }
+  .simple-links {
+    gap: 3px;
+  }
+  .simple-links button {
+    min-height: 41px;
+    padding: 5px 11px;
+  }
+  .simple-actions button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+  .main-footer button {
+    min-height: 36px;
+    font-size: 10px;
+  }
+  .main-footer {
+    padding-top: 7px;
+    padding-bottom: max(7px, env(safe-area-inset-bottom));
+  }
+  .music-panel {
+    right: 12px;
+    bottom: 60px;
+    padding: 13px;
+    max-height: calc(100dvh - 125px);
+  }
+  .music-heading h2 {
+    font-size: 21px;
+  }
+  .music-actions button,
+  .music-actions a {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+  }
+  .editor-main {
+    touch-action: pan-y;
+  }
+  .dashboard {
+    gap: 13px;
+  }
+}
+@media (max-height: 710px) and (max-width: 760px) {
+  .intro h1 {
+    font-size: 28px;
+  }
+  .intro p {
+    font-size: 10px;
+  }
+  .home-note {
+    font-size: 9px;
+    margin-top: 6px;
+  }
+  .tool-content h3 {
+    font-size: 16px;
+    margin: 0 0 5px;
+  }
+  .tool-content > p {
+    font-size: 10px;
+  }
+  .tool-content .tool-detail {
+    font-size: 8px;
+    margin-top: 4px;
+  }
+  .tool-content {
+    padding: 7px 9px;
+  }
+  .tools-section {
+    min-height: 260px;
+  }
+  .dashboard {
+    gap: 9px;
   }
 }

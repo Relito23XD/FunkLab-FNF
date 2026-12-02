@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { statSync } from "node:fs";
 
-test.setTimeout(120000);
+test.setTimeout(60000);
 const selectors = {
   character: "#frames .frame",
   notes: "#btnZip:not([disabled])",
@@ -12,27 +13,34 @@ async function open(page, id) {
   await page.locator(`[data-workspace-tab="${id}"]`).click();
   const host = page.locator(`funk-editor[data-editor="${id}"]`);
   await expect(host.locator(selectors[id]).first()).toBeVisible({
-    timeout: 90000,
+    timeout: 30000,
   });
   return host;
 }
 
-test("filters tools and persists favorites", async ({ page }) => {
+test("home is informative and retains all three editor illustrations", async ({
+  page,
+}) => {
+  const requests = [];
+  page.on("request", (r) => requests.push(r.url()));
   await page.goto("/");
   await expect(page.locator(".tool-card")).toHaveCount(3);
-  await page.locator('[data-filter="notes"]').click();
-  await expect(page.locator(".tool-card")).toHaveCount(1);
-  await page.locator('[data-favorite="notes"]').click();
-  await page.reload();
-  await expect(page.locator('[data-favorite="notes"]')).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await page.locator('[data-nav="favorites"]').click();
-  await expect(page.locator(".tool-card")).toHaveCount(1);
+  await expect(page.locator(".card-art")).toHaveCount(3);
+  await expect(
+    page.locator(
+      "#main button,#main a,[data-favorite],[data-filter],.favorite,.recent-section",
+    ),
+  ).toHaveCount(0);
+  await expect(page.locator("#main")).toContainText("PNG");
+  await expect(page.locator("#main")).toContainText("Exporta");
+  expect(
+    requests.some(
+      (url) => url.includes("/editors/") || url.includes("youtube"),
+    ),
+  ).toBe(false);
 });
 
-test("searches tools and reports no matches", async ({ page }) => {
+test("search still opens a tool and handles no matches", async ({ page }) => {
   await page.goto("/");
   await page.locator("#open-search").click();
   await page.locator("#search-input").fill("atlas");
@@ -47,50 +55,53 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 1366, height: 768 },
   { width: 1024, height: 720 },
+  { width: 390, height: 844 },
+  { width: 375, height: 667 },
 ]) {
-  test(`desktop workspace needs no page scrolling at ${viewport.width}x${viewport.height}`, async ({
+  test(`home fits ${viewport.width}x${viewport.height} without scrolling`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
     expect(
       await page.evaluate(
-        () => document.documentElement.scrollHeight <= innerHeight,
+        () =>
+          document.documentElement.scrollHeight <= innerHeight &&
+          document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
     expect(
       await page
         .locator("#main")
-        .evaluate((el) => el.scrollHeight <= el.clientHeight),
+        .evaluate((e) => e.scrollHeight <= e.clientHeight),
     ).toBe(true);
-    await expect(page.locator(".tool-card")).toHaveCount(3);
-    for (const el of await page.locator(".tool-card").all())
-      await expect(el).toBeInViewport({ ratio: 1 });
+    for (const card of await page.locator(".tool-card").all())
+      await expect(card).toBeInViewport({ ratio: 1 });
   });
 }
 
 for (const id of ["notes", "sprites", "character"]) {
-  test(`native ${id} workspace loads without iframe`, async ({ page }) => {
+  test(`native ${id} editor loads and preserves its session on navigation`, async ({
+    page,
+  }) => {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/");
-    await open(page, id);
+    const host = await open(page, id);
     await expect(page.locator("iframe")).toHaveCount(0);
-    await expect(
-      page.locator("funk-editor").locator("button").first(),
-    ).toHaveCSS("font-family", /Freckle Face/);
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollHeight <= innerHeight,
-      ),
-    ).toBe(true);
+    await expect(host.locator("button").first()).toHaveCSS(
+      "font-family",
+      /Freckle Face/,
+    );
     await page.locator('[data-workspace-tab="home"]').click();
-    await expect(page.locator(".recent-item")).toHaveCount(1);
+    await expect(page.locator("h1")).toContainText("laboratorio");
+    await open(page, id);
+    expect(await host.evaluate((el) => el.ready)).toBe(true);
     expect(errors).toEqual([]);
   });
 }
 
-test("tabs preserve sessions, uploaded frames, names, and local export", async ({
+test("sessions keep imported PNGs and names and export a notes ZIP", async ({
   page,
 }) => {
   const errors = [];
@@ -104,7 +115,6 @@ test("tabs preserve sessions, uploaded frames, names, and local export", async (
   await expect(sprites.locator("#grid .frame")).toHaveCount(1);
   const notes = await open(page, "notes");
   await notes.locator("#skinName").fill("mi-skin");
-  await page.locator('[data-workspace-tab="home"]').click();
   await open(page, "sprites");
   await expect(sprites.locator("#charName")).toHaveValue("mi-personaje");
   await expect(sprites.locator("#grid .frame")).toHaveCount(1);
@@ -116,115 +126,295 @@ test("tabs preserve sessions, uploaded frames, names, and local export", async (
   expect(errors).toEqual([]);
 });
 
-test("character engine keeps full catalog and exports JSON", async ({
+test("catalog loads only the selected atlas and keeps JSON/mod ZIP export", async ({
   page,
 }) => {
+  const resources = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/editors/resources/")) resources.push(r.url());
+  });
   await page.goto("/");
   const character = await open(page, "character");
   await expect(character.locator("#library .character")).toHaveCount(50);
+  expect(resources.length).toBe(1);
+  expect(
+    statSync(resolve("src/editors/character-assets.js")).size,
+  ).toBeLessThan(1000000);
   await character.locator("#export").click();
-  const download = page.waitForEvent("download");
+  const json = page.waitForEvent("download");
   await character.locator("#exportJsonOnly").click();
-  expect((await download).suggestedFilename()).toMatch(/\.json$/);
+  expect((await json).suggestedFilename()).toMatch(/\.json$/);
   await character.locator("#export").click();
-  const fullDownload = page.waitForEvent("download");
+  const zip = page.waitForEvent("download");
   await character.locator("#exportFull").click();
-  expect((await fullDownload).suggestedFilename()).toMatch(/\.zip$/);
+  expect((await zip).suggestedFilename()).toMatch(/\.zip$/);
 });
 
 for (const entry of ["index.html", "dist/index.html"]) {
-  test(`${entry} opens directly and runs native editors`, async ({ page }) => {
+  test(`${entry} opens directly and runs all editors`, async ({ page }) => {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL(resolve(entry)).href);
     await expect(page.locator(".tool-card")).toHaveCount(3);
-    await expect(
-      page.locator(".sidebar, .topbar, .workspace-tabs"),
-    ).toHaveCount(0);
+    await expect(page.locator(".sidebar,.workspace-tabs")).toHaveCount(0);
     for (const id of ["sprites", "notes", "character"]) await open(page, id);
-    await expect(page.locator("iframe")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 }
 
-test("mobile navigation fits the width", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("Freckle Face covers the UI, controls and canvas labels", async ({
+  page,
+}) => {
   await page.goto("/");
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
   expect(
     await page
-      .locator("#main")
-      .evaluate((el) => el.scrollHeight <= el.clientHeight),
+      .locator("body *")
+      .evaluateAll((els) =>
+        els.every((el) =>
+          getComputedStyle(el).fontFamily.includes("Freckle Face"),
+        ),
+      ),
   ).toBe(true);
-  for (const card of await page.locator(".tool-card").all())
-    await expect(card).toBeInViewport({ ratio: 1 });
-  await page.locator('[data-nav="favorites"]').click();
-  await expect(page.locator("h1")).toHaveText("Tus herramientas favoritas.");
-  await expect(page.locator(".empty-state")).toBeVisible();
+  const host = await open(page, "sprites");
+  expect(
+    await host
+      .locator("*:not(link)")
+      .evaluateAll((els) =>
+        els.every((el) =>
+          getComputedStyle(el).fontFamily.includes("Freckle Face"),
+        ),
+      ),
+  ).toBe(true);
+  expect(
+    await host
+      .locator("canvas")
+      .first()
+      .evaluate((el) => {
+        const c = el.getContext("2d");
+        c.font = "14px monospace";
+        return c.font;
+      }),
+  ).toContain("Freckle Face");
 });
 
-test("tools still work when localStorage is blocked", async ({ page }) => {
+test.describe("Android touch layout", () => {
+  test.use({
+    viewport: { width: 393, height: 851 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+  });
+  for (const id of ["sprites", "notes", "character"]) {
+    test(`${id} uses screen-width panels with reachable controls`, async ({
+      page,
+    }) => {
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto("/");
+      const host = await open(page, id);
+      await expect(host.locator(".mobile-editor-nav")).toBeVisible();
+      expect(
+        await host
+          .locator(".native-body")
+          .evaluate((e) => e.scrollWidth <= e.clientWidth + 2),
+      ).toBe(true);
+      await host.locator('[data-panel-target="right"]').tap();
+      await expect(
+        host.locator(
+          id === "character"
+            ? ".right-panel"
+            : id === "sprites"
+              ? ".right"
+              : ".inspector",
+        ),
+      ).toBeVisible();
+      if (id !== "notes") {
+        await host.locator('[data-panel-target="left"]').tap();
+        await expect(
+          host.locator(id === "character" ? ".left-panel" : ".left"),
+        ).toBeVisible();
+      }
+      await host.locator('[data-panel-target="canvas"]').tap();
+      await expect(
+        host.locator(id === "notes" ? ".library" : ".center"),
+      ).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  }
+  test("notes select a piece into properties and provide touch play keys", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const notes = await open(page, "notes");
+    await notes.locator("#matrix .card").first().tap();
+    await expect(notes).toHaveAttribute("data-mobile-panel", "right");
+    await expect(notes.locator(".inspector")).toBeVisible();
+    await notes.locator('[data-view="play"]').tap();
+    await expect(notes.locator(".touch-note-keys button")).toHaveCount(4);
+    await notes.locator("#btnPlay").tap();
+    await notes.locator(".touch-note-keys button").first().tap();
+    expect(
+      await notes
+        .locator("#playCanvas")
+        .evaluate((e) => e.getBoundingClientRect().width <= innerWidth),
+    ).toBe(true);
+  });
+  test("sprites allow PNG import and settings on touch devices", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const sprites = await open(page, "sprites");
+    await sprites
+      .locator("#filePngs")
+      .setInputFiles(resolve("public/fnf/bf.png"));
+    await expect(sprites.locator("#grid .frame")).toHaveCount(1);
+    await sprites.locator('[data-panel-target="left"]').tap();
+    await sprites.locator("#padding").fill("6");
+    await sprites.locator('[data-panel-target="canvas"]').tap();
+    await expect(sprites.locator("#grid .frame")).toHaveCount(1);
+  });
+});
+
+async function fakeYouTube(page) {
+  await page.addInitScript(() => {
+    window.__yt = {};
+    window.YT = {
+      Player: class {
+        constructor(id, options) {
+          this.options = options;
+          window.__yt.options = options;
+          window.__yt.player = this;
+          const frame = document.createElement("iframe");
+          frame.title = "YouTube test";
+          document.getElementById(id).replaceWith(frame);
+          setTimeout(() => options.events.onReady(), 0);
+        }
+        setVolume(v) {
+          window.__yt.volume = v;
+        }
+        playVideo() {
+          window.__yt.playing = true;
+          this.options.events.onStateChange({ data: 1 });
+        }
+        pauseVideo() {
+          window.__yt.playing = false;
+          this.options.events.onStateChange({ data: 2 });
+        }
+        seekTo(v) {
+          window.__yt.seek = v;
+        }
+      },
+    };
+  });
+}
+
+test("music is user-initiated, loops the requested song and saves volume", async ({
+  page,
+}) => {
+  await fakeYouTube(page);
+  await page.goto("/");
+  await expect(page.locator("#music-panel")).not.toBeVisible();
+  expect(await page.locator("iframe").count()).toBe(0);
+  await page.locator("#music-toggle").click();
+  await page.locator("#music-play").click();
+  await expect(page.locator("#music-play")).toContainText("Pausar");
+  expect(await page.evaluate(() => window.__yt.options.videoId)).toBe(
+    "rjJhvb3P8ic",
+  );
+  expect(
+    await page.evaluate(() => window.__yt.options.playerVars),
+  ).toMatchObject({ loop: 1, playlist: "rjJhvb3P8ic", playsinline: 1 });
+  await page.locator("#music-volume").fill("42");
+  expect(await page.evaluate(() => window.__yt.volume)).toBe(42);
+  await page.locator('[data-workspace-tab="sprites"]').click();
+  await expect(page.locator("#music-play")).toContainText("Pausar");
+  await page.evaluate(() =>
+    window.__yt.options.events.onStateChange({ data: 0 }),
+  );
+  expect(await page.evaluate(() => window.__yt.seek)).toBe(0);
+  await page.locator("#close-music").click();
+  expect(await page.evaluate(() => window.__yt.playing)).toBe(false);
+  await page.reload();
+  await page.locator("#music-toggle").click();
+  await expect(page.locator("#music-volume")).toHaveValue("42");
+});
+
+test("YouTube errors provide a clear fallback instead of pretending to play", async ({
+  page,
+}) => {
+  await fakeYouTube(page);
+  await page.goto("/");
+  await page.locator("#music-toggle").click();
+  await page.locator("#music-play").click();
+  await expect(page.locator("#music-play")).toContainText("Pausar");
+  await page.evaluate(() => window.__yt.options.events.onError());
+  await expect(page.locator("#music-status")).toContainText("bloqueado");
+  await expect(page.locator("#music-play")).toContainText("Reproducir");
+  await expect(page.locator("#music-file")).toHaveAttribute(
+    "accept",
+    "audio/*",
+  );
+});
+
+test("local audio alternative works without YouTube and keeps loop and volume", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.__audio = null;
+    window.Audio = class extends EventTarget {
+      constructor() {
+        super();
+        window.__audio = this;
+        this.loop = false;
+        this.volume = 1;
+        this.preload = "";
+        this.paused = true;
+      }
+      async play() {
+        this.paused = false;
+      }
+      pause() {
+        this.paused = true;
+        this.dispatchEvent(new Event("pause"));
+      }
+    };
+  });
+  await page.goto("/");
+  await page.locator("#music-toggle").click();
+  await page
+    .locator("#music-file")
+    .setInputFiles({
+      name: "mi-cancion.wav",
+      mimeType: "audio/wav",
+      buffer: Buffer.from("test-audio"),
+    });
+  await expect(page.locator("#music-play")).toContainText("Pausar");
+  expect(await page.evaluate(() => window.__audio.loop)).toBe(true);
+  await page.locator("#music-volume").fill("60");
+  expect(await page.evaluate(() => window.__audio.volume)).toBe(0.6);
+  await page.locator("#close-music").click();
+  expect(await page.evaluate(() => window.__audio.paused)).toBe(false);
+  expect(await page.locator('script[src*="youtube"]').count()).toBe(0);
+  await page.locator("#music-toggle").click();
+  await page.locator("#music-play").click();
+  expect(await page.evaluate(() => window.__audio.paused)).toBe(true);
+});
+
+test("blocked browser storage does not prevent editors or music controls", async ({
+  page,
+}) => {
   await page.addInitScript(() =>
     Object.defineProperty(window, "localStorage", {
       get() {
-        throw new Error("Storage blocked");
+        throw new Error("blocked");
       },
     }),
   );
   await page.goto("/");
-  await page.locator('[data-favorite="notes"]').click();
-  await expect(page.locator('[data-favorite="notes"]')).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
   await open(page, "sprites");
-});
-
-test("simple layout removes sidebar and header bands and uses Freckle Face everywhere", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expect(
-    page.locator(".sidebar,.topbar,.workspace-tabs,.breadcrumb"),
-  ).toHaveCount(0);
-  await page.evaluate(() => document.fonts.ready);
-  expect(
-    await page.evaluate(() => document.fonts.check('16px "Freckle Face"')),
-  ).toBe(true);
-  const families = await page
-    .locator("body *")
-    .evaluateAll((elements) =>
-      elements.map((el) => getComputedStyle(el).fontFamily),
-    );
-  expect(families.every((font) => font.includes("Freckle Face"))).toBe(true);
-  await page.locator("#open-search").click();
-  await expect(page.locator("#search-input")).toHaveCSS(
-    "font-family",
-    /Freckle Face/,
-  );
-});
-
-test("native editor inputs, code labels and canvas text use the requested font", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const editor = await open(page, "sprites");
-  const families = await editor
-    .locator("*")
-    .evaluateAll((elements) =>
-      elements.map((el) => getComputedStyle(el).fontFamily),
-    );
-  expect(families.every((font) => font.includes("Freckle Face"))).toBe(true);
-  const canvas = editor.locator("canvas").first();
-  expect(
-    await canvas.evaluate((el) => {
-      const ctx = el.getContext("2d");
-      ctx.font = "bold 14px monospace";
-      return ctx.font;
-    }),
-  ).toContain("Freckle Face");
+  await page.locator("#music-toggle").click();
+  await expect(page.locator("#music-volume")).toHaveValue("25");
+  await page.locator("#music-volume").fill("0");
+  await expect(page.locator("#music-level")).toHaveText("0%");
 });

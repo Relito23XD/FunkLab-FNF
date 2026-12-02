@@ -38,6 +38,8 @@ for key,name in [('character','Character Editor.html'),('notes','NoteSkin Editor
   engines=re.sub(r'async function saveToWorkspace\(name, content, binary\)\{.*?\n\}', 'async function saveToWorkspace(name, content, binary) { /* Local downloads only. */ }', engines, count=1, flags=re.S)
  payload=base64.b64encode(gzip.compress(json.dumps(data,separators=(',',':')).encode(),compresslevel=9)).decode() if data else ''
  if payload:(out/f'{key}-assets.js').write_text('window.FunkLabAssets='+json.dumps(payload)+';\n')
+ if key=='character':
+  engines=engines.replace('function loadImage(src){src=window.SLICE_ASSETS?.[src]||src;', 'async function loadImage(src){src=await window.FunkLabLoadResource(window.SLICE_ASSETS?.[src]||src);').replace('async function toDataURL(src){src=window.SLICE_ASSETS?.[src]||src;', 'async function toDataURL(src){src=await window.FunkLabLoadResource(window.SLICE_ASSETS?.[src]||src);')
  meta={'body':body,'css':styles,'code':engines}
  (out/f'{key}.js').write_text('window.FunkLabEditors=window.FunkLabEditors||{};window.FunkLabEditors['+json.dumps(key)+']='+json.dumps(meta,ensure_ascii=False)+';\n')
  print(key,'engine',len(engines),'payload',len(payload))

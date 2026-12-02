@@ -2,3 +2,5 @@
 src/editors/*.js linguist-generated=true
 # Compressed original game catalog: avoid enormous line-based diffs.
 src/editors/character-assets.js -diff
+# Individually loaded binary image payloads, represented as scripts for file:// compatibility.
+src/editors/resources/*.js -diff linguist-generated=true
