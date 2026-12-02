@@ -93,7 +93,7 @@ function preview(t) {
   if (t.id === "notes")
     return `<div class="preview notes-preview"><div class="note-guides"><i></i><i></i><i></i><i></i></div><div class="note-row">${arrow("#cc8de5", -90)}${arrow("#7adbe3", 180)}${arrow("#a8e77b")}${arrow("#f08393", 90)}</div><div class="sustain one"></div><div class="sustain two"></div><span class="preview-label">4 DIRECCIONES · INFINITAS POSIBILIDADES</span><span class="hit-spark">${icon("spark")}</span><span class="preview-chip">${icon("notes")} Tu ritmo. Tu skin.</span></div>`;
   if (t.id === "stages")
-    return `<div class="preview stages-preview"><img class="stage-editor-snapshot" src="./public/fnf/stages-editor-preview.webp" alt="Editor de escenarios con capas, controles de cámara y el escenario de ejemplo" decoding="async" draggable="false"></div>`;
+    return `<div class="preview stages-preview"><div class="stage-lights"></div><img class="stage-dad" src="./public/fnf/dad.png" alt="" draggable="false"><img class="stage-gf" src="./public/fnf/gf.png" alt="" draggable="false"><img class="stage-bf" src="./public/fnf/bf.png" alt="" draggable="false"><span class="preview-chip">${icon("grid")} Tu escenario. Tu mundo.</span></div>`;
   return `<div class="preview sprites-preview"><div class="sprite-sheet">${Array.from({ length: 12 }, (_, i) => `<div><span>${mascot("#e6b879")}</span><small>idle${String(i).padStart(4, "0")}</small></div>`).join("")}</div><span class="atlas-size">512 × 512</span><span class="preview-chip">${icon("layers")} Todo encaja.</span></div>`;
 }
 function shell() {

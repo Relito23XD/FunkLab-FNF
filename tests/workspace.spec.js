@@ -40,15 +40,24 @@ test("home is informative and includes all four editor illustrations", async ({
   ).toBe(false);
 });
 
-test("Stages home card shows a real, locally bundled editor preview", async ({ page }) => {
-  await page.goto("/");
-  const card = page.locator(".tool-card").filter({ has: page.getByRole("heading", { name: "Stage Editor", exact: true }) });
-  const image = card.locator(".stage-editor-snapshot");
-  await expect(image).toHaveAttribute("src", "./public/fnf/stages-editor-preview.webp");
-  await expect(image).toBeVisible();
-  await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-  await expect(card.locator(".stage-dad,.stage-gf,.stage-bf")).toHaveCount(0);
-});
+for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:375,height:667}]) {
+  test(`Stages illustration keeps BF proportional and beside GF at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const preview=page.locator(".stages-preview");
+    const bf=preview.locator(".stage-bf"), gf=preview.locator(".stage-gf");
+    await expect(bf).toHaveAttribute("src","./public/fnf/bf.png");
+    await expect(preview.locator("img")).toHaveCount(3);
+    await expect.poll(()=>bf.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+    const box=await bf.boundingBox(), bounds=await preview.boundingBox(), girlfriend=await gf.boundingBox();
+    expect(box.width/box.height).toBeCloseTo(406/392,2);
+    expect(box.x).toBeGreaterThanOrEqual(girlfriend.x+girlfriend.width-1);
+    expect(box.x+box.width).toBeLessThan(bounds.x+bounds.width);
+    expect(box.y+box.height).toBeLessThan(bounds.y+bounds.height);
+    expect(box.width/bounds.width).toBeCloseTo(.27,2);
+    await expect(preview.locator(".stage-editor-snapshot")).toHaveCount(0);
+  });
+}
 
 test("search still opens a tool and handles no matches", async ({ page }) => {
   await page.goto("/");
