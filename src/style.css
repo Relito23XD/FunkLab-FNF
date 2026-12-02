@@ -1384,46 +1384,14 @@ dialog h2 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .stages-preview {
-  background: radial-gradient(ellipse at 50% 10%, #70647f, #2c2834 65%);
+  background: #302353;
 }
-.stages-preview::after {
-  content: "";
-  position: absolute;
-  inset: 70% 0 0;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 18px, #aaa3b51f 19px 20px),
-    #37313f;
-  border-top: 1px solid #a89ab34a;
-}
-/* One coordinate system keeps the three characters scaled and grounded together. */
-.stages-preview .stage-cast {
-  position: absolute;
-  left: 3%;
-  bottom: 20%;
-  width: 94%;
-  height: 74%;
-  z-index: 1;
-  pointer-events: none;
-}
-.stages-preview .preview-chip {
-  z-index: 2;
-}
-.stage-lights {
-  position: absolute;
-  inset: 0;
-  background:
-    conic-gradient(
-      from 155deg at 20% 0,
-      transparent 0deg,
-      #e6ddf528 20deg,
-      transparent 40deg
-    ),
-    conic-gradient(
-      from 165deg at 80% 0,
-      transparent 0deg,
-      #e6ddf51a 20deg,
-      transparent 40deg
-    );
+.stages-preview .stage-card-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 .editor-main {
   position: relative;

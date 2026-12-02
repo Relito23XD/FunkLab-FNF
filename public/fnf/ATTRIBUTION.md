@@ -9,3 +9,7 @@ The character and note PNG previews in this directory are crops of the original 
 - Bundled resource provenance: P-Slice, https://github.com/Psych-Slice/P-Slice
 
 Artwork remains the property of its respective creators. Its inclusion does not imply that the artwork is covered by FunkLab's code license or that FunkLab is an official game project. Consult the upstream projects for applicable artwork licensing and redistribution terms. Engine and resource license notices embedded in the supplied editors are preserved in the native editor data.
+
+## Stages home card
+
+`stages-preview.png` is the image supplied by the user as `fnf-daddy-dearest-stage-background.png`, included unchanged for the Stages information card. The upload did not include an author or license statement; no additional license is asserted here. It replaces the previous character composition only in the home card.

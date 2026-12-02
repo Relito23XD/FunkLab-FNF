@@ -46,36 +46,19 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 375, height: 667 },
 ]) {
-  test(`Stages cast stays proportional, separated and grounded at ${viewport.width}px`, async ({
-    page,
-  }) => {
+  test(`Stages card uses the supplied image without overlays at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
     const preview = page.locator(".stages-preview");
-    await expect(preview.locator(".stage-cast image")).toHaveCount(3);
-    await expect(preview.locator(".stage-bf")).toHaveAttribute(
-      "href",
-      "./public/fnf/bf.png",
-    );
-    const dad = await preview.locator(".stage-dad").boundingBox();
-    const gf = await preview.locator(".stage-gf").boundingBox();
-    const bf = await preview.locator(".stage-bf").boundingBox();
-    const bounds = await preview.boundingBox();
-    expect(dad.width / dad.height).toBeCloseTo(286 / 600, 3);
-    expect(gf.width / gf.height).toBeCloseTo(600 / 564, 3);
-    expect(bf.width / bf.height).toBeCloseTo(406 / 392, 3);
-    expect(dad.height / bf.height).toBeCloseTo(280 / 180, 2);
-    expect(gf.height / bf.height).toBeCloseTo(192.7 / 180, 2);
-    expect(dad.y + dad.height).toBeCloseTo(bf.y + bf.height, 1);
-    expect(gf.y + gf.height).toBeLessThan(bf.y + bf.height);
-    expect(dad.x + dad.width).toBeLessThan(gf.x);
-    expect(gf.x + gf.width).toBeLessThan(bf.x);
-    for (const box of [dad, gf, bf]) {
-      expect(box.x).toBeGreaterThanOrEqual(bounds.x);
-      expect(box.y).toBeGreaterThanOrEqual(bounds.y);
-      expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width);
-      expect(box.y + box.height).toBeLessThanOrEqual(bounds.y + bounds.height);
-    }
+    const image = preview.locator(".stage-card-image");
+    await expect(image).toHaveAttribute("src", "./public/fnf/stages-preview.png");
+    await expect(image).toBeVisible();
+    await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(image).toHaveCSS("object-fit", "cover");
+    await expect(preview.locator(".stage-cast,.stage-lights,.preview-chip")).toHaveCount(0);
+    const bounds = await preview.boundingBox(), box = await image.boundingBox();
+    expect(Math.abs(box.width - bounds.width)).toBeLessThanOrEqual(1);
+    expect(box.height).toBeLessThanOrEqual(bounds.height);
   });
 }
 
