@@ -52,6 +52,16 @@ El botón **Música** muestra un panel mínimo: reproducción/pausa, una barra d
 
 No hay YouTube, enlaces externos, selector de archivos ni otras pistas. Funciona también al abrir el HTML directamente y sin conexión. El archivo solo se carga al pulsar reproducir por primera vez; no se fuerza autoplay, para respetar las restricciones de Android y otros navegadores.
 
+## Importación Adobe Animate (Sprites / XML)
+
+Selecciona juntos `Animation.json`, `spritemap1.json` y su PNG (incluye también las demás spritemaps si existen). Se admiten matrices M3D en objeto o array y MX de BetterTextureAtlas.
+
+Los offsets legacy `BM.POS` y `ASI.POS` se suman a la traslación en los ejes del padre, sin volver a rotarlos o escalarlos. Las matrices de los símbolos anidados sí se componen jerárquicamente; se conservan las reflexiones y escalas no uniformes. `TRP` no se resta como un offset adicional de cada dibujo.
+
+Los timelines con cambios de transformación o varias instancias se renderizan completos, manteniendo su duración y modos de reproducción. Solo se desenvuelve un contenedor estático de un fotograma sin efectos, para ofrecer las animaciones de su símbolo hijo. La exportación FLA comparte el cálculo de geometría de los bitmaps con el render.
+
+Las pruebas de regresión incluyen una estructura DJ representativa y un atlas sintético de colores para comprobar posiciones y tamaños en el navegador. No sustituyen la revisión visual con el PNG original de cada personaje.
+
 ## Desarrollo y publicación
 
 ```bash
