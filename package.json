@@ -1,0 +1,46 @@
+{
+  "name": "funklab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "npm run build:stages && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "playwright test",
+    "build:stages": "npm run build:code-editor && vite build --config vite.stages.config.js",
+    "predev": "npm run build:stages",
+    "test:stages": "cd src/stages && node --import tsx --test tests/*.test.ts",
+    "build:code-editor": "vite build --config vite.code.config.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0",
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "postcss": "8.5.34",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "^6.1.0"
+  },
+  "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/legacy-modes": "6.5.5",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/theme-one-dark": "6.1.3",
+    "@codemirror/view": "6.44.2",
+    "clsx": "2.1.1",
+    "codemirror": "6.0.2",
+    "idb-keyval": "6.3.0",
+    "immer": "11.2.10",
+    "jszip": "3.10.2",
+    "lucide-react": "1.68.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "tailwind-merge": "3.4.0",
+    "zustand": "5.0.16"
+  }
+}

@@ -1,0 +1,92 @@
+/* Workspace chrome only. Do not filter the canvas, imported art or color inputs. */
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  contain: layout paint;
+  isolation: isolate;
+  color-scheme: dark;
+  background: #252629;
+  color: #ededee;
+  font-family: "Tiny5 Duo", sans-serif;
+}
+:host([hidden]) {
+  display: none !important;
+}
+#stage-root {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+*,
+*::before,
+*::after {
+  font-family: "Tiny5 Duo", sans-serif !important;
+  letter-spacing: normal;
+  scrollbar-color: #626367 transparent;
+}
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+button,
+input,
+select,
+textarea,
+summary {
+  outline-offset: 3px;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #cacbce;
+}
+button {
+  transition-duration: 140ms;
+}
+button:disabled {
+  opacity: 0.4;
+}
+/* Deliberate accent exception to the neutral editor chrome. */
+.pss-erect-badge {
+  background-color: #9bdcff;
+  color: #102c3c;
+}
+.pss-range::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, #64656a, #d4d4d8);
+}
+.pss-range::-moz-range-track {
+  background: linear-gradient(90deg, #64656a, #d4d4d8);
+}
+.pss-range::-webkit-slider-thumb {
+  border-color: #b4b4b8;
+}
+.pss-range::-moz-range-thumb {
+  border-color: #b4b4b8;
+}
+select option {
+  background: #303134;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Keep the original fixed-height layer rows readable with Freckle Face. */
+aside .absolute.left-0.right-0 > .min-w-0 > .flex.flex-wrap {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+aside .absolute.left-0.right-0 > .min-w-0 > .flex.flex-wrap > span {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

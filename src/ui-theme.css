@@ -1,0 +1,271 @@
+:root,
+:host {
+  font-variation-settings:
+    "wdth" 75,
+    "wght" 350,
+    "BLED" 0,
+    "JITT" 0,
+    "ROND" 0;
+  --fl-accent: #9bdcff;
+  --fl-accent-hover: #c2eaff;
+  --fl-ink: #102c3c;
+  --fl-soft: #9bdcff1c;
+  --fl-border: #9bdcff66;
+  --accent: #c8d0dd;
+  --accent-hover: #e3e7ee;
+}
+*,
+*::before,
+*::after {
+  scrollbar-color: #626970 #252a30;
+  scrollbar-width: thin;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #252a30;
+}
+::-webkit-scrollbar-thumb {
+  background: #626970;
+  border: 2px solid #252a30;
+  border-radius: 8px;
+}
+/* Most controls stay neutral; blue is reserved for small, intentional accents. */
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fl-accent);
+}
+button:disabled {
+  opacity: 0.4;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline-color: var(--fl-accent) !important;
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--fl-accent);
+}
+input[type="range"]::-webkit-slider-thumb {
+  background: var(--fl-accent) !important;
+  border-color: var(--fl-accent) !important;
+}
+input[type="range"]::-moz-range-thumb {
+  background: var(--fl-accent) !important;
+  border-color: var(--fl-accent) !important;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--fl-border) !important;
+}
+input[type="range"]::-moz-range-track {
+  background: var(--fl-border) !important;
+}
+.pss-expand-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 34px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.pss-code-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(1150px, calc(100vw - 32px));
+  height: min(860px, calc(100dvh - 40px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--fl-border);
+  border-radius: 16px;
+  background: #25292e;
+  color: #e7edf4;
+  overflow: hidden;
+}
+.pss-code-dialog::backdrop {
+  background: #080b10c9;
+}
+.pss-code-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.pss-code-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #454c56;
+}
+.pss-code-header strong {
+  display: block;
+  font-size: 20px;
+}
+.pss-code-header span {
+  display: block;
+  font-size: 14px;
+  color: #aab9c8;
+  margin-top: 4px;
+}
+.pss-code-header button {
+  padding: 8px;
+  border-radius: 8px;
+}
+.pss-code-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+}
+.pss-code-tools button,
+.pss-code-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 15px;
+  min-height: 36px;
+}
+.pss-code-tools label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 15px;
+}
+.pss-code-tools select {
+  border: 1px solid #596572;
+  background: #22272e;
+  border-radius: 6px;
+  padding: 5px;
+}
+.pss-code-help {
+  margin: 0;
+  padding: 0 16px 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #aebdcc;
+}
+.pss-code-surface {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.pss-code-dialog .cm-editor,
+.pss-code-dialog .cm-editor * {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
+  letter-spacing: normal !important;
+}
+.pss-code-dialog .cm-editor .cm-panels {
+  font-size: 13px;
+}
+.pss-code-dialog .cm-editor input {
+  min-width: 60px;
+  background: #202327;
+  color: #e5edf4;
+}
+.pss-code-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid #454c56;
+  font-size: 14px;
+}
+.pss-code-footer > div {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .pss-code-dialog {
+    width: calc(100vw - 12px);
+    height: calc(100dvh - 16px);
+    border-radius: 10px;
+  }
+  .pss-code-header {
+    padding: 10px 12px;
+  }
+  .pss-code-header strong {
+    font-size: 17px;
+  }
+  .pss-code-tools {
+    padding: 8px;
+    gap: 6px;
+  }
+  .pss-code-tools label {
+    margin-left: 0;
+  }
+  .pss-code-help {
+    padding: 0 10px 8px;
+    font-size: 12px;
+  }
+  .pss-code-footer {
+    padding: 8px;
+  }
+}
+/* Code remains fixed-width; decorative type is never used for source text. */
+.font-mono,
+pre,
+code,
+textarea[spellcheck="false"] {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
+}
+/* Keep the original outer editor navigation, including its display type. */
+.simple-links button {
+  font-family: "Freckle Face", cursive;
+  font-variation-settings: normal;
+}
+/* The expanded code editor is neutral too; only its main apply action is blue. */
+.pss-expand-code,
+.pss-code-tools button,
+.pss-code-header button,
+.pss-code-footer button,
+.pss-code-dialog .cm-panels button {
+  background: #30353b;
+  color: #dce1e7;
+  border-color: #515961;
+}
+.pss-expand-code:hover,
+.pss-code-tools button:hover,
+.pss-code-header button:hover,
+.pss-code-footer button:hover {
+  background: #3d444c;
+}
+.pss-expand-code > svg {
+  color: var(--fl-accent);
+}
+.pss-code-tools button[aria-pressed="true"] {
+  border-color: var(--fl-accent);
+}
+.pss-code-footer button.primary {
+  background: var(--fl-accent);
+  color: var(--fl-ink);
+  border-color: var(--fl-accent);
+}
+.pss-code-footer button.primary:hover {
+  background: var(--fl-accent-hover);
+}

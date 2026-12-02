@@ -1,1 +1,124 @@
-# FunkLab-FNF
+# FunkLab
+
+Un espacio en español para Friday Night Funkin’, con cuatro editores nativos: Personajes, Notas, Sprites y Stages.
+
+## Abrir sin instalar nada
+
+Descarga y descomprime **todo el proyecto** y abre `index.html`. Mantén `src/` y `public/` junto al HTML. También se puede abrir `dist/index.html` después de compilar, conservando todo su contenido.
+
+Las páginas de `Editores Web FNF/` son las fuentes históricas: no se cargan dentro de la aplicación. Los editores utilizan componentes DOM con estilos aislados, no iframes. Los motores se cargan localmente. Stages conserva los catálogos y créditos opcionales de su versión original, que pueden descargar recursos de Internet al solicitarlos.
+
+## Inicio e interfaz
+
+- Inicio exclusivamente informativo: presenta la función y los formatos de cada editor y conserva sus ilustraciones de FNF. No tiene favoritos, filtros, historial ni botones de selección de herramientas.
+- El menú pequeño es el acceso a los cuatro editores; también hay búsqueda con Ctrl/Cmd + K.
+- Diseño sencillo gris oscuro, sin panel lateral de navegación ni franjas superiores.
+- **Tiny5 Duo** en textos, menús, controles y etiquetas de los lienzos. **Freckle Face** queda en el logotipo, títulos cortos de la portada/ayuda y el menú superior de editores, que conserva su estilo gris original. El código utiliza una fuente monoespaciada del sistema para facilitar su lectura. Ambas fuentes de la interfaz se sirven localmente; Tiny5 Duo está comprimida a WOFF2 (~83 KB).
+- Botones, pestañas y barras de desplazamiento mayoritariamente grises. El azul claro queda como acento puntual en rangos, foco de teclado, insignias Erect, el icono de ampliar código y la acción Aplicar; el pulgar de desplazamiento solo se colorea al pasar el ratón. Icono de la web: una flecha sencilla de estilo FNF, con el mismo acento.
+- Al entrar en cualquiera de los cuatro editores aparece una barra de carga, también al volver a una sesión abierta. La primera entrada espera al motor (y al proyecto inicial de Stages); las siguientes muestran una transición breve sin recargar el editor.
+- Sesiones en memoria: cambiar de editor o volver al inicio conserva los archivos abiertos. **Exporta antes de cerrar o recargar**. Stages conserva además el autoguardado IndexedDB de su versión original cuando el navegador lo permite; las demás herramientas mantienen sus sesiones en memoria.
+
+## Android y controles táctiles
+
+Los editores se reorganizan al ancho del teléfono, en lugar de mostrar una página de escritorio de 700 px:
+
+- **Personajes:** botones para Lienzo, Personajes y Propiedades; arrastre táctil del personaje y línea de tiempo adaptada.
+- **Notas:** paneles Piezas y Propiedades; seleccionar una pieza abre su inspector. El simulador dispone de cuatro teclas táctiles además del teclado físico.
+- **Sprites:** paneles Fotogramas, Ajustes y Animación; importación desde el selector de archivos, controles de empaquetado y menús accesibles al tacto.
+- **Stages:** conserva sus paneles inferiores táctiles de Capas, Editar, Escenario, Recursos, Exportar y Créditos.
+- Inputs de 16 px, controles más grandes, barras de herramientas reorganizadas y consideración de las áreas seguras de pantalla.
+
+El inicio cabe en la ventana. Los paneles con muchas opciones, matrices o fotogramas tienen desplazamiento interno cuando lo necesitan. La adaptación se prueba en Chromium con viewport móvil, emulación táctil e `isMobile`; no equivale a probar cada modelo físico de Android.
+
+## Editores
+
+Se conservan los motores existentes:
+
+- **Personajes:** 50 personajes, animaciones, offsets, iconos, escenario de referencia, importación, proyecto, JSON y mod ZIP.
+- **Notas:** notas, splashes, variantes pixel, colores, tamaños, prueba de juego y exportación PNG/XML/ZIP.
+- **Sprites:** importación PNG, PNG/XML y atlas; selección, clonación, orden, animación, empaquetado y exportaciones PNG/XML/ZIP, JSON y conversión de atlas Adobe Animate a FLA.
+
+### Stages: mismo editor, interfaz gris
+
+La pestaña **Stages** integra `Editor Stages Web.zip` de `main` sin iframe. Se conserva el editor completo: capas, imágenes y atlas, personajes, escenarios base, ajustes de cámara, animaciones, comportamientos, shaders, guardado/apertura `.psychstage` y exportación JSON/Lua/ZIP para Psych Engine.
+
+El cambio de apariencia solo afecta al editor: paneles, botones, menús, bordes y tipografía. Las imágenes, los colores elegidos y los efectos de los escenarios no se desaturan. El inicio incluye una cuarta tarjeta informativa de Stages con arte local de FNF; los otros tres editores mantienen sus funciones. Se puede entrar también desde la búsqueda de herramientas.
+
+Los campos de **Lua propio y shader propio (.frag)** de personajes y capas del escenario tienen un botón **Abrir editor ampliado**. El panel permite ver números de línea, colores de sintaxis, plegar bloques, buscar/reemplazar, ajustar líneas y cambiar el tamaño del código. Se edita un borrador con su propio deshacer: **Aplicar cambios** lo guarda en el proyecto y **Cancelar** lo descarta tras confirmar si hay cambios. La reproducción se pausa mientras se edita y se recupera al cerrar. El motor de código se carga solo cuando se abre el panel, también sin servidor; no se descarga ni arranca desde Inicio.
+
+Código, procedencia y compilación del módulo: [`src/stages/README.md`](src/stages/README.md).
+
+## Rendimiento
+
+- El inicio no descarga motores, catálogo ni recursos de los editores.
+- El bootstrap del catálogo pasó de **74.960.721 a 736.665 bytes**: más de un 99% menos para ese archivo, no para el conjunto de todos los recursos.
+- Los 50 recursos de imagen del catálogo están separados en `src/editors/resources/`; se solicita únicamente el atlas que necesita el personaje elegido. El catálogo sigue completo.
+- Los atlas se convierten a URLs Blob reutilizables. Los scripts temporales y sus datos base64 se liberan tras cargarlos; el motor limita los atlas decodificados inactivos.
+- Los bucles de animación de los editores se suspenden al salir de su pestaña y se reanudan al volver. Al abrir Stages, las otras sesiones quedan desconectadas del documento y sus callbacks no ejecutan el dibujo de fondo; no se altera la música elegida.
+- Las miniaturas animadas y la vista de lluvia de Stages se detienen fuera de pantalla, al salir del editor y mientras se manipula el lienzo. Cuando están visibles se actualizan a un máximo de 24 FPS para dar prioridad al escenario.
+- Stages agrupa los movimientos por fotograma, conserva la última posición al soltar y reutiliza las capas estáticas a ambos lados de la selección. La caché tiene un límite de 48 MiB y se desactiva para mezclas especiales, lluvia, shaders personalizados y durante la reproducción.
+- Durante una manipulación en modo Nítido, Stages utiliza temporalmente el presupuesto del modo Fluido (DPR máximo 1,5). Al soltar se restaura el modo elegido. No cambia el proyecto, los archivos exportados ni la calidad final.
+- Se mantienen los scripts clásicos y las rutas relativas para funcionar con `file://`, sin depender de un backend.
+
+## Música de fondo
+
+El tema del reproductor global sigue siendo **`EditorMusic.mp3`**, tomado de `main` e incluido en la carpeta principal del proyecto. La compilación lo copia a `dist/EditorMusic.mp3`.
+
+El botón **Música** muestra un panel mínimo: reproducción/pausa, una barra de volumen y su porcentaje. El tema se repite automáticamente. Cerrar el panel o cambiar de editor no interrumpe la canción. El volumen se conserva en este navegador si localStorage está disponible.
+
+El panel global no tiene YouTube, enlaces externos, selector de archivos ni otras pistas. La sección de créditos interna de Stages conserva su reproductor original y se detiene al salir de esa herramienta. Funciona también al abrir el HTML directamente y sin conexión. El archivo solo se carga al pulsar reproducir por primera vez; no se fuerza autoplay, para respetar las restricciones de Android y otros navegadores.
+
+## Importación Adobe Animate (Sprites / XML)
+
+Selecciona juntos `Animation.json`, `spritemap1.json` y su PNG (incluye también las demás spritemaps si existen). Se admiten matrices M3D en objeto o array y MX de BetterTextureAtlas.
+
+El modo **Matrices del JSON (estándar)** compone las transformaciones de padres e hijos. `BM.POS` es una posición local del bitmap dentro de su instancia SI, igual que en el [renderer de referencia de Starling para Adobe Animate](https://github.com/Gamua/Starling-Extension-Adobe-Animate/blob/master/src/starling/extensions/animate/Symbol.as). No se confunde con `ASI.POS`, ni se resta `TRP` como otro desplazamiento de cada dibujo.
+
+En **Ajustes del sprite → Bitmaps de Adobe (SI.BM)** también está disponible **Atlas prerenderizado (primera pose)** para PNG cuyas piezas ya incluyen la escala/giro de su primera aparición. Este modo elimina esa base de cada bitmap, pero conserva los cambios relativos de escala, giro, reflexión y posición de las poses siguientes. Solo afecta a bitmaps SI.BM; los símbolos anidados y ASI mantienen sus matrices. No se activa por el nombre del personaje, las dimensiones del PNG ni la versión del exportador: el JSON no declara si el raster se ha transformado previamente.
+
+Se puede elegir el modo antes de importar o cambiarlo después. En este último caso se pide confirmación y se regeneran únicamente los fotogramas del último atlas Adobe, sin duplicarlos ni borrar otras imágenes importadas. Los cambios manuales de esos fotogramas se pierden al regenerarlos. Se conservan los datos originales en memoria para poder volver al modo estándar sin acumular transformaciones.
+
+Los timelines con cambios de transformación o varias instancias se renderizan completos, manteniendo su duración y modos de reproducción. Solo se desenvuelve un contenedor estático de un fotograma sin efectos, para ofrecer las animaciones de su símbolo hijo. La exportación FLA utiliza la misma geometría y el mismo modo que la previsualización y el PNG/XML Sparrow.
+
+Las pruebas incluyen el atlas PNG de DJ proporcionado por el usuario, sus 19 regiones y una reproducción compacta de su timeline de 14 fotogramas a 24 FPS. Se verifican ambos modos, la regeneración reversible, los tamaños de píxel, las matrices y el origen común de la exportación Sparrow. Un atlas sintético permite comprobar también el color y la transparencia de píxeles concretos. La elección del modo prerenderizado no sustituye la comparación con una reproducción de referencia del proyecto Animate original.
+
+## Desarrollo y publicación
+
+```bash
+npm ci
+npm run dev
+```
+
+El servidor escucha en `0.0.0.0:5173` y admite hosts de vista previa.
+
+```bash
+npm run build
+npm run preview
+```
+
+Publica `dist/` en un alojamiento estático, incluida una subcarpeta. Los archivos de edición se procesan en el navegador. No hay API de archivos, cuentas ni servicios externos. La música global también se sirve desde el propio proyecto; los catálogos y créditos opcionales de Stages mantienen sus fuentes originales.
+
+## Pruebas
+
+```bash
+npx playwright install chromium
+npm run build
+npm test
+npm run test:stages
+```
+
+Se verifican: inicio informativo, varias resoluciones sin scroll general, búsqueda, carga diferida del atlas, catálogo completo, persistencia de sesiones, importación PNG, exportaciones JSON y ZIP, apertura directa de ambos HTML, tipografía, paneles Android, teclas táctiles y controles de música. Define `CHROMIUM_PATH` para usar un Chromium instalado.
+
+## Mantenimiento
+
+- `src/main.js`: inicio y navegación.
+- `src/native-editors.js`: contexto DOM, fuentes, recursos diferidos y sesiones.
+- `src/editor-mobile.css`: presentación táctil de los tres editores.
+- `src/music.js`: reproductor opcional y audio local.
+- `src/stages/`: editor de stages original, tema gris y adaptador de montaje.
+- `vite.stages.config.js`: genera el módulo clásico y sus estilos aislados.
+- `src/editors/{character,notes,sprites}.js`: controles y motores migrados.
+
+`scripts/migrate-editors.py` documenta la extracción inicial de los HTML históricos (Python y Pillow). Después de una nueva extracción, ejecuta `python3 scripts/split-catalog.py` para repartir los atlas. No se ejecutan durante desarrollo o compilación; no hace falta regenerarlos al modificar el diseño.
+
+Licencias de fuentes: `public/fonts/`. Avisos de terceros conservados en los motores. Procedencia de los sprites: `public/fnf/ATTRIBUTION.md`.
