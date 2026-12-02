@@ -1,8 +1,9 @@
 import { defineConfig } from "vite";
-import { cpSync, readFileSync } from "node:fs";
+import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 export default defineConfig({
+  base: "./",
   server: { host: "0.0.0.0", allowedHosts: true },
   preview: { host: "0.0.0.0", allowedHosts: true },
   plugins: [
@@ -26,6 +27,24 @@ export default defineConfig({
         });
       },
       closeBundle() {
+        // File URLs cannot load stylesheets in anonymous CORS mode.
+        const htmlPath = resolve("dist/index.html");
+        writeFileSync(
+          htmlPath,
+          readFileSync(htmlPath, "utf8").replace(
+            / crossorigin(?:="[^"]*")?/g,
+            "",
+          ),
+        );
+        // The entry is intentionally a classic script for file:// support.
+        cpSync(resolve("src/main.js"), resolve("dist/src/main.js"), {
+          recursive: true,
+        });
+        cpSync(
+          resolve("public/favicon.svg"),
+          resolve("dist/public/favicon.svg"),
+          { recursive: true },
+        );
         cpSync(resolve("Editores Web FNF"), resolve("dist/Editores Web FNF"), {
           recursive: true,
         });
