@@ -1,0 +1,11 @@
+# Friday Night Funkin’ artwork
+
+The PNG previews in this directory are crops of the original game atlases already bundled in the Character Editor and NoteSkin Editor supplied in this repository. They were not AI-generated or drawn for FunkLab.
+
+- Characters: Boyfriend, Girlfriend, Daddy Dearest, Pico.
+- Notes: the four directional receptor sprites.
+- Original game: Friday Night Funkin’, The Funkin’ Crew and its artists, including PhantomArcade and evilsk8r.
+- Upstream game: https://github.com/FunkinCrew/Funkin
+- Bundled resource provenance: P-Slice, https://github.com/Psych-Slice/P-Slice
+
+Artwork remains the property of its respective creators. Its inclusion does not imply that the artwork is covered by FunkLab's code license or that FunkLab is an official game project. Consult the upstream projects for applicable artwork licensing and redistribution terms. Engine and resource license notices embedded in the supplied editors are preserved in the native editor data.

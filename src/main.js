@@ -81,10 +81,20 @@ function save() {
     // Keep the workspace functional with in-memory preferences.
   }
 }
-const mascot = (color = "#b9a4e2") =>
-  `<svg viewBox="0 0 160 170" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="84" cy="155" rx="55" ry="8" fill="#000" opacity=".2"/><path d="m43 119-16 20 30 4 15-17m28-6 22 19-28 7-12-19" fill="#dddde0" stroke="#222025" stroke-width="5" stroke-linejoin="round"/><path d="M44 72c-19-50 62-73 77-23 6 17 2 38-1 50l12 28-25-5-17 12-18-13-29 4 7-29z" fill="${color}" stroke="#222025" stroke-width="5" stroke-linejoin="round"/><path d="M50 63c-3-39 58-53 65-10" stroke="#222025" stroke-width="10"/><path d="m43 61-7 3 4 25 13-1-1-26zm74-10 10 1 3 25-12 3z" fill="#d5f59c" stroke="#222025" stroke-width="5"/><path d="m64 65 13 7-13 5m37-18-11 10 13 1" stroke="#222025" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 88q14 10 26-4l-3 16-18 1z" fill="#222025"/><path d="m51 96-17 4-9-12-9 7 13 22 25-5m58-21 19-5 2 13-16 10" fill="${color}" stroke="#222025" stroke-width="5" stroke-linejoin="round"/><rect x="130" y="69" width="13" height="33" rx="6" transform="rotate(-16 130 69)" fill="#343438" stroke="#222025" stroke-width="4"/><circle cx="133" cy="65" r="12" fill="#b7bbc1" stroke="#222025" stroke-width="4"/><path d="m124 63 15 4m-13-10 16 5" stroke="#55545d" stroke-width="2"/></svg>`;
-const arrow = (color, rotation = 0) =>
-  `<svg viewBox="0 0 90 90" style="--rotation:${rotation}deg" class="note-arrow"><path d="M34 78V44H12L45 10l33 34H56v34z" fill="${color}" stroke="#202623" stroke-width="8" stroke-linejoin="round"/><path d="M39 65V39H26l19-20 19 20H51v26" fill="none" stroke="white" stroke-opacity=".55" stroke-width="4"/></svg>`;
+const mascot = () =>
+  '<img src="./public/fnf/bf.png" alt="Boyfriend, Friday Night Funkin’" draggable="false">';
+const arrow = (color, rotation = 0) => {
+  const lane =
+    rotation === -90
+      ? "left"
+      : rotation === 180
+        ? "down"
+        : rotation === 90
+          ? "right"
+          : "up";
+  return `<img class="note-arrow" src="./public/fnf/note-${lane}.png" alt="Nota ${lane}" draggable="false">`;
+};
+const editorSessions = new Map();
 function preview(t) {
   if (t.id === "character")
     return `<div class="preview character-preview"><span class="preview-label">idle <i></i> 24 FPS</span><div class="crosshair"></div><div class="mascot">${mascot()}</div><div class="mini-frames">${Array.from({ length: 7 }, (_, i) => `<span class="${i === 2 ? "selected" : ""}">${mascot()}<small>0${i + 1}</small></span>`).join("")}</div><span class="preview-chip">${icon("user")} boyfriend.json</span></div>`;
@@ -97,7 +107,10 @@ function navItem(id, label, ico, badge = "") {
 }
 function shell() {
   document.querySelector("#app").innerHTML =
-    `<aside class="sidebar"><a class="brand" href="#" aria-label="FunkLab inicio"><img src="./public/favicon.svg" alt=""><span>funklab<span class="brand-dot">.</span></span><b>BETA</b></a><div class="workspace-label"><span class="workspace-avatar">F</span><div>Mi espacio creativo<small>Friday Night Funkin’ tools</small></div><span class="workspace-chevron">⌄</span></div><div class="nav-caption">WORKSPACE</div><nav>${navItem("home", "Inicio", "home")}${navItem("all", "Todas las herramientas", "grid", "3")}${navItem("favorites", "Favoritos", "star")}<div class="nav-caption tools-caption">HERRAMIENTAS</div>${tools.map((t) => navItem(t.id, t.label, t.icon)).join("")}</nav><div class="sidebar-bottom"><div class="local-card"><span class="local-symbol">${icon("shield")}</span><strong>Tu creatividad. Tus archivos.</strong><p>Todo se procesa en tu navegador.<br>Sin subir nada. Sin límites.</p><span><i></i> 100% local y gratuito</span></div><button class="nav-item" data-help="guide">${icon("help")}<span>Ayuda y documentación</span>${icon("external")}</button><div class="sidebar-footer"><span class="tiny-logo">f.</span><span>Hecho para la comunidad FNF</span><span class="version">v1.0</span></div></div></aside><div class="app-body"><header class="topbar"><div class="breadcrumb"><button id="mobile-menu" aria-label="Abrir menú">☰</button><span>Workspace</span>${icon("chevron")}<strong id="breadcrumb-name">Inicio</strong></div><button class="search-button" id="open-search">${icon("search")}<span>Buscar herramientas...</span><kbd>⌘ K</kbd></button><div class="top-actions"><span class="online-dot"></span><span>Todos los sistemas listos</span><div class="top-divider"></div><button class="avatar" data-help="local" aria-label="Información de mi espacio local">FL</button></div></header><main id="main"></main><footer class="main-footer"><span>Menos complicaciones. Más creación.</span><span>Hecho con ${icon("notes")} para Friday Night Funkin’<b>·</b>FunkLab © ${new Date().getFullYear()}</span></footer></div><dialog id="modal"></dialog><div id="toast" role="status"></div>`;
+    `<aside class="sidebar"><a class="brand" href="#" aria-label="FunkLab inicio"><img src="./public/favicon.svg" alt=""><span>funklab<span class="brand-dot">.</span></span><b>BETA</b></a><div class="workspace-label"><span class="workspace-avatar">F</span><div>Mi espacio creativo<small>Friday Night Funkin’ tools</small></div><span class="workspace-chevron">⌄</span></div><div class="nav-caption">WORKSPACE</div><nav>${navItem("home", "Inicio", "home")}${navItem("all", "Todas las herramientas", "grid", "3")}${navItem("favorites", "Favoritos", "star")}<div class="nav-caption tools-caption">HERRAMIENTAS</div>${tools.map((t) => navItem(t.id, t.label, t.icon)).join("")}</nav><div class="sidebar-bottom"><div class="local-card"><span class="local-symbol">${icon("shield")}</span><strong>Tu creatividad. Tus archivos.</strong><p>Todo se procesa en tu navegador.<br>Sin subir nada. Sin límites.</p><span><i></i> 100% local y gratuito</span></div><button class="nav-item" data-help="guide">${icon("help")}<span>Ayuda y documentación</span>${icon("external")}</button><div class="sidebar-footer"><span class="tiny-logo">f.</span><span>Hecho para la comunidad FNF</span><span class="version">v1.0</span></div></div></aside><div class="app-body"><header class="topbar"><div class="breadcrumb"><button id="mobile-menu" aria-label="Abrir menú">☰</button><span>Workspace</span>${icon("chevron")}<strong id="breadcrumb-name">Inicio</strong></div><button class="search-button" id="open-search">${icon("search")}<span>Buscar herramientas...</span><kbd>⌘ K</kbd></button><div class="top-actions"><span class="online-dot"></span><span>Todos los sistemas listos</span><div class="top-divider"></div><button class="avatar" data-help="local" aria-label="Información de mi espacio local">FL</button></div></header><div class="workspace-tabs" role="tablist" aria-label="Mesas de trabajo"><button role="tab" class="active" data-workspace-tab="home">${icon("home")} Inicio</button>${tools.map((t) => `<button role="tab" data-workspace-tab="${t.id}">${icon(t.icon)} ${t.name}<span class="tab-dot"></span></button>`).join("")}<span class="tabs-local">${icon("shield")} LOCAL WORKSPACE</span></div><main id="main"></main><footer class="main-footer"><span>Menos complicaciones. Más creación.</span><span>Hecho con ${icon("notes")} para Friday Night Funkin’<b>·</b>FunkLab © ${new Date().getFullYear()}</span></footer></div><dialog id="modal"></dialog><div id="toast" role="status"></div>`;
+  document
+    .querySelectorAll("[data-workspace-tab]")
+    .forEach((b) => (b.onclick = () => navigate(b.dataset.workspaceTab)));
   bindShell();
   renderHome();
 }
@@ -114,7 +127,7 @@ function renderHome() {
       : "Inicio";
   document.querySelector("#main").className = "dashboard";
   document.querySelector("#main").innerHTML =
-    `<div class="page-heading"><div><div class="eyebrow"><span></span> TU LABORATORIO CREATIVO</div><h1>${fav ? "Tus herramientas favoritas" : all ? "Todo lo que necesitas, aquí." : "Un buen mod empieza con una idea."}</h1><p>${fav ? "Guarda tus herramientas más usadas y tenlas siempre a mano." : "Las herramientas para hacerla realidad, en un solo lugar."}</p></div><span class="heading-sticker">LET’S MAKE<br><b>SOME NOISE!</b><svg viewBox="0 0 50 25"><path d="M3 10q20 20 43-3m-10 0h11v11"/></svg></span></div>${!fav && !all ? `<section class="hero"><div class="hero-text"><div class="hero-badge"><span>${icon("spark")}</span> MENOS SETUP. MÁS FUNKIN’.</div><h2>Tu próximo mod<br>empieza <span>aquí<svg viewBox="0 0 210 15"><path d="M3 9Q95-2 205 6M12 14Q120 4 192 11"/></svg></span><em>.</em></h2><p>Crea personajes, diseña tus notas y construye tus spritesheets.<br>Sin instalaciones. Sin vueltas. A tu ritmo.</p><button class="primary-button" id="start-creating">Empezar a crear ${icon("arrow")}</button><span class="hero-footnote">Gratis. En tu navegador. Hecho para ti.</span></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><span class="art-plus plus-one">${icon("spark")}</span><span class="art-plus plus-two">+</span><span class="art-scribble">MAKE IT<br>FUNKY.</span><div class="hero-note note-left">${arrow("#d6b0f0", -90)}</div><div class="hero-note note-up">${arrow("#c7f49c")}</div><div class="hero-note note-right">${arrow("#97d8db", 90)}</div><div class="art-bars">${[15, 28, 43, 24, 60, 83, 51, 101, 67, 39, 71, 43, 23, 39, 19].map((h) => `<i style="height:${h}px"></i>`).join("")}</div><span class="art-coordinate">CREATIVITY: UNLIMITED ↗</span></div><div class="hero-index">01 / CREATE WITHOUT LIMITS</div></section>` : ""}<section class="tools-section" id="tools"><div class="section-heading"><div><h2>${fav ? "Hechas para tu workflow" : "Abre una herramienta. Desata una idea."}</h2><p>Tres editores, infinitas posibilidades. ¿Qué vas a crear hoy?</p></div><span class="tool-count">${fav ? favorites.length : 3} herramientas ${icon("grid")}</span></div><div class="filter-row"><div class="filter-tabs"><button data-filter="all" class="${filter === "all" ? "selected" : ""}">Todas <span>3</span></button><button data-filter="character" class="${filter === "character" ? "selected" : ""}">Personajes</button><button data-filter="notes" class="${filter === "notes" ? "selected" : ""}">Notas</button><button data-filter="sprites" class="${filter === "sprites" ? "selected" : ""}">Sprites y atlas</button></div><span class="browser-label">${icon("check")} Listas para tu navegador</span></div><div class="tool-grid">${
+    `<div class="page-heading"><div><div class="eyebrow"><span></span> TU LABORATORIO CREATIVO</div><h1>${fav ? "Tus herramientas favoritas" : all ? "Todo lo que necesitas, aquí." : "Un buen mod empieza con una idea."}</h1><p>${fav ? "Guarda tus herramientas más usadas y tenlas siempre a mano." : "Las herramientas para hacerla realidad, en un solo lugar."}</p></div><span class="heading-sticker">LET’S MAKE<br><b>SOME NOISE!</b><svg viewBox="0 0 50 25"><path d="M3 10q20 20 43-3m-10 0h11v11"/></svg></span></div>${!fav && !all ? `<section class="hero"><div class="hero-text"><div class="hero-badge"><span>${icon("spark")}</span> MENOS SETUP. MÁS FUNKIN’.</div><h2>Tu próximo mod <br>empieza <span>aquí<svg viewBox="0 0 210 15"><path d="M3 9Q95-2 205 6M12 14Q120 4 192 11"/></svg></span><em>.</em></h2><p>Crea personajes, diseña tus notas y construye tus spritesheets.<br>Sin instalaciones. Sin vueltas. A tu ritmo.</p><button class="primary-button" id="start-creating">Empezar a crear ${icon("arrow")}</button><span class="hero-footnote">Gratis. En tu navegador. Hecho para ti.</span></div><div class="hero-art" aria-hidden="true"><div class="fnf-halo"></div><img class="hero-dad" src="./public/fnf/dad.png" alt=""><img class="hero-gf" src="./public/fnf/gf.png" alt=""><img class="hero-bf" src="./public/fnf/bf.png" alt=""><span class="fnf-art-label">FREEPLAY YOUR CREATIVITY.</span></div><div class="hero-index">01 / CREATE WITHOUT LIMITS</div></section>` : ""}<section class="tools-section" id="tools"><div class="section-heading"><div><h2>${fav ? "Hechas para tu workflow" : "Abre una herramienta. Desata una idea."}</h2><p>Tres editores, infinitas posibilidades. ¿Qué vas a crear hoy?</p></div><span class="tool-count">${fav ? favorites.length : 3} herramientas ${icon("grid")}</span></div><div class="filter-row"><div class="filter-tabs"><button data-filter="all" class="${filter === "all" ? "selected" : ""}">Todas <span>3</span></button><button data-filter="character" class="${filter === "character" ? "selected" : ""}">Personajes</button><button data-filter="notes" class="${filter === "notes" ? "selected" : ""}">Notas</button><button data-filter="sprites" class="${filter === "sprites" ? "selected" : ""}">Sprites y atlas</button></div><span class="browser-label">${icon("check")} Listas para tu navegador</span></div><div class="tool-grid">${
       tools
         .filter(
           (t) =>
@@ -129,12 +142,27 @@ function renderHome() {
         ? `<div class="recent-list">${recent
             .map((r) => {
               let t = tools.find((t) => t.id === r.id);
-              return `<button class="recent-item" data-open="${t.id}"><span class="recent-icon ${t.color}">${icon(t.icon)}</span><span><strong>${t.name}</strong><small>Volver al editor · Los archivos se importan en cada sesión</small></span><time>${new Date(r.at).toLocaleDateString("es", { day: "numeric", month: "short" })}</time>${icon("arrow")}</button>`;
+              return `<button class="recent-item" data-open="${t.id}"><span class="recent-icon ${t.color}">${icon(t.icon)}</span><span><strong>${t.name}</strong><small>Volver al editor · Sesión disponible en esta pestaña</small></span><time>${new Date(r.at).toLocaleDateString("es", { day: "numeric", month: "short" })}</time>${icon("arrow")}</button>`;
             })
             .join("")}</div>`
         : `<div class="recent-empty"><span class="empty-folder">${icon("folder")}</span><div><strong>Un lienzo en blanco, mil posibilidades.</strong><p>Las herramientas que abras aparecerán aquí para que vuelvas más rápido.</p></div><button class="text-button" id="first-project">Crear algo nuevo ${icon("arrow")}</button></div>`
     }</section><section class="bottom-banner"><span class="banner-icon">${icon("spark")}</span><div><strong>De la primera nota al último fotograma.</strong><p>Un solo espacio para todo tu proceso creativo.</p></div><button class="text-button" data-help="guide">Conoce FunkLab ${icon("arrow")}</button></section>`;
   bindContent();
+}
+function setActiveTab(id) {
+  document
+    .querySelectorAll("[data-nav]")
+    .forEach((el) => el.classList.toggle("active", el.dataset.nav === id));
+  document.querySelectorAll("[data-workspace-tab]").forEach((el) => {
+    el.classList.toggle("active", el.dataset.workspaceTab === id);
+    el.setAttribute("aria-selected", String(el.dataset.workspaceTab === id));
+  });
+}
+function parkEditors() {
+  for (const el of editorSessions.values()) {
+    el.hidden = true;
+    el.remove();
+  }
 }
 function navigate(id) {
   document.querySelector(".sidebar").classList.remove("mobile-open");
@@ -142,47 +170,37 @@ function navigate(id) {
     openTool(id);
     return;
   }
-  if (
-    document.querySelector("#editor-frame") &&
-    !confirm(
-      "¿Volver al inicio? Exporta tus cambios antes de salir del editor.",
-    )
-  )
-    return;
+  parkEditors();
   current = id;
   filter = "all";
-  document
-    .querySelectorAll("[data-nav]")
-    .forEach((el) => el.classList.toggle("active", el.dataset.nav === id));
+  setActiveTab(id);
   renderHome();
-  window.scrollTo(0, 0);
 }
 function openTool(id) {
-  if (
-    document.querySelector("#editor-frame") &&
-    !confirm(
-      "¿Cambiar de herramienta? Exporta primero los cambios que quieras conservar.",
-    )
-  )
-    return;
   const t = tools.find((t) => t.id === id);
+  document.querySelector(".sidebar").classList.remove("mobile-open");
+  parkEditors();
   recent = [{ id, at: Date.now() }, ...recent.filter((r) => r.id !== id)].slice(
     0,
     3,
   );
   save();
   current = id;
+  setActiveTab(id);
   document.querySelector("#breadcrumb-name").textContent = t.name;
-  document
-    .querySelectorAll("[data-nav]")
-    .forEach((el) => el.classList.toggle("active", el.dataset.nav === id));
   const main = document.querySelector("#main");
   main.className = "editor-main";
-  main.innerHTML = `<div class="editor-top"><button class="secondary-button" id="back-home">← Volver al inicio</button><span>${icon(t.icon)}<strong>${t.name}</strong></span><button class="text-button" data-help="editor">${icon("help")} Antes de empezar</button></div><iframe id="editor-frame" title="${t.name}" src="./Editores%20Web%20FNF/${encodeURIComponent(t.file)}"></iframe>`;
-  document.querySelector("#back-home").onclick = () => navigate("home");
-  bindHelp();
-  window.scrollTo(0, 0);
+  main.innerHTML = "";
+  let editor = editorSessions.get(id);
+  if (!editor) {
+    editor = document.createElement("funk-editor");
+    editor.dataset.editor = id;
+    editorSessions.set(id, editor);
+  }
+  editor.hidden = false;
+  main.append(editor);
 }
+window.openTool = openTool;
 function bindContent() {
   document
     .querySelectorAll("[data-open]")
@@ -299,12 +317,12 @@ function help(type) {
   const local = type === "local",
     editor = type === "editor";
   showModal(
-    `<div class="modal-eyebrow">${local ? "HECHO PARA TI" : "BIENVENIDO AL LABORATORIO"}</div><h2>${local ? "Tu espacio es privado." : editor ? "Antes de darle al play." : "Una idea. Tres formas de crear."}</h2><p class="help-intro">${local ? "No necesitas una cuenta: tus archivos se procesan directamente en este dispositivo." : "FunkLab reúne tus editores de Friday Night Funkin’ en un solo lugar, sin instalaciones ni registros."}</p><div class="help-steps">${tools.map((t, i) => `<div><span class="recent-icon ${t.color}">${icon(t.icon)}</span><section><strong>${t.name}</strong><p>${["Importa tu spritesheet PNG y XML, configura las animaciones y offsets, y exporta el JSON de tu personaje.", "Sube tus imágenes, personaliza notas y splashes, prueba el resultado y exporta tu skin en ZIP.", "Importa imágenes, un spritesheet o un atlas. Ordena tus fotogramas y exporta PNG, XML o FLA."][i]}</p></section></div>`).join("")}</div><div class="help-notice">${icon("shield")}<p><strong>Recuerda exportar tu trabajo.</strong><br>Los cambios de los editores no se guardan al salir. Solo los favoritos y accesos recientes se guardan en este navegador.</p></div><button class="primary-button modal-done">Entendido ${icon("check")}</button>`,
+    `<div class="modal-eyebrow">${local ? "HECHO PARA TI" : "BIENVENIDO AL LABORATORIO"}</div><h2>${local ? "Tu espacio es privado." : editor ? "Antes de darle al play." : "Una idea. Tres formas de crear."}</h2><p class="help-intro">${local ? "No necesitas una cuenta: tus archivos se procesan directamente en este dispositivo." : "FunkLab reúne tus editores de Friday Night Funkin’ en un solo lugar, sin instalaciones ni registros."}</p><div class="help-steps">${tools.map((t, i) => `<div><span class="recent-icon ${t.color}">${icon(t.icon)}</span><section><strong>${t.name}</strong><p>${["Importa tu spritesheet PNG y XML, configura las animaciones y offsets, y exporta el JSON de tu personaje.", "Sube tus imágenes, personaliza notas y splashes, prueba el resultado y exporta tu skin en ZIP.", "Importa imágenes, un spritesheet o un atlas. Ordena tus fotogramas y exporta PNG, XML o FLA."][i]}</p></section></div>`).join("")}</div><div class="help-notice">${icon("shield")}<p><strong>Recuerda exportar tu trabajo.</strong><br>Las sesiones se conservan al cambiar de pestaña, pero no al cerrar o recargar la web. Exporta tus archivos para guardarlos.</p></div><button class="primary-button modal-done">Entendido ${icon("check")}</button>`,
   ).querySelector(".modal-done").onclick = () =>
     document.querySelector("#modal").close();
 }
 window.addEventListener("beforeunload", (e) => {
-  if (document.querySelector("#editor-frame")) {
+  if (editorSessions.size) {
     e.preventDefault();
     e.returnValue = "";
   }

@@ -1,0 +1,4 @@
+# Engine snapshots are migrated from the supplied standalone tools.
+src/editors/*.js linguist-generated=true
+# Compressed original game catalog: avoid enormous line-based diffs.
+src/editors/character-assets.js -diff
