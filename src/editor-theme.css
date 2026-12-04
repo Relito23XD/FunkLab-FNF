@@ -162,7 +162,7 @@
 /* Export is consistently light gray. Apply code/shader keeps its intentional blue accent. */
 :host
   :is(
-    .workspace-actions #export,
+    .workspace-actions [id="export"],
     .actions .primary,
     .toolbar .primary,
     .fl-button.fl-variant-primary,

@@ -58,7 +58,7 @@
 }
 :host
   :is(
-    .workspace-actions #export,
+    .workspace-actions [id="export"],
     .actions .primary,
     .toolbar .primary,
     .fl-button.fl-variant-primary,
@@ -70,7 +70,7 @@
 }
 :host
   :is(
-    .workspace-actions #export,
+    .workspace-actions [id="export"],
     .actions .primary,
     .hud-actions [data-action="zip"]
   ):hover {

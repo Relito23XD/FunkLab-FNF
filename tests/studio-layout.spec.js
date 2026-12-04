@@ -6,16 +6,16 @@ async function editor(page, key) {
   await expect(page.locator(".editor-entry")).toHaveCount(0);
   return h;
 }
-test("Home has a genuinely new asymmetric gallery with original art and no extra navigation", async ({
+test("Home has a balanced four-editor overview with no duplicate navigation", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const cards = page.locator(".tool-card");
-  await expect(cards).toHaveCount(5);
+  await expect(cards).toHaveCount(4);
   const hero = await cards.first().boundingBox(),
     small = await cards.nth(1).boundingBox();
-  expect(hero.height).toBeGreaterThan(small.height * 1.8);
+  expect(Math.abs(hero.height - small.height)).toBeLessThan(2);
   expect(small.x).toBeGreaterThan(hero.x + hero.width);
   await expect(page.locator("#main button,#main a")).toHaveCount(0);
   await expect(page.locator(".studio-eyebrow")).toHaveText(
@@ -30,7 +30,6 @@ test("new editor composition separates the project strip, list, canvas and inspe
   for (const [key, left, center, right] of [
     ["character", ".left-panel", ".center", ".right-panel"],
     ["sprites", ".left", ".center", ".right"],
-    ["hud", ".hud-layers", ".hud-center", ".hud-properties"],
     [
       "stages",
       "aside.fl-panel:first-child",
@@ -45,17 +44,17 @@ test("new editor composition separates the project strip, list, canvas and inspe
     const a = await h.locator(left).boundingBox(),
       b = await h.locator(center).boundingBox(),
       c = await h.locator(right).boundingBox();
-    expect(b.x - (a.x + a.width), key).toBeGreaterThanOrEqual(10);
-    expect(c.x - (b.x + b.width), key).toBeGreaterThanOrEqual(10);
-    await expect(h.locator(left)).toHaveCSS("border-radius", "14px");
-    await expect(h.locator(center)).toHaveCSS("border-radius", "14px");
+    expect(b.x - (a.x + a.width), key).toBeGreaterThanOrEqual(8);
+    expect(c.x - (b.x + b.width), key).toBeGreaterThanOrEqual(8);
+    await expect(h.locator(left)).toHaveCSS("border-radius", "5px");
+    await expect(h.locator(center)).toHaveCSS("border-radius", "5px");
     expect(c.width, key).toBeLessThanOrEqual(315);
   }
   const n = await editor(page, "notes");
   const lib = await n.locator(".library").boundingBox(),
     props = await n.locator(".inspector").boundingBox();
-  expect(props.x - (lib.x + lib.width)).toBeGreaterThanOrEqual(10);
-  await expect(n.locator(".library")).toHaveCSS("border-radius", "14px");
+  expect(props.x - (lib.x + lib.width)).toBeGreaterThanOrEqual(8);
+  await expect(n.locator(".library")).toHaveCSS("border-radius", "5px");
 });
 test("Stages layer names use the recovered label width; actions remain keyboard reachable", async ({
   page,
@@ -123,7 +122,7 @@ test("character entry waits for its initial atlas before allowing property edits
 });
 
 for (const width of [1440, 390]) {
-  test(`Notes uses a four-lane resource gallery with every piece reachable at ${width}px`, async ({
+  test(`Notes uses a compact matrix with every piece visible at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -135,10 +134,10 @@ for (const width of [1440, 390]) {
     const columns = await h
       .locator("#matrix")
       .evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(" "));
-    expect(columns).toHaveLength(4);
+    expect(columns).toHaveLength(5);
     await expect(h.locator("#matrix .rowhead").first()).toHaveCSS(
       "grid-column",
-      "1 / -1",
+      "auto",
     );
     await expect(h.locator("#matrix .row-kicker").first()).toBeHidden();
     const last = h.locator("#matrix .card").last();
@@ -160,7 +159,7 @@ for (const width of [1440, 390]) {
         .evaluate(
           (e) => getComputedStyle(e).gridTemplateColumns.split(" ").length,
         ),
-    ).toBe(4);
+    ).toBe(5);
   });
   test(`Stages camera and playback controls are docked outside the drawing area at ${width}px`, async ({
     page,
@@ -205,11 +204,11 @@ test("editor heading hints have no decorative step numbers", async ({
   page,
 }) => {
   await page.goto("/");
-  for (const key of ["character", "sprites", "notes", "hud"]) {
+  for (const key of ["character", "sprites", "notes"]) {
     const h = await editor(page, key);
     for (const text of await h
       .locator(
-        ".workflow-hint strong,#pieces,.inspector .panel-title,.hud-layers>.hint",
+        ".workflow-hint strong,#pieces,.inspector .panel-title",
       )
       .allTextContents())
       expect(text).not.toMatch(/^\s*\d+\s*·/);

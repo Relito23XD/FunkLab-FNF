@@ -37,6 +37,15 @@
     });
     root.append(studio);
     await designed;
+    const adobe = document.createElement("link");
+    adobe.rel = "stylesheet";
+    adobe.href = "./src/adobe-design.css";
+    const finished = new Promise((resolve, reject) => {
+      adobe.onload = resolve;
+      adobe.onerror = () => reject(new Error("No se pudo cargar la interfaz."));
+    });
+    root.append(adobe);
+    await finished;
   }
   const loading = new Map();
   function script(src) {
@@ -120,10 +129,8 @@
         '<style>:host{display:grid;place-items:center;height:100%;color:#aaa;font:14px "Tiny5 Duo",cursive}.loader{text-align:center}.loader b{display:block;color:#eee;margin-bottom:12px}</style><div class="loader"><b>Preparando tu mesa de trabajo…</b>Cargando motor y recursos del juego, todo en local.</div>';
       try {
         await script(`./src/editors/${key}.js`);
-        if (key === "stages" || key === "hud") {
-          await (
-            key === "stages" ? window.FunkLabStages : window.FunkLabHUD
-          ).mount(this);
+        if (key === "stages") {
+          await window.FunkLabStages.mount(this);
           await editorTheme(root);
           window.FunkLabWorkflow.enhance(this);
           this.ready = true;

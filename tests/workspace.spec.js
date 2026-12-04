@@ -20,14 +20,14 @@ async function open(page, id) {
   return host;
 }
 
-test("home is informative and includes all five editor illustrations", async ({
+test("home is informative and includes all four editor illustrations", async ({
   page,
 }) => {
   const requests = [];
   page.on("request", (r) => requests.push(r.url()));
   await page.goto("/");
-  await expect(page.locator(".tool-card")).toHaveCount(5);
-  await expect(page.locator(".card-art")).toHaveCount(5);
+  await expect(page.locator(".tool-card")).toHaveCount(4);
+  await expect(page.locator(".card-art")).toHaveCount(4);
   await expect(
     page.locator(
       "#main button,#main a,[data-favorite],[data-filter],.favorite,.recent-section",
@@ -128,7 +128,7 @@ for (const id of ["notes", "sprites", "character"]) {
       /Tiny5 Duo/,
     );
     await page.locator('[data-workspace-tab="home"]').click();
-    await expect(page.locator("h1")).toContainText("próximo mod");
+    await expect(page.locator("h1")).toContainText("espacio de creación");
     await open(page, id);
     expect(await host.evaluate((el) => el.ready)).toBe(true);
     expect(errors).toEqual([]);
@@ -189,22 +189,19 @@ for (const entry of ["index.html", "dist/index.html"]) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL(resolve(entry)).href);
-    await expect(page.locator(".tool-card")).toHaveCount(5);
+    await expect(page.locator(".tool-card")).toHaveCount(4);
     await expect(page.locator(".sidebar,.workspace-tabs")).toHaveCount(0);
     for (const id of ["sprites", "notes", "character"]) await open(page, id);
     expect(errors).toEqual([]);
   });
 }
 
-test("Tiny5 Duo covers UI text while display headings and navigation retain Freckle Face", async ({
+test("UI typography is consistent while navigation retains Freckle Face", async ({
   page,
 }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator(".intro h1")).toHaveCSS(
-    "font-family",
-    /Freckle Face/,
-  );
+  await expect(page.locator(".intro h1")).toHaveCSS("font-family", /Tiny5 Duo/);
   await expect(page.locator(".intro p").first()).toHaveCSS(
     "font-family",
     /Tiny5 Duo/,

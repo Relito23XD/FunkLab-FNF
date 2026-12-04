@@ -5,15 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "npm run build:hud && npm run build:stages && vite build",
+    "build": "npm run build:stages && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "playwright test",
     "build:stages": "npm run build:code-editor && vite build --config vite.stages.config.js",
-    "predev": "npm run build:hud && npm run build:stages",
+    "predev": "npm run build:stages",
     "test:stages": "cd src/stages && node --import tsx --test tests/*.test.ts",
-    "build:code-editor": "vite build --config vite.code.config.js",
-    "build:hud": "vite build --config vite.hud.config.js",
-    "test:hud": "node --test tests/hud-model.unit.mjs"
+    "build:code-editor": "vite build --config vite.code.config.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.0",

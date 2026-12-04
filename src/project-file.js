@@ -1,7 +1,7 @@
 /* Editable project container. This is an application format, not encryption or DRM. */
 (() => {
   const magic = "FUNKLAB/1\n";
-  const editors = ["character", "notes", "sprites", "stages", "hud"];
+  const editors = ["character", "notes", "sprites", "stages"];
   const encode = (editor, payload) => {
     if (!editors.includes(editor))
       throw Error("Editor de proyecto desconocido.");

@@ -47,7 +47,7 @@ export type BehaviorType =
    */
   | 'frag';
 export type BumpProp = 'scale' | 'alpha' | 'y' | 'angle';
-export type PanelId = 'layers' | 'props' | 'stage' | 'assets' | 'export' | 'credits';
+export type PanelId = 'layers' | 'props' | 'stage' | 'assets' | 'export';
 /** Modo de optimización de la vista previa web ('nitido' por defecto: sin pixelar nada) */
 export type PerfMode = 'nitido' | 'equilibrado' | 'rendimiento';
 

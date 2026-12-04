@@ -226,11 +226,14 @@ export default function LayersPanel() {
           <UserRoundPlus size={16} /> Personaje extra
         </Btn>
       </div>
+      <details className="studio-layer-help">
+        <summary>Importar y ordenar capas</summary>
       <p className="text-[11px] leading-snug text-white/40">
         Añade una imagen o un personaje y toca su capa para editarla. Para animaciones, importa <b className="text-white/60">PNG + XML</b> juntos. Arriba = delante. Reordena con el asa
         <GripVertical size={11} className="mx-0.5 inline" />
         para cambiar el orden; los personajes también se pueden mover entre capas.
       </p>
+      </details>
       <div ref={rows.ref} className="relative" style={{ height: n * ROW }}>
         {drag && target >= 0 && (
           <div className="pointer-events-none absolute left-0 right-0 z-20 h-0.5 rounded bg-fuchsia-400 shadow-[0_0_10px_#e879f9]" style={{ top: (target > drag.from ? target + 1 : target) * ROW - 1 }} />

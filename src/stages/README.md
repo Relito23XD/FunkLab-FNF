@@ -11,10 +11,9 @@ Se conserva el código del editor en `src/`, sus documentos en `docs/` y sus pru
 - `components/StageControls.tsx`: sustituye la antigua franja con el nombre del editor por controles flotantes sobre el lienzo, sin perder deshacer, rehacer, probar ni exportar.
 - `App.tsx`: tamaños relativos al espacio disponible en FunkLab en lugar de a la ventana completa; atajos activos solo dentro de esta herramienta y detección de inputs a través del Shadow DOM.
 - `StageCanvas.tsx`: suspender el bucle de dibujo al salir de la pestaña, reanudarlo al volver y fondo/tipografía del editor. No cambia el render de los escenarios.
-- `CreditsPanel.tsx`: detener su reproductor original al salir de Stages y no capturar Escape desde otra herramienta.
 - `AnimationsEditor.tsx` y las etiquetas de `lib/render.ts`: tipografía local.
 
-La lógica de importación, exportación, proyectos, assets, capas, personajes, comportamientos y shaders se mantiene. Los catálogos y créditos conservan las descargas opcionales de su versión original; requieren conexión. El escenario de ejemplo y los archivos locales funcionan sin esas descargas. El reproductor global de FunkLab no cambia.
+La lógica de importación, exportación, proyectos, assets, capas, personajes, comportamientos y shaders se mantiene. Los catálogos conservan las descargas opcionales de su versión original; requieren conexión. El escenario de ejemplo y los archivos locales funcionan sin esas descargas. El reproductor global de FunkLab no cambia.
 
 ## Compilación
 
@@ -60,6 +59,8 @@ Guardar proyecto y descargar escenarios archivados usan ahora `.funklab`, con ca
 
 ## Diseño compartido de FunkLab
 
-El host aplica `src/editor-theme.css` después del montaje, igual que en Personajes, Notas, Sprites y HUD. Las clases `fl-*` de componentes UI, paneles, listas y toolbars son puntos de estilo estables: no cambian callbacks, estado, orden de capas, dimensiones del proyecto ni exportación. Se unifican superficies, radios y controles manteniendo las muestras de color, el arte del lienzo y la excepción de badges Erect.
+El host aplica `src/editor-theme.css` después del montaje, igual que en Personajes, Notas, y Sprites. Las clases `fl-*` de componentes UI, paneles, listas y toolbars son puntos de estilo estables: no cambian callbacks, estado, orden de capas, dimensiones del proyecto ni exportación. Se unifican superficies, radios y controles manteniendo las muestras de color, el arte del lienzo y la excepción de badges Erect.
 
 Las secciones secundarias empiezan plegadas en Vista sencilla; el interruptor común Vista completa las despliega. Cada sección conserva su control individual con `aria-expanded` y responde al evento `funklab-workflow`. No se cambia ningún comportamiento del escenario ni se elimina una opción.
+
+La pantalla de créditos original se ha retirado. Los avisos de atribución y licencia permanecen en el repositorio. El único reproductor visible es el panel global de FunkLab, en la franja superior.

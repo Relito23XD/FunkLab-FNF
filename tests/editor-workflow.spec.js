@@ -14,13 +14,7 @@ async function open(page, key, url = "/") {
 async function saved(page, h, key) {
   const event = page.waitForEvent("download");
   await h
-    .locator(
-      key === "hud"
-        ? "[data-action=save]"
-        : key === "character"
-          ? "#save"
-          : "[data-project-save]",
-    )
+    .locator(key === "character" ? "#save" : "[data-project-save]")
     .click();
   return decodeProject(await readFile(await (await event).path(), "utf8"));
 }
@@ -30,7 +24,7 @@ for (const width of [1440, 390])
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
-    for (const key of ["character", "notes", "sprites", "stages", "hud"]) {
+    for (const key of ["character", "notes", "sprites", "stages"]) {
       await page.locator(`[data-workspace-tab=${key}]`).click();
       const h = page.locator(`funk-editor[data-editor=${key}]`);
       await expect.poll(() => h.evaluate((e) => e.ready)).toBe(true);
@@ -121,28 +115,7 @@ test("pixel note types are available through a keyboard-operable menu", async ({
   );
   await expect(h.locator("#matrix")).toBeVisible();
 });
-test("HUD Lua stays available in a collapsed group and persists after selection changes", async ({
-  page,
-}) => {
-  const h = await open(page, "hud");
-  await expect(h.locator("[data-action=lua-item]")).toBeHidden();
-  await h.getByText("Lua del elemento", { exact: true }).click();
-  await h.locator("[data-action=lua-item]").click();
-  await h.locator(".cm-content").click();
-  await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.insertText("function onUpdate(dt) element.x = 77 end");
-  await h.locator("[data-action=apply-code]").click();
-  await h.locator("[data-select=note1]").click();
-  await h.locator("[data-select=note0]").click();
-  await expect(h.locator("[data-action=lua-item]")).toBeVisible();
-  const p = await saved(page, h, "hud");
-  expect(p.items[0].lua).toContain("element.x = 77");
-  await page.locator("#workflow-mode").click();
-  await expect(h.locator("[data-action=reset-hud]")).toBeVisible();
-  await page.locator("#workflow-mode").click();
-  await expect(h.locator("[data-action=reset-hud]")).toBeHidden();
-  expect((await saved(page, h, "hud")).items[0].lua).toBe(p.items[0].lua);
-});
+
 test("Stages exposes advanced sections without removing basic positioning or shader editing", async ({
   page,
 }) => {

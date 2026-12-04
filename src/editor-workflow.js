@@ -60,53 +60,43 @@
     p.append(strong, span);
     parent.prepend(p);
   }
-  function refresh(host) {
-    const r = host.shadowRoot;
-    if (!r) return;
-    if (host.dataset.editor === "hud") {
-      const props = r.querySelector(".hud-properties");
-      if (props)
-        for (const title of [
-          "Código del elemento",
-          "Shader de selección",
-          "Efectos globales",
-          "Movimiento en bucle",
-        ]) {
-          const h = [...props.querySelectorAll(":scope > h3")].find(
-            (h) => h.textContent === title,
-          );
-          if (!h) continue;
-          const nodes = [h];
-          let n = h.nextElementSibling;
-          while (n && n.tagName !== "H3") {
-            nodes.push(n);
-            n = n.nextElementSibling;
-          }
-          group(
-            host,
-            props,
-            nodes,
-            title === "Código del elemento"
-              ? "Lua del elemento"
-              : title === "Shader de selección"
-                ? "Shader del elemento"
-                : title,
-            `hud-${title}`,
-          );
-          h.hidden = true;
-          const d = h.closest("details");
-          const active =
-            nodes.some((n) => /Editar| •/.test(n.textContent)) ||
-            (d?.querySelector('[data-prop="motion"]')?.value &&
-              d.querySelector('[data-prop="motion"]').value !== "none");
-          if (d && active) {
-            const badge = document.createElement("small");
-            badge.className = "workflow-badge";
-            badge.textContent = "Con ajustes";
-            d.querySelector("summary").append(badge);
-          }
-        }
-    }
+  // Small fixed-page views keep every item reachable without nested scrolling.
+  function pages(target, selector, size, label) {
+    if (!target) return;
+    const nav = document.createElement("nav");
+    nav.className = "notes-pages";
+    nav.setAttribute("aria-label", label);
+    const prev = document.createElement("button"),
+      next = document.createElement("button"),
+      count = document.createElement("span");
+    prev.textContent = "← Anterior";
+    next.textContent = "Siguiente →";
+    nav.append(prev, count, next);
+    target.after(nav);
+    let page = 0;
+    const paint = () => {
+      const items = [...target.querySelectorAll(selector)],
+        total = Math.max(1, Math.ceil(items.length / size));
+      page = Math.min(page, total - 1);
+      items.forEach((item, i) => (item.hidden = Math.floor(i / size) !== page));
+      prev.disabled = page === 0;
+      next.disabled = page === total - 1;
+      count.textContent = `${page + 1} / ${total}`;
+      nav.hidden = total <= 1;
+    };
+    prev.onclick = () => {
+      page--;
+      paint();
+    };
+    next.onclick = () => {
+      page++;
+      paint();
+    };
+    new MutationObserver(() => {
+      page = 0;
+      paint();
+    }).observe(target, { childList: true, subtree: true });
+    paint();
   }
   function enhance(host) {
     hosts.add(host);
@@ -256,6 +246,21 @@
     if (key === "notes") {
       // The real mode buttons keep their listeners; give them their own desk
       // instead of mixing navigation with file/project actions.
+      const warnings = $("#warnings");
+      const notices = document.createElement("details");
+      notices.className = "atlas-notices";
+      const summary = document.createElement("summary");
+      summary.textContent = "Información de exportación";
+      warnings.before(notices);
+      notices.append(summary, warnings);
+      pages($(".guide ol"), ":scope > li", 1, "Pasos de instalación");
+      pages($("#coordTable"), "tbody tr", 4, "Coordenadas del atlas");
+      pages(
+        $("#splashFrames"),
+        ":scope > .splash-frame",
+        4,
+        "Fotogramas del splash",
+      );
       const modes = document.createElement("div");
       modes.className = "studio-notes-modes";
       const label = document.createElement("strong");
@@ -286,29 +291,6 @@
       const title2 = $(".inspector .panel-title");
       if (title2) title2.textContent = "Edita la pieza";
     }
-    if (key === "hud") {
-      group(
-        host,
-        $(".hud-actions"),
-        ["lua", "reset-hud"].map((a) => $(`[data-action="${a}"]`)),
-        "Más herramientas",
-        "hud-tools",
-        false,
-        true,
-      );
-      group(
-        host,
-        $(".hud-presets"),
-        [$(".hud-reset-lines")],
-        "Restablecer notas",
-        "hud-resets",
-      );
-      const h = $(".hud-layers > .hint");
-      if (h)
-        h.textContent =
-          "Elige una capa o tócala en el lienzo. Arrastra para moverla; edita sus medidas a la derecha.";
-      refresh(host);
-    }
     // Escape and outside clicks close popovers without touching project state.
     if (!host._workflowBound) {
       host._workflowBound = true;
@@ -318,7 +300,7 @@
         (e) => {
           if (
             e.target.closest?.(
-              ".workflow-group > summary,.workflow-menu,.workflow-list-tabs,.fl-section-heading",
+              ".workflow-group > summary,.workflow-menu,.workflow-list-tabs,.fl-section-heading,.studio-layer-help,.notes-pages",
             ) &&
             [
               "Enter",
@@ -374,7 +356,6 @@
   });
   window.FunkLabWorkflow = {
     enhance,
-    refresh,
     setComplete,
     get complete() {
       return complete;

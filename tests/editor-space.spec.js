@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-const editors = ["character", "notes", "sprites", "stages", "hud"];
+const editors = ["character", "notes", "sprites", "stages"];
 for (const viewport of [
   { width: 2560, height: 1440 },
   { width: 1366, height: 768 },

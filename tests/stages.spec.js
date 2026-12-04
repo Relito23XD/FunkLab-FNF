@@ -101,7 +101,7 @@ test("Stages loads lazily, uses gray chrome and leaves scene artwork in color", 
   expect(styles.filter).toBe("none");
   expect(styles.colored).toBeGreaterThan(100);
   await page.locator('[data-workspace-tab="home"]').click();
-  await expect(page.locator(".tool-card")).toHaveCount(5);
+  await expect(page.locator(".tool-card")).toHaveCount(4);
   await expect(page.locator("#main button,#main a")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

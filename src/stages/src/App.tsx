@@ -1,6 +1,6 @@
 import { stageIsActive } from './workspace-host';
 import { memo, useEffect, useState, type ComponentType } from 'react';
-import { Award, ChevronDown, ChevronUp, Clapperboard, Images, Layers, Loader2, PackageOpen, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Clapperboard, Images, Layers, Loader2, PackageOpen, SlidersHorizontal, X } from 'lucide-react';
 import { useEditor } from './store';
 import type { PanelId } from './types';
 import { loadState, saveState } from './lib/assets';
@@ -13,7 +13,6 @@ import StagePanel from './components/StagePanel';
 import AssetsPanel from './components/AssetsPanel';
 import ExportPanel from './components/ExportPanel';
 import CharacterPicker from './components/CharacterPicker';
-import CreditsPanel from './components/CreditsPanel';
 import { cn } from './utils/cn';
 import { characterSetup } from './lib/characters';
 
@@ -30,7 +29,6 @@ const PANELS: { id: PanelId; label: string; title: string; icon: ComponentType<{
   { id: 'stage', label: 'Escenario', title: 'Ajustes del escenario', icon: Clapperboard },
   { id: 'assets', label: 'Recursos', title: 'Imágenes y spritesheets', icon: Images },
   { id: 'export', label: 'Exportar', title: 'Exportar / Importar', icon: PackageOpen },
-  { id: 'credits', label: 'Créditos', title: 'Créditos', icon: Award },
 ];
 
 const PanelContent = memo(function PanelContent({ id }: { id: PanelId }) {
@@ -45,18 +43,9 @@ const PanelContent = memo(function PanelContent({ id }: { id: PanelId }) {
       return <AssetsPanel />;
     case 'export':
       return <ExportPanel />;
-    // los créditos van a pantalla completa (CreditsOverlay), nunca dentro de un panel lateral
-    case 'credits':
-      return null;
+
   }
 });
-
-/** Los créditos ocupan toda la pantalla en móvil y en escritorio */
-function CreditsOverlay() {
-  const panel = useEditor((s) => s.panel);
-  if (panel !== 'credits') return null;
-  return <CreditsPanel onClose={() => useEditor.setState({ panel: null })} />;
-}
 
 function useIsDesktop() {
   const q = '(min-width: 1024px)';
@@ -232,7 +221,7 @@ function MobileLayout() {
         <LoadingOverlay />
       </div>
       {/* los créditos no van en la hoja inferior: se abren a pantalla completa */}
-      {panel && info && panel !== 'credits' && (
+      {panel && info && (
         <section className={cn('pss-sheet fl-panel flex shrink-0 flex-col rounded-t-3xl border-t border-white/10 bg-[#110d22] shadow-[0_-12px_40px_rgba(0,0,0,0.5)]', full ? 'h-[76%]' : 'h-[47%]')}>
           <div className="flex items-center gap-2 px-3 pb-1 pt-1.5">
             <button className="flex flex-1 flex-col items-center" onClick={() => set({ sheetFull: !full })} aria-label="Expandir panel">
@@ -293,16 +282,13 @@ function DesktopLayout() {
           <div><small>ESCENARIO</small><strong>{name || 'Sin título'}</strong></div>
         </div>
         <div className="studio-stage-navigation fl-panel-tabs flex gap-1 p-2">
-          {(['props', 'stage', 'export', 'credits'] as PanelId[]).map((id) => (
+          {(['props', 'stage', 'export'] as PanelId[]).map((id) => (
             <button
               key={id}
-              className={cn(
-                tabBtn(panel === id || (id !== 'credits' && right === id)),
-                id === 'credits' && panel !== 'credits' && 'text-amber-200/55 hover:text-amber-100',
-              )}
+              className={tabBtn(panel === id || right === id)}
               onClick={() => useEditor.setState({ panel: id })}
             >
-              {id === 'props' ? 'Propiedades' : id === 'stage' ? 'Escenario' : id === 'export' ? 'Exportar' : 'Créditos'}
+              {id === 'props' ? 'Propiedades' : id === 'stage' ? 'Escenario' : 'Exportar'}
             </button>
           ))}
         </div>
@@ -352,7 +338,6 @@ export default function App() {
   return (
     <>
       {isDesktop ? <DesktopLayout /> : <MobileLayout />}
-      <CreditsOverlay />
       <PickerHost />
       <Toasts />
     </>

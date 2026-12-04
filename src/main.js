@@ -70,17 +70,6 @@ const tools = [
     color: "blue",
     tag: "ESCENARIOS",
   },
-  {
-    id: "hud",
-    name: "HUD Editor",
-    label: "HUD",
-    navLabel: "HUD",
-    icon: "layers",
-    desc: "Personaliza el HUD: notas individuales, líneas BF y oponente, barra de vida, iconos, imágenes animadas y shaders.",
-    formats: ["PNG", "LUA", "ZIP", "JSON", ".frag"],
-    color: "purple",
-    tag: "HUD",
-  },
 ];
 let current = "home",
   query = "";
@@ -103,8 +92,6 @@ function preview(t) {
     return `<div class="preview character-preview"><span class="preview-label">idle <i></i> 24 FPS</span><div class="crosshair"></div><div class="mascot">${mascot()}</div><div class="mini-frames">${Array.from({ length: 7 }, (_, i) => `<span class="${i === 2 ? "selected" : ""}">${mascot()}<small>0${i + 1}</small></span>`).join("")}</div><span class="preview-chip">${icon("user")} boyfriend.json</span></div>`;
   if (t.id === "notes")
     return `<div class="preview notes-preview"><div class="note-guides"><i></i><i></i><i></i><i></i></div><div class="note-row">${arrow("#cc8de5", -90)}${arrow("#7adbe3", 180)}${arrow("#a8e77b")}${arrow("#f08393", 90)}</div><div class="sustain one"></div><div class="sustain two"></div><span class="preview-label">4 DIRECCIONES · INFINITAS POSIBILIDADES</span><span class="hit-spark">${icon("spark")}</span><span class="preview-chip">${icon("notes")} Tu ritmo. Tu skin.</span></div>`;
-  if (t.id === "hud")
-    return `<div class="preview hud-preview"><img class="hud-card-image" src="./public/fnf/hud-preview.svg" alt="HUD de FNF con notas individuales, barra de vida, iconos y capas editables" decoding="async"></div>`;
   if (t.id === "stages")
     return `<div class="preview stages-preview"><img class="stage-card-image" src="./public/fnf/stages-preview.png" alt="Escenario de FNF con cortinas, cuadrícula y un plano de diseño" decoding="async" draggable="false"></div>`;
   return `<div class="preview sprites-preview"><div class="sprite-sheet">${Array.from({ length: 12 }, (_, i) => `<div><span>${mascot("#e6b879")}</span><small>idle${String(i).padStart(4, "0")}</small></div>`).join("")}</div><span class="atlas-size">512 × 512</span><span class="preview-chip">${icon("layers")} Todo encaja.</span></div>`;
@@ -118,10 +105,10 @@ function shell() {
           <button class="active" aria-current="page" data-workspace-tab="home">Inicio</button>
           ${tools.map((t) => `<button data-workspace-tab="${t.id}">${t.navLabel || (t.label === "Spritesheets y atlas" ? "Sprites" : t.label === "Skins de notas" ? "Notas" : "Personajes")}</button>`).join("")}
         </nav>
-        <div class="simple-actions"><button id="workflow-mode" aria-label="Cambiar a vista completa" aria-pressed="false" title="Alternar la vista sencilla y todas las opciones">Vista sencilla</button><button id="open-search" aria-label="Buscar herramientas">${icon("search")}</button><button data-help="guide" aria-label="Ayuda">${icon("help")}</button></div>
+        <div class="simple-actions"><div class="music-dock"><button id="music-toggle" aria-label="Música" aria-expanded="false" aria-controls="music-panel">♫<span> Música</span></button></div><button id="workflow-mode" aria-label="Cambiar a vista completa" aria-pressed="false" title="Alternar la vista sencilla y todas las opciones">Vista sencilla</button><button id="open-search" aria-label="Buscar herramientas">${icon("search")}</button><button data-help="guide" aria-label="Ayuda">${icon("help")}</button></div>
       </div>
       <main id="main"></main>
-      <footer class="main-footer"><button id="music-toggle" aria-expanded="false" aria-controls="music-panel">♫ Música</button><button data-help="local">Tus archivos se quedan aquí ${icon("shield")}</button></footer>
+      <footer class="main-footer"><button data-help="local">Tus archivos se quedan aquí ${icon("shield")}</button></footer>
     </div><dialog id="modal"></dialog><div id="toast" role="status"></div>`;
   document
     .querySelectorAll("[data-workspace-tab]")
@@ -155,10 +142,6 @@ function card(t) {
       "Crea escenarios con capas, personajes y efectos.",
       "Importa recursos; guarda .funklab y exporta JSON, Lua o ZIP.",
     ],
-    hud: [
-      "Edita notas, iconos, barras e imágenes por capas.",
-      "Anima imágenes, añade shaders y exporta tu HUD para Psych Engine.",
-    ],
     sprites: [
       "Organiza imágenes y crea tu atlas.",
       "Importa fotogramas o spritesheets; exporta PNG/XML, JSON o FLA.",
@@ -169,7 +152,7 @@ function card(t) {
 function renderHome() {
   const main = document.querySelector("#main");
   main.className = "dashboard studio-home";
-  main.innerHTML = `<section class="intro"><div class="intro-copy"><span class="studio-eyebrow">FUNKLAB · ESTUDIO CREATIVO</span><h1>De una idea<br>a tu próximo mod.</h1><p>Personajes, notas, escenarios y HUD.<br>Un mismo espacio para darles forma.</p><span class="home-note">Elige un editor arriba. Exporta tus archivos antes de cerrar.</span></div><div class="intro-art" aria-hidden="true"><img class="intro-gf" src="./public/fnf/gf.png" alt="" decoding="async"><img class="intro-bf" src="./public/fnf/bf.png" alt="" decoding="async"></div></section><section class="tools-section" aria-label="Qué puedes hacer en FunkLab"><div class="tool-grid">${tools.map(card).join("")}</div></section>`;
+  main.innerHTML = `<section class="intro"><div class="intro-copy"><span class="studio-eyebrow">FUNKLAB · ESTUDIO CREATIVO</span><h1>Tu espacio de creación.</h1><p>Cuatro editores. Un mismo flujo de trabajo.<br>Importa tus recursos, edita y exporta para tu mod.</p><span class="home-note">Elige un editor arriba. Exporta tus archivos antes de cerrar.</span></div></section><section class="tools-section" aria-label="Qué puedes hacer en FunkLab"><div class="tool-grid">${tools.map(card).join("")}</div></section>`;
 }
 function setActiveTab(id) {
   document
@@ -289,7 +272,7 @@ function showModal(html) {
 }
 function showSearch() {
   const modal = showModal(
-    `<div class="modal-eyebrow">TU CAJA DE HERRAMIENTAS</div><h2>¿Qué vamos a crear?</h2><label class="modal-search">${icon("search")}<input id="search-input" placeholder="Buscar personajes, notas, atlas, HUD…" autocomplete="off"></label><div id="search-results"></div><p class="modal-hint">Todo funciona en tu navegador. Sin instalaciones.</p>`,
+    `<div class="modal-eyebrow">TU CAJA DE HERRAMIENTAS</div><h2>¿Qué vamos a crear?</h2><label class="modal-search">${icon("search")}<input id="search-input" placeholder="Buscar personajes, notas, atlas, escenarios…" autocomplete="off"></label><div id="search-results"></div><p class="modal-hint">Todo funciona en tu navegador. Sin instalaciones.</p>`,
   );
   function results() {
     const items = tools.filter((t) =>

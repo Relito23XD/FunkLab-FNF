@@ -28,7 +28,8 @@
       audio.preload = "none";
       audio.volume = initialVolume / 100;
       audio.hidden = true;
-      document.body.append(panel, audio);
+      toggle.closest(".music-dock").append(panel);
+      document.body.append(audio);
       const play = panel.querySelector("#music-play");
       const volume = panel.querySelector("#music-volume");
       const level = panel.querySelector("#music-level");

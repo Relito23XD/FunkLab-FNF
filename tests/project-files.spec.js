@@ -88,7 +88,7 @@ test("a project from a different editor is rejected without clearing sprites", a
     JSON.stringify({
       format: "funklab",
       version: 1,
-      editor: "hud",
+      editor: "character",
       payload: {},
     });
   await h.locator("[data-project-input]").setInputFiles({
@@ -97,7 +97,7 @@ test("a project from a different editor is rejected without clearing sprites", a
     buffer: Buffer.from(text),
   });
   await expect(h.locator(".funklab-project-controls span")).toContainText(
-    "pertenece a hud",
+    "pertenece a character",
   );
   await expect(h.locator("#charName")).toHaveValue("conservar");
 });
