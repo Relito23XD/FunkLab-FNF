@@ -56,7 +56,9 @@ test("Stages loads lazily, uses gray chrome and leaves scene artwork in color", 
   expect(requests.some((url) => /editors\/stages\./.test(url))).toBe(false);
   const host = await openStages(page);
   await expect(page.locator("iframe")).toHaveCount(0);
-  await expect(host.locator("header")).toHaveCount(0);
+  // The old website-name strip is gone; the new header is project navigation.
+  await expect(host.locator(".studio-stage-project")).toBeVisible();
+  await expect(host.locator(".studio-stage-document strong")).not.toBeEmpty();
   await expect(
     host.getByText("Psych Stage Studio", { exact: true }),
   ).toHaveCount(0);

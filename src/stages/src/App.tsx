@@ -225,10 +225,10 @@ function MobileLayout() {
   const set = useEditor.setState;
   const info = PANELS.find((p) => p.id === panel);
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#0b0916] text-white">
+    <div className="studio-stage-mobile flex h-full flex-col overflow-hidden bg-[#0b0916] text-white">
       <StorageBanner />
       <div className="relative min-h-0 flex-1">
-        <StageCanvas />
+        <StageCanvas docked />
         <LoadingOverlay />
       </div>
       {/* los créditos no van en la hoja inferior: se abren a pantalla completa */}
@@ -238,7 +238,7 @@ function MobileLayout() {
             <button className="flex flex-1 flex-col items-center" onClick={() => set({ sheetFull: !full })} aria-label="Expandir panel">
               <span className="mb-1 h-1 w-10 rounded-full bg-white/20" />
               <span className="flex w-full items-center gap-2">
-                <span className="text-[14px] font-bold text-white">{info.title}</span>
+                <span className="studio-stage-sheet-title text-[14px] font-bold text-white">{info.title}</span>
                 {full ? <ChevronDown size={16} className="text-white/40" /> : <ChevronUp size={16} className="text-white/40" />}
               </span>
             </button>
@@ -276,6 +276,7 @@ function MobileLayout() {
 
 function DesktopLayout() {
   const panel = useEditor((s) => s.panel);
+  const name = useEditor((s) => s.project.settings.name);
   const [left, setLeft] = useState<'layers' | 'assets'>('layers');
   const right: PanelId = panel === 'stage' || panel === 'export' || panel === 'props' ? panel : 'props';
   useEffect(() => {
@@ -284,10 +285,34 @@ function DesktopLayout() {
   const tabBtn = (active: boolean) =>
     cn('fl-tab flex-1 rounded-xl py-2 text-[12px] font-bold transition', active ? 'fl-selected bg-violet-500/25 text-white' : 'text-white/50 hover:text-white/80');
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#0b0916] text-white">
+    <div className="studio-stage-desktop flex h-full flex-col overflow-hidden bg-[#0b0916] text-white">
       <StorageBanner />
+      <header className="studio-stage-project">
+        <div className="studio-stage-document">
+          <Clapperboard size={20} />
+          <div><small>ESCENARIO</small><strong>{name || 'Sin título'}</strong></div>
+        </div>
+        <div className="studio-stage-navigation fl-panel-tabs flex gap-1 p-2">
+          {(['props', 'stage', 'export', 'credits'] as PanelId[]).map((id) => (
+            <button
+              key={id}
+              className={cn(
+                tabBtn(panel === id || (id !== 'credits' && right === id)),
+                id === 'credits' && panel !== 'credits' && 'text-amber-200/55 hover:text-amber-100',
+              )}
+              onClick={() => useEditor.setState({ panel: id })}
+            >
+              {id === 'props' ? 'Propiedades' : id === 'stage' ? 'Escenario' : id === 'export' ? 'Exportar' : 'Créditos'}
+            </button>
+          ))}
+        </div>
+      </header>
       <div className="flex min-h-0 flex-1">
         <aside className="fl-panel flex w-[310px] shrink-0 flex-col border-r border-white/[0.07] bg-[#100c20]">
+          <div className="studio-panel-heading">
+            <Layers size={18} />
+            <div><strong>Explorador</strong><span>Organiza tu escena</span></div>
+          </div>
           <div className="fl-panel-tabs flex gap-1 p-2">
             <button className={tabBtn(left === 'layers')} onClick={() => setLeft('layers')}>
               Capas
@@ -299,23 +324,16 @@ function DesktopLayout() {
           <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-6">{left === 'layers' ? <LayersPanel /> : <AssetsPanel />}</div>
         </aside>
         <main className="relative min-w-0 flex-1">
-          <StageCanvas />
+          <StageCanvas docked />
           <LoadingOverlay />
         </main>
         <aside className="fl-panel flex w-[360px] shrink-0 flex-col border-l border-white/[0.07] bg-[#100c20]">
-          <div className="fl-panel-tabs flex gap-1 p-2">
-            {(['props', 'stage', 'export', 'credits'] as PanelId[]).map((id) => (
-              <button
-                key={id}
-                className={cn(
-                  tabBtn(panel === id || (id !== 'credits' && right === id)),
-                  id === 'credits' && panel !== 'credits' && 'text-amber-200/55 hover:text-amber-100',
-                )}
-                onClick={() => useEditor.setState({ panel: id })}
-              >
-                {id === 'props' ? 'Propiedades' : id === 'stage' ? 'Escenario' : id === 'export' ? 'Exportar' : 'Créditos'}
-              </button>
-            ))}
+          <div className="studio-panel-heading">
+            <SlidersHorizontal size={18} />
+            <div>
+              <strong>Inspector</strong>
+              <span>{right === 'props' ? 'Tu selección' : right === 'stage' ? 'Configuración del escenario' : 'Archivos del proyecto'}</span>
+            </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-6">
             <PanelContent id={right} />

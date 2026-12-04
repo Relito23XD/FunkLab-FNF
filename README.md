@@ -139,6 +139,10 @@ Las pruebas incluyen el atlas PNG de DJ proporcionado por el usuario, sus 19 reg
 
 Inicio utiliza una cabecera editorial y una galería asimétrica: Personajes ocupa la tarjeta principal y los otros cuatro editores se presentan con imagen y explicación. Sigue siendo informativo; la navegación superior abre los editores. Se conservan las ilustraciones originales.
 
+Notas presenta una galería de piezas agrupadas por estado, con cuatro carriles, navegación de modos independiente y un inspector de previsualización grande. La galería se desplaza internamente: todas las piezas, paletas y tamaños de fila siguen disponibles, también al cambiar a splash o pixel.
+
+Stages separa la navegación del proyecto, el explorador y el inspector. Las herramientas de cámara y la reproducción están acopladas fuera del lienzo tanto en escritorio como en móvil, sin tapar los recursos. En móvil, los paneles conservan su expansión y las herramientas de cámara vuelven al cerrar la hoja. Los prefijos numéricos decorativos de los títulos se han eliminado; se mantienen los contadores de piezas y fotogramas.
+
 Los cinco espacios comparten una composición de tarjetas independientes: barra de proyecto, biblioteca o capas, lienzo amplio e inspector. Las superficies grises, listas, campos, pestañas y acciones principales usan la misma jerarquía visual. Las herramientas se mantienen en sus motores nativos, sin iframes ni filtros sobre los dibujos. La vista sencilla/completa sigue disponible sin descartar cambios.
 
 En pantallas estrechas los paneles se alternan mediante pestañas táctiles; el documento no se desplaza y las listas largas tienen scroll interno. Los estilos Studio se cargan también al abrir `index.html` o `dist/index.html` directamente. En Personajes, la entrada espera al atlas inicial para impedir que la carga sobrescriba una edición temprana.

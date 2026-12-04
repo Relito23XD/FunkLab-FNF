@@ -121,3 +121,103 @@ test("character entry waits for its initial atlas before allowing property edits
     release();
   }
 });
+
+for (const width of [1440, 390]) {
+  test(`Notes uses a four-lane resource gallery with every piece reachable at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const h = await editor(page, "notes");
+    await expect(h.locator(".studio-notes-modes .view-nav")).toBeVisible();
+    expect(await h.locator(".topbar .view-nav").count()).toBe(0);
+    await expect(h.locator("#matrix .card")).toHaveCount(24);
+    const columns = await h
+      .locator("#matrix")
+      .evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(" "));
+    expect(columns).toHaveLength(4);
+    await expect(h.locator("#matrix .rowhead").first()).toHaveCSS(
+      "grid-column",
+      "1 / -1",
+    );
+    await expect(h.locator("#matrix .row-kicker").first()).toBeHidden();
+    const last = h.locator("#matrix .card").last();
+    await last.scrollIntoViewIfNeeded();
+    await last.click();
+    await expect(h.locator(".inspector")).toBeVisible();
+    await expect(h.locator("#selectionName")).not.toHaveText(
+      "Selecciona una pieza",
+    );
+    await expect(
+      h.locator("#inspectorControls input[type=number]").first(),
+    ).toBeVisible();
+    if (width < 761) await h.locator("[data-panel-target=canvas]").click();
+    await h.locator("[data-view=splash]").click();
+    await expect(h.locator("#matrix .card")).toHaveCount(8);
+    expect(
+      await h
+        .locator("#matrix")
+        .evaluate(
+          (e) => getComputedStyle(e).gridTemplateColumns.split(" ").length,
+        ),
+    ).toBe(4);
+  });
+  test(`Stages camera and playback controls are docked outside the drawing area at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const h = await editor(page, "stages");
+    const c = await h.locator("canvas").first().boundingBox(),
+      tools = await h.locator(".studio-stage-canvasbar").boundingBox(),
+      transport = await h.locator(".studio-stage-transport").boundingBox();
+    expect(tools.y + tools.height).toBeLessThanOrEqual(c.y + 1);
+    expect(transport.y).toBeGreaterThanOrEqual(c.y + c.height - 1);
+    await h.getByRole("button", { name: "Probar", exact: true }).click();
+    await expect(
+      h.getByRole("button", { name: "Detener", exact: true }),
+    ).toBeVisible();
+    await h.getByRole("button", { name: "Detener", exact: true }).click();
+    if (width < 1024) {
+      await h.getByRole("button", { name: "Capas", exact: true }).click();
+      await expect(h.locator(".pss-sheet")).toBeVisible();
+      await h
+        .getByRole("button", { name: "Expandir panel", exact: true })
+        .click();
+      expect(
+        (await h.locator("canvas").first().boundingBox()).height,
+      ).toBeGreaterThan(25);
+      await h.getByRole("button", { name: "Cerrar", exact: true }).click();
+      await expect(h.locator(".studio-stage-canvasbar")).toBeVisible();
+    } else {
+      await expect(h.locator(".studio-stage-project")).toBeVisible();
+      await expect(
+        h.locator("aside.fl-panel:last-child .fl-panel-tabs"),
+      ).toHaveCount(0);
+      await h.getByRole("button", { name: "Escenario", exact: true }).click();
+      await expect(
+        h.getByText("Nombre del escenario", { exact: true }),
+      ).toBeVisible();
+    }
+  });
+}
+test("editor heading hints have no decorative step numbers", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const key of ["character", "sprites", "notes", "hud"]) {
+    const h = await editor(page, key);
+    for (const text of await h
+      .locator(
+        ".workflow-hint strong,#pieces,.inspector .panel-title,.hud-layers>.hint",
+      )
+      .allTextContents())
+      expect(text).not.toMatch(/^\s*\d+\s*·/);
+    if (key === "notes")
+      expect(
+        await h
+          .locator("#pieces")
+          .evaluate((e) => getComputedStyle(e, "::before").content),
+      ).toBe("none");
+  }
+});

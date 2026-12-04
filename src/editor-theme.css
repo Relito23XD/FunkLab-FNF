@@ -647,9 +647,6 @@
   flex: 1;
   min-height: 0;
 }
-:host([data-editor="notes"]) #pieces::before {
-  content: "1 · ";
-}
 @media (max-width: 760px) {
   :host .workflow-list-tabs button {
     min-height: 40px;

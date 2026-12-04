@@ -185,12 +185,12 @@
         );
       hint(
         $(".left-panel"),
-        "1 · Elige qué editar",
+        "Elige qué editar",
         "Animaciones para probar; Personajes para cambiar o importar.",
       );
       hint(
         $(".right-panel"),
-        "2 · Ajusta la selección",
+        "Ajusta la selección",
         "Abre cada grupo para ver sus opciones.",
       );
     }
@@ -242,18 +242,30 @@
       );
       hint(
         $(".left"),
-        "2 · Prepara la hoja",
+        "Prepara la hoja",
         "Escala, recorte y tamaño de salida.",
       );
       hint(
         $(".right"),
-        "3 · Prueba la animación",
+        "Prueba la animación",
         "Elige una animación y pulsa Reproducir.",
       );
       const name = $('.toolbar [data-act="gen-zip"]');
       if (name) name.textContent = "Exportar PNG + XML";
     }
     if (key === "notes") {
+      // The real mode buttons keep their listeners; give them their own desk
+      // instead of mixing navigation with file/project actions.
+      const modes = document.createElement("div");
+      modes.className = "studio-notes-modes";
+      const label = document.createElement("strong");
+      label.textContent = "Biblioteca";
+      modes.append(label, $(".view-nav"));
+      $(".topbar").after(modes);
+      const name = document.createElement("span");
+      name.className = "studio-tool-label";
+      name.textContent = "Notas";
+      $(".topbar").prepend(name);
       group(
         host,
         $(".view-nav"),
@@ -266,13 +278,13 @@
       const edit = $('[data-view="edit"] span');
       if (edit) edit.textContent = "Notas";
       const title = $("#pieces");
-      if (title) title.textContent = "1 · Elige una pieza";
+      if (title) title.textContent = "Elige una pieza";
       const intro = $(".workspace-heading p");
       if (intro)
         intro.textContent =
           "Toca una flecha o un efecto; sus ajustes aparecen en Propiedades.";
       const title2 = $(".inspector .panel-title");
-      if (title2) title2.textContent = "2 · Edita la pieza";
+      if (title2) title2.textContent = "Edita la pieza";
     }
     if (key === "hud") {
       group(
@@ -294,7 +306,7 @@
       const h = $(".hud-layers > .hint");
       if (h)
         h.textContent =
-          "1 · Elige una capa o tócala en el lienzo. Arrastra para moverla; edita sus medidas a la derecha.";
+          "Elige una capa o tócala en el lienzo. Arrastra para moverla; edita sus medidas a la derecha.";
       refresh(host);
     }
     // Escape and outside clicks close popovers without touching project state.
