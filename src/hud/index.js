@@ -175,6 +175,7 @@ async function mount(host) {
     <h3>Código del elemento</h3>${button("lua-item", `${i.lua?.trim() ? "Editar" : "Añadir"} Lua propio`)}
     <h3>Shader de selección</h3>${button("shader-item", `${i.shader.trim() ? "Editar" : "Añadir"} shader .frag`)}${button("clear-item", "Quitar shader de selección")}
     <h3>Efectos globales</h3>${button("shader-notes", `Shader de todas las notas${project.notesShader.trim() ? " •" : ""}`)}${button("shader-hud", `Shader de cámara HUD${project.hudShader.trim() ? " •" : ""}`)}<p class="hint">El shader de cámara también afecta notas e imágenes. Un shader individual sustituye al shader global de notas, no al de cámara.</p>${button("clear-global", "Quitar efectos globales")}${button("lua-hud", "Lua propio del HUD")}`;
+    window.FunkLabWorkflow?.refresh(host);
     $$("[data-prop]").forEach((input) =>
       input.addEventListener("change", () => {
         const key = input.dataset.prop,

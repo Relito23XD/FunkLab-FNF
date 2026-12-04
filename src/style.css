@@ -1698,3 +1698,24 @@ dialog h2 {
     padding-block: 2px;
   }
 }
+
+/* A single optional density switch; no new navigation band or extra sidebar. */
+.app-body:not(:has(.editor-main)) #workflow-mode {
+  display: none;
+}
+.simple-actions #workflow-mode {
+  width: auto;
+  height: 32px;
+  padding: 4px 9px;
+  border: 1px solid #51525a;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: #dedfe3;
+}
+@media (max-width: 760px) {
+  .simple-actions #workflow-mode {
+    min-height: 34px;
+    font-size: 11px;
+  }
+}

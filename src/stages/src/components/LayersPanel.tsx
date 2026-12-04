@@ -225,7 +225,7 @@ export default function LayersPanel() {
         </Btn>
       </div>
       <p className="text-[11px] leading-snug text-white/40">
-        Para sprites animados selecciona el <b className="text-white/60">.png</b> y su <b className="text-white/60">.xml</b> a la vez. Arriba = delante. Arrastra el asa
+        Añade una imagen o un personaje y toca su capa para editarla. Para animaciones, importa <b className="text-white/60">PNG + XML</b> juntos. Arriba = delante. Reordena con el asa
         <GripVertical size={11} className="mx-0.5 inline" />
         para cambiar el orden; los personajes también se pueden mover entre capas.
       </p>

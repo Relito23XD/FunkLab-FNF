@@ -1,3 +1,4 @@
+import { completeView } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -15,6 +16,7 @@ async function open(page, id) {
   await expect(host.locator(selectors[id]).first()).toBeVisible({
     timeout: 30000,
   });
+  await completeView(page);
   return host;
 }
 
@@ -46,17 +48,27 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 375, height: 667 },
 ]) {
-  test(`Stages card uses the supplied image without overlays at ${viewport.width}px`, async ({ page }) => {
+  test(`Stages card uses the supplied image without overlays at ${viewport.width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
     const preview = page.locator(".stages-preview");
     const image = preview.locator(".stage-card-image");
-    await expect(image).toHaveAttribute("src", "./public/fnf/stages-preview.png");
+    await expect(image).toHaveAttribute(
+      "src",
+      "./public/fnf/stages-preview.png",
+    );
     await expect(image).toBeVisible();
-    await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
     await expect(image).toHaveCSS("object-fit", "cover");
-    await expect(preview.locator(".stage-cast,.stage-lights,.preview-chip")).toHaveCount(0);
-    const bounds = await preview.boundingBox(), box = await image.boundingBox();
+    await expect(
+      preview.locator(".stage-cast,.stage-lights,.preview-chip"),
+    ).toHaveCount(0);
+    const bounds = await preview.boundingBox(),
+      box = await image.boundingBox();
     expect(Math.abs(box.width - bounds.width)).toBeLessThanOrEqual(1);
     expect(box.height).toBeLessThanOrEqual(bounds.height);
   });

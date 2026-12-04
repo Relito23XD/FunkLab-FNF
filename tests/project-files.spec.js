@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { decodeProject } from "./project-helpers.js";
+import { decodeProject, completeView } from "./project-helpers.js";
 test.setTimeout(90000);
 const valid = {
   notes: "#btnZip:not([disabled])",
@@ -13,6 +13,7 @@ async function open(page, key) {
   const h = page.locator("funk-editor");
   await expect(h.locator(valid[key]).first()).toBeVisible();
   await expect(page.locator(".editor-entry")).toHaveCount(0);
+  await completeView(page);
   return h;
 }
 async function save(page, h, key) {

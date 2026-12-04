@@ -1,4 +1,4 @@
-import { decodeProject } from "./project-helpers.js";
+import { decodeProject, completeView } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -15,6 +15,7 @@ async function openStages(page, entry = "/") {
   await expect(page.locator(".editor-entry")).toHaveCount(0, {
     timeout: 30000,
   });
+  await completeView(page);
   return page.locator('funk-editor[data-editor="stages"]');
 }
 async function character(host, mobile = false) {

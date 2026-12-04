@@ -115,6 +115,7 @@
             key === "stages" ? window.FunkLabStages : window.FunkLabHUD
           ).mount(this);
           await editorTheme(root);
+          window.FunkLabWorkflow.enhance(this);
           this.ready = true;
           this.dispatchEvent(
             new CustomEvent("editor-ready", { bubbles: true }),
@@ -542,6 +543,7 @@
               );
             });
         }
+        window.FunkLabWorkflow.enhance(this);
         this.ready = true;
         this.dispatchEvent(new CustomEvent("editor-ready", { bubbles: true }));
       } catch (error) {

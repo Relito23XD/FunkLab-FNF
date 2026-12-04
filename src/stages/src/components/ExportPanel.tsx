@@ -252,7 +252,7 @@ export default function ExportPanel() {
         </p>
       </Section>
 
-      <Section title="Código generado" icon={<FileDown size={15} />}>
+      <Section title="Código generado" defaultOpen={false} icon={<FileDown size={15} />}>
         {preview.project !== project && <p role="status" className="text-[11px] text-white/45">Actualizando la vista previa del codigo...</p>}
         <div className="flex items-center gap-2">
           <Segmented

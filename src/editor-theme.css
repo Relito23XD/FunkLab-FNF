@@ -216,12 +216,11 @@
   font-size: 12px;
 }
 :host
-  :is(
-    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(
+  :is(input, select):where(
+    :not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(
         [type="color"]
-      ):not([type="file"]):not([hidden]),
-    select
-  ):not(.cm-textfield) {
+      ):not([type="file"]):not([hidden]):not(.cm-textfield)
+  ) {
   background: var(--ed-field) !important;
   color: var(--ed-text) !important;
   border: 1px solid var(--ed-line) !important;
@@ -336,4 +335,324 @@
 }
 :host .fl-toolbar button {
   border-radius: var(--ed-radius);
+}
+
+/* Clear hierarchy, larger readable lists, and progressive disclosure. */
+:host {
+  --ed-radius: 7px;
+}
+:host .workflow-hint {
+  flex: none;
+  margin: 0;
+  padding: 12px;
+  border-bottom: 1px solid var(--ed-line);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ed-muted);
+}
+:host .workflow-hint strong {
+  display: block;
+  font-family: "Freckle Face", cursive !important;
+  font-size: 16px;
+  color: var(--ed-text);
+  margin-bottom: 4px;
+}
+:host .workflow-hint span {
+  display: block;
+}
+:host .workflow-group {
+  flex: none;
+  min-width: 0;
+  border: 1px solid var(--ed-line);
+  border-radius: 7px;
+  background: #25262a;
+  margin: 4px 0 8px;
+}
+:host .workflow-group > summary {
+  cursor: pointer;
+  padding: 10px;
+  font-size: 13px;
+  color: var(--ed-text);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+:host .workflow-group > summary::after {
+  content: "+";
+  color: var(--ed-muted);
+  font-size: 18px;
+}
+:host .workflow-group[open] > summary::after {
+  content: "−";
+}
+:host .workflow-content {
+  padding: 0 10px 10px;
+}
+:host .workflow-group[open] > summary {
+  border-bottom: 1px solid var(--ed-line);
+  margin-bottom: 10px;
+}
+:host .workflow-content > [hidden] {
+  display: none !important;
+}
+:host .workflow-menu {
+  position: relative;
+  flex: none;
+  font-size: 12px;
+}
+:host .workflow-menu > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--ed-line);
+  border-radius: 7px;
+  background: var(--ed-control);
+  color: var(--ed-text);
+  list-style: none;
+  white-space: nowrap;
+}
+:host .workflow-menu > summary::after {
+  content: "⌄";
+  margin-left: 7px;
+}
+:host .workflow-menu > .workflow-content {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  width: max-content;
+  min-width: 160px;
+  max-width: min(300px, 90vw);
+  border: 1px solid #626570;
+  border-radius: 8px;
+  background: var(--ed-panel);
+  box-shadow: 0 12px 28px #0008;
+}
+:host .workflow-menu .workflow-content button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+:host([data-ui-mode="complete"]) .workflow-menu {
+  display: contents;
+}
+:host([data-ui-mode="complete"]) .workflow-menu > summary {
+  display: none;
+}
+:host([data-ui-mode="complete"]) .workflow-menu > .workflow-content {
+  position: static;
+  display: contents;
+}
+:host([data-ui-mode="simple"]) .props > section {
+  padding: 0;
+  border: 0;
+}
+:host .props > section > h3[hidden] {
+  display: none !important;
+}
+:host .props .workflow-content {
+  padding: 0 10px 10px;
+}
+:host .props label {
+  font-size: 12px;
+}
+:host .char-info strong,
+:host .anim-row {
+  font-size: 12px;
+}
+:host .anim-row {
+  min-height: 34px;
+}
+:host .character {
+  border-radius: 7px;
+}
+:host .hud-properties .workflow-content {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+:host .hud-properties .workflow-group {
+  margin: 0;
+}
+:host .hud-properties .workflow-group > summary {
+  font-size: 13px;
+}
+:host .hud-layer {
+  min-height: 36px;
+  font-size: 13px;
+}
+:host .hud-presets .workflow-group {
+  margin: 7px 0 0;
+}
+:host .hud-presets .workflow-group > summary {
+  font-size: 12px;
+  padding: 7px;
+}
+:host .hud-layers > .hint {
+  font-size: 12px;
+  line-height: 1.5;
+}
+:host([data-editor="notes"]) .view-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+:host([data-editor="notes"]) .view-nav > button {
+  flex: 1;
+}
+:host([data-editor="notes"]) .view-nav .workflow-menu {
+  order: 1;
+}
+:host([data-editor="sprites"]) .toolbar {
+  overflow: visible;
+  z-index: 25;
+  position: relative;
+}
+:host([data-editor="sprites"]) .left .panel-body {
+  padding: 10px;
+}
+:host([data-editor="sprites"]) .left > .workflow-hint {
+  border-bottom: 0;
+}
+:host([data-editor="sprites"]) .left > .panel-head,
+:host([data-editor="sprites"]) .right > .right-head {
+  display: none;
+}
+:host([data-editor="sprites"]) .toolbar [data-act="gen-zip"] {
+  margin-left: auto;
+}
+:host .fl-section {
+  margin-top: 8px;
+}
+:host .fl-section-heading {
+  padding-block: 10px;
+}
+:host .fl-section-heading button {
+  font-size: 13px;
+}
+:host .fl-panel-tabs {
+  border-bottom: 1px solid var(--ed-line);
+}
+@media (hover: hover) and (pointer: fine) {
+  :host([data-ui-mode="simple"])
+    .fl-layer:not(.fl-selected):not(:hover):not(:focus-within)
+    > button {
+    opacity: 0;
+  }
+}
+@media (max-width: 1100px) and (min-width: 761px) {
+  :host([data-editor="notes"]) .topbar {
+    grid-template-columns: minmax(65px, 1fr) auto auto auto;
+  }
+}
+@media (max-width: 760px) {
+  :host .workflow-menu > summary {
+    min-height: 38px;
+  }
+  :host .workflow-menu > .workflow-content {
+    max-width: calc(100vw - 20px);
+  }
+  :host .workflow-hint {
+    padding: 8px 10px;
+  }
+  :host .workflow-hint strong {
+    font-size: 14px;
+  }
+  :host .workflow-hint span {
+    font-size: 11px;
+  }
+  :host([data-editor="notes"]) .view-nav {
+    width: 100%;
+    min-width: 0;
+  }
+  :host([data-editor="notes"]) .view-nav button {
+    padding-inline: 3px;
+  }
+  :host([data-editor="sprites"]) .toolbar .workflow-menu {
+    display: block;
+  }
+  :host([data-editor="sprites"][data-ui-mode="complete"])
+    .toolbar
+    .workflow-menu {
+    display: contents;
+  }
+}
+:host .workflow-menu:has([aria-current="page"]) > summary {
+  background: var(--ed-selected);
+  border-color: #727680;
+}
+:host .workflow-badge {
+  font:
+    10px "Tiny5 Duo",
+    sans-serif !important;
+  color: #b7c4b8;
+  margin-left: auto;
+}
+:host .workflow-list-tabs {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  margin: 10px;
+  padding: 4px;
+  background: #222326;
+  border: 1px solid var(--ed-line);
+  border-radius: 9px;
+}
+:host .workflow-list-tabs button {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 4px;
+  font-size: 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--ed-muted);
+}
+:host .workflow-list-tabs button[aria-pressed="true"] {
+  background: var(--ed-selected);
+  color: var(--ed-text);
+  border-color: #727680;
+}
+:host([data-ui-mode="complete"]) .workflow-list-tabs {
+  display: none;
+}
+:host([data-ui-mode="simple"][data-character-list="animations"])
+  .workflow-character-library,
+:host([data-ui-mode="simple"][data-character-list="characters"])
+  .workflow-character-animations {
+  display: none !important;
+}
+:host([data-ui-mode="simple"][data-editor="character"])
+  .left-panel
+  > .panel-heading,
+:host([data-ui-mode="simple"][data-editor="character"])
+  .left-panel
+  > .section-divider {
+  display: none;
+}
+:host([data-ui-mode="simple"][data-character-list="characters"]) #library {
+  height: auto;
+  max-height: none;
+  flex: 1;
+  min-height: 0;
+}
+:host([data-ui-mode="simple"][data-character-list="animations"]) #animations {
+  flex: 1;
+  min-height: 0;
+}
+:host([data-editor="notes"]) #pieces::before {
+  content: "1 · ";
+}
+@media (max-width: 760px) {
+  :host .workflow-list-tabs button {
+    min-height: 40px;
+    font-size: 14px;
+  }
 }

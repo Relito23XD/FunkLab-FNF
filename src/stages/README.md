@@ -61,3 +61,5 @@ Guardar proyecto y descargar escenarios archivados usan ahora `.funklab`, con ca
 ## Diseño compartido de FunkLab
 
 El host aplica `src/editor-theme.css` después del montaje, igual que en Personajes, Notas, Sprites y HUD. Las clases `fl-*` de componentes UI, paneles, listas y toolbars son puntos de estilo estables: no cambian callbacks, estado, orden de capas, dimensiones del proyecto ni exportación. Se unifican superficies, radios y controles manteniendo las muestras de color, el arte del lienzo y la excepción de badges Erect.
+
+Las secciones secundarias empiezan plegadas en Vista sencilla; el interruptor común Vista completa las despliega. Cada sección conserva su control individual con `aria-expanded` y responde al evento `funklab-workflow`. No se cambia ningún comportamiento del escenario ni se elimina una opción.

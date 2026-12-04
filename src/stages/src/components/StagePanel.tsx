@@ -103,7 +103,7 @@ export default function StagePanel() {
         )}
       </Section>
 
-      <Section title='Evento "Change Stage"' icon={<Repeat size={15} />}>
+      <Section title='Evento "Change Stage"' defaultOpen={false} icon={<Repeat size={15} />}>
         <Toggle
           checked={s.changeStageEvent}
           onChange={(v) => set({ changeStageEvent: v })}
@@ -130,7 +130,7 @@ export default function StagePanel() {
         </p>
       </Section>
 
-      <Section title="Cámara" icon={<Camera size={15} />}>
+      <Section title="Cámara" defaultOpen={false} icon={<Camera size={15} />}>
         <SliderRow label="Zoom por defecto (defaultZoom)" value={s.defaultZoom} onChange={(v) => set({ defaultZoom: Math.max(0.05, v) })} min={0.3} max={2} step={0.01} />
         <SliderRow label="Velocidad de cámara (camera_speed)" value={s.cameraSpeed} onChange={(v) => set({ cameraSpeed: Math.max(0, v) })} min={0} max={4} step={0.05} />
         <Toggle checked={s.fixedCamera} onChange={(v) => set({ fixedCamera: v })} label="Cámara fija" hint="La cámara no sigue a nadie (estilo escenario estático)." />
@@ -187,7 +187,7 @@ export default function StagePanel() {
         <Toggle checked={showHud} onChange={(v) => useEditor.setState({ showHud: v })} label="HUD falso en vista de juego" hint="Flechas, barra de vida y zonas del hitbox móvil." />
       </Section>
 
-      <Section title="Optimización de la web" icon={<Gauge size={15} />}>
+      <Section title="Optimización de la web" defaultOpen={false} icon={<Gauge size={15} />}>
         <p className="text-[11px] leading-snug text-white/50">
           Por defecto nada se pixela: la web optimiza por dentro sin tocar la calidad visual. Si usas un móvil modesto o un escenario gigante,
           puedes activar uno de los modos opcionales (nunca afectan al ZIP exportado).
@@ -224,7 +224,7 @@ export default function StagePanel() {
         </div>
       </Section>
 
-      <Section title="Lluvia del escenario" icon={<CloudRain size={15} />}>
+      <Section title="Lluvia del escenario" defaultOpen={false} icon={<CloudRain size={15} />}>
         <p className="text-[11px] leading-snug text-white/50">
           El <span className="font-mono">rain.frag</span> del mod <b className="text-white/75">Lluvia</b> (el RainShader de P-Slice): 4 capas de
           gotas a distintas profundidades que refractan el dibujo y lo tiñen de azul. Se pone en las capas del fondo, como hace P-Slice, y se

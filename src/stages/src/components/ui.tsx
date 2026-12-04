@@ -18,11 +18,16 @@ export function Section({
   defaultOpen?: boolean;
   className?: string;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(() => window.FunkLabWorkflow?.complete || defaultOpen);
+  useEffect(() => {
+    const change = () => setOpen(!!window.FunkLabWorkflow?.complete || defaultOpen);
+    window.addEventListener('funklab-workflow',change);
+    return () => window.removeEventListener('funklab-workflow',change);
+  },[defaultOpen]);
   return (
     <div className={cn('fl-section rounded-2xl border border-white/[0.07] bg-white/[0.025]', className)}>
       <div className="fl-section-heading flex items-center gap-2 px-3 py-2.5">
-        <button onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+        <button aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
           {icon && <span className="text-violet-300">{icon}</span>}
           <span className="truncate text-[13px] font-semibold tracking-wide text-white/90">{title}</span>
           <ChevronDown size={15} className={cn('ml-auto shrink-0 text-white/40 transition-transform', !open && '-rotate-90')} />

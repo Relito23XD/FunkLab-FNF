@@ -1,4 +1,4 @@
-import { decodeProject } from "./project-helpers.js";
+import { decodeProject, completeView } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import JSZip from "jszip";
 import { readFile } from "node:fs/promises";
@@ -12,6 +12,7 @@ async function open(page, url = "/") {
   const h = page.locator("funk-editor[data-editor=hud]");
   await expect(h.locator(".hud-app")).toBeVisible();
   await expect(page.locator(".editor-entry")).toHaveCount(0);
+  await completeView(page);
   return h;
 }
 async function set(h, key, value) {

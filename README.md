@@ -73,11 +73,25 @@ Detalle de arquitectura, formatos y límites: [`src/hud/README.md`](src/hud/READ
 
 Los cinco editores ocupan todo el ancho de la ventana, sin los márgenes ni el marco redondeado de una página incrustada. La navegación y el pie son compactos al editar; Inicio conserva su composición centrada. Notas elimina el límite de ancho interno para aprovechar monitores grandes, reserva sitio real para los controles de proyecto y reduce espacios sobre la matriz. Sprites adapta sus paneles laterales al ancho disponible. Los paneles siguen desplazándose por dentro, sin scroll general ni escalado artificial de la interfaz.
 
-Los cinco motores cargan una misma capa visual, `src/editor-theme.css`, al final de su Shadow DOM: superficies grises, bordes, radios de 5 px, controles de 32 px (38 px táctiles), campos, pestañas y selección. No se fuerzan diseños de paneles incompatibles: cada herramienta conserva su distribución, comandos y exportaciones. El estilo común solo afecta a la interfaz; no filtra lienzos, imágenes, colores de proyecto, badges Erect ni sintaxis del editor de código. La navegación exterior mantiene Freckle Face y el cuerpo usa Tiny5 Duo. Si falla la carga de esta hoja, se muestra el reintento normal del editor en vez de un espacio vacío.
+Los cinco motores cargan una misma capa visual, `src/editor-theme.css`, al final de su Shadow DOM: superficies grises, bordes, radios de 7 px, controles de 32 px (38 px táctiles), campos, pestañas y selección. No se fuerzan diseños de paneles incompatibles: cada herramienta conserva su distribución, comandos y exportaciones. El estilo común solo afecta a la interfaz; no filtra lienzos, imágenes, colores de proyecto, badges Erect ni sintaxis del editor de código. La navegación exterior mantiene Freckle Face y el cuerpo usa Tiny5 Duo. Si falla la carga de esta hoja, se muestra el reintento normal del editor en vez de un espacio vacío.
 
 `tests/editor-design.spec.js` verifica la igualdad de estilos computados entre los cinco motores, sus estados activos, controles táctiles y carga por `file://` en ambos HTML.
 
 `tests/editor-space.spec.js` comprueba los cinco editores en 2560×1440, 1366×768, 1024×768, 390×844 y 844×390, además de ambos HTML por `file://`.
+
+## Vista sencilla y opciones por tarea
+
+La vista inicial prioriza el lienzo, una selección clara y las propiedades habituales. El botón **Vista sencilla / Vista completa**, junto a la navegación, permite desplegar las opciones en los cinco editores sin modificar el proyecto. Esta elección se conserva al cambiar de pestaña durante la sesión; recargar vuelve a la vista sencilla. Cada grupo también puede abrirse individualmente con clic, Enter o Espacio.
+
+- **Personajes:** listas separadas de Animaciones y Personajes, en vez de dos catálogos apretados a la vez. Elegir un personaje vuelve a sus animaciones. Identidad y Transformación están abiertas; Cámara, ajustes de motor y referencia fantasma se consultan cuando hacen falta. Ctrl/Cmd+K muestra y enfoca la búsqueda del catálogo.
+- **Sprites:** importar, preparar la hoja y probar son los pasos visibles. Nombres/separación, interpretación Adobe e iconos son grupos plegables. Seleccionar, clonar y nombrar animaciones están en Organizar selección; FLA y Estructura XML están en Más herramientas. La exportación principal sigue produciendo el mismo ZIP de PNG + XML.
+- **Notas:** navegación principal más corta, con los dos tipos Pixel juntos en un menú. La matriz, Propiedades, Prueba y Atlas mantienen sus funciones.
+- **Stages:** posición/tamaño y opciones habituales primero; scroll factor, cámara, apariencia, comportamientos vacíos, código y ajustes secundarios pueden desplegarse. Los datos, la exportación y el render no cambian.
+- **HUD:** posición/tamaño y visibilidad primero; Lua, shaders y efectos globales en grupos propios. Restablecer notas y herramientas secundarias no compiten con Guardar, Probar y Exportar.
+
+`src/editor-workflow.js` organiza los controles clásicos moviendo sus nodos originales (no los clona ni sustituye sus listeners). HUD renueva los grupos al cambiar la selección; las secciones React de Stages responden al mismo cambio de vista. Los menús admiten Escape y cierre al pulsar fuera. Los atajos de lienzo no interceptan la activación de los desplegables. Cambiar de vista no crea un paso de deshacer ni altera recursos, Lua o propiedades.
+
+Las pruebas históricas de funciones usan Vista completa; `tests/editor-workflow.spec.js` añade rutas reales en la vista sencilla, incluyendo importación/duplicación/exportación de Sprites, edición de cámara, Lua de HUD, tipos Pixel, listas de personaje, móvil, teclado y ambos HTML sin servidor.
 
 ## Proyectos `.funklab` en los cinco editores
 
@@ -154,6 +168,7 @@ Se verifican: inicio informativo, varias resoluciones sin scroll general, búsqu
 - `src/main.js`: inicio y navegación.
 - `src/native-editors.js`: contexto DOM, fuentes, recursos diferidos y sesiones.
 - `src/editor-theme.css`: diseño compartido de controles y paneles de los cinco editores.
+- `src/editor-workflow.js`: agrupación por tareas y cambio entre vista sencilla/completa.
 - `src/project-file.js`: contenedor `.funklab`, serialización de recursos y validación de editor/versión.
 - `src/project-bridges.js`: adaptadores de proyecto dentro de los motores aislados de Notas y Sprites.
 - `src/editor-mobile.css`: presentación táctil de los tres editores.
