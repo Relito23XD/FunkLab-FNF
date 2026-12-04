@@ -434,6 +434,7 @@
           bar.innerHTML =
             '<button data-project-save>Guardar .funklab</button><button data-project-open>Abrir proyecto</button><input data-project-input type="file" accept=".funklab" hidden><span role="status"></span>';
           const toolbar = root.querySelector(".topbar");
+          // The shared layout reserves room for these controls in the native header.
           (toolbar || body).append(bar);
           const label = bar.querySelector("span");
           let working = false;

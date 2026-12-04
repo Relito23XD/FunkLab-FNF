@@ -821,4 +821,86 @@
   }
 }
 
-.funklab-project-controls{display:flex;align-items:center;gap:5px;min-width:0}.funklab-project-controls button{white-space:nowrap;font-size:12px;padding:6px}.funklab-project-controls span{font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis}.funklab-project-controls input[hidden]{display:none}@media(max-width:760px){.native-body>.topbar:has(.funklab-project-controls){overflow-x:auto}.funklab-project-controls{flex:none}.funklab-project-controls span{max-width:90px}}
+.funklab-project-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.funklab-project-controls button {
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 6px;
+}
+.funklab-project-controls span {
+  font-size: 11px;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.funklab-project-controls input[hidden] {
+  display: none;
+}
+@media (max-width: 760px) {
+  .native-body > .topbar:has(.funklab-project-controls) {
+    overflow-x: auto;
+  }
+  .funklab-project-controls {
+    flex: none;
+  }
+  .funklab-project-controls span {
+    max-width: 90px;
+  }
+}
+
+/* Native engines fill the host at every desktop width, including ultrawide screens. */
+.funklab-project-controls {
+  flex-shrink: 0;
+}
+@media (min-width: 761px) {
+  :host([data-editor="notes"]) .topbar {
+    grid-template-columns: minmax(65px, 1fr) auto auto auto;
+    gap: 8px;
+  }
+  :host([data-editor="notes"]) .topbar .header-workspace input {
+    width: 100%;
+  }
+  :host([data-editor="notes"]) .shell > main {
+    max-width: none;
+    margin: 0;
+    padding: 6px 8px 0;
+  }
+  :host([data-editor="notes"]) .workspace-heading {
+    padding: 5px 8px;
+    min-height: 42px;
+  }
+  :host([data-editor="notes"]) .workpanel {
+    margin: 0 0 6px;
+  }
+  :host([data-editor="sprites"]) .left {
+    width: clamp(170px, 16vw, 225px);
+  }
+  :host([data-editor="sprites"]) .right {
+    width: clamp(250px, 23vw, 340px);
+  }
+  :host([data-editor="sprites"]) .topbar .funklab-project-controls {
+    margin-left: auto;
+  }
+}
+@media (max-width: 760px) {
+  /* Notes uses a grid header; an unassigned fourth child used to overlap the title. */
+  :host([data-editor="notes"]) .native-body > .topbar {
+    grid-template-rows: auto auto auto;
+    overflow-x: visible;
+  }
+  :host([data-editor="notes"]) .funklab-project-controls {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  :host([data-editor="notes"]) .funklab-project-controls span {
+    flex: 1;
+  }
+}

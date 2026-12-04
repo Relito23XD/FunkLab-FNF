@@ -142,7 +142,7 @@ function card(t) {
     ],
     stages: [
       "Crea escenarios con capas, personajes y efectos.",
-      "Importa recursos; guarda .psychstage y exporta JSON, Lua o ZIP.",
+      "Importa recursos; guarda .funklab y exporta JSON, Lua o ZIP.",
     ],
     hud: [
       "Edita notas, iconos, barras e imágenes por capas.",

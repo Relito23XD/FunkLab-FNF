@@ -69,6 +69,12 @@ La previsualización es orientativa, no ejecuta un chart real ni el motor FNF; l
 
 Detalle de arquitectura, formatos y límites: [`src/hud/README.md`](src/hud/README.md).
 
+## Espacio de trabajo
+
+Los cinco editores ocupan todo el ancho de la ventana, sin los márgenes ni el marco redondeado de una página incrustada. La navegación y el pie son compactos al editar; Inicio conserva su composición centrada. Notas elimina el límite de ancho interno para aprovechar monitores grandes, reserva sitio real para los controles de proyecto y reduce espacios sobre la matriz. Sprites adapta sus paneles laterales al ancho disponible. Los paneles siguen desplazándose por dentro, sin scroll general ni escalado artificial de la interfaz.
+
+`tests/editor-space.spec.js` comprueba los cinco editores en 2560×1440, 1366×768, 1024×768, 390×844 y 844×390, además de ambos HTML por `file://`.
+
 ## Proyectos `.funklab` en los cinco editores
 
 **Guardar proyecto** descarga un archivo `.funklab` con recursos y ajustes editables, identificado para su editor (Personajes, Notas, Sprites, Stages o HUD). Notas y Sprites disponen ahora de botones **Guardar .funklab / Abrir proyecto** junto a su barra de herramientas. Personajes conserva su botón Guardar y abre `.funklab` desde Archivo. Se conservan las exportaciones PNG/XML/JSON/Lua/ZIP/FLA para el juego: no son proyectos y no se cambian de extensión.
