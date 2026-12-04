@@ -5,11 +5,12 @@ export function decodeProject(text) {
     : JSON.parse(str);
 }
 
-// Legacy feature regressions exercise every control in the optional complete view.
-// editor-workflow.spec.js separately covers the default, simpler paths.
-export async function completeView(page) {
+// Wait for the actual workspace. Feature tests disclose their own controls.
+export async function editorReady(page) {
   await page.locator(".editor-entry").waitFor({ state: "detached" });
-  const toggle = page.locator("#workflow-mode");
-  if ((await toggle.getAttribute("aria-pressed")) === "false")
-    await toggle.click();
+}
+export async function notesView(host, view) {
+  const select = host.locator(".notes-mobile-view");
+  if (await select.isVisible()) await select.selectOption(view);
+  else await host.locator(`[data-view=${view}]`).click();
 }

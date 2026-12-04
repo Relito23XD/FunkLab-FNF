@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-import { decodeProject } from "./project-helpers.js";
+import { decodeProject, notesView } from "./project-helpers.js";
 async function open(page, key, url = "/") {
   await page.goto(url);
   await page.locator(`[data-workspace-tab=${key}]`).click();
@@ -19,7 +19,7 @@ async function saved(page, h, key) {
   return decodeProject(await readFile(await (await event).path(), "utf8"));
 }
 for (const width of [1440, 390])
-  test(`simple view keeps the canvas and essential actions reachable at ${width}px`, async ({
+  test(`workspace keeps the canvas and essential actions reachable at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -28,8 +28,8 @@ for (const width of [1440, 390])
       await page.locator(`[data-workspace-tab=${key}]`).click();
       const h = page.locator(`funk-editor[data-editor=${key}]`);
       await expect.poll(() => h.evaluate((e) => e.ready)).toBe(true);
-      await expect(h).toHaveAttribute("data-ui-mode", "simple");
-      await expect(page.locator("#workflow-mode")).toHaveText("Vista sencilla");
+      await expect(h).toHaveAttribute("data-workspace-layout", "grouped");
+      await expect(page.locator("#workflow-mode")).toHaveCount(0);
       await expect(
         h.locator(key === "sprites" ? ".grid-wrap" : "canvas:visible").first(),
       ).toBeVisible();
@@ -58,16 +58,14 @@ test("character camera is disclosed on demand; edits survive closing the group a
     .locator("#characterProps summary")
     .filter({ hasText: "Cámara" })
     .click();
-  await page.locator("#workflow-mode").click();
   await expect(h.locator("#camX")).toHaveValue("37");
   const p = await saved(page, h, "character");
   expect(p.data.camera_position[0]).toBe(37);
   await page.locator("[data-workspace-tab=sprites]").click();
   await expect(
     page.locator("funk-editor[data-editor=sprites]"),
-  ).toHaveAttribute("data-ui-mode", "complete");
+  ).toHaveAttribute("data-workspace-layout", "grouped");
   await page.locator("[data-workspace-tab=character]").click();
-  await page.locator("#workflow-mode").click();
   await expect(h.locator("#camX")).toBeHidden();
   await h
     .locator("#characterProps summary")
@@ -95,25 +93,17 @@ test("sprites simplify packing settings and keep selection tools, edits and expo
   await h.locator(".toolbar [data-act=gen-zip]").click();
   expect((await download).suggestedFilename()).toMatch(/\.zip$/);
 });
-test("pixel note types are available through a keyboard-operable menu", async ({
+test("pixel note types are directly reachable with the keyboard", async ({
   page,
 }) => {
   const h = await open(page, "notes");
-  const menu = h.locator("[data-workflow-group=notes-pixel]");
-  await expect(h.locator("[data-view=pixelNote]")).toBeHidden();
-  await menu.locator("summary").focus();
+  await h.locator("[data-view=pixelNote]").focus();
   await page.keyboard.press("Enter");
-  await expect(menu).toHaveAttribute("open", "");
-  await page.keyboard.press("Escape");
-  await expect(menu).not.toHaveAttribute("open", "");
-  await expect(menu.locator("summary")).toBeFocused();
-  await menu.locator("summary").click();
-  await h.locator("[data-view=pixelNote]").click();
   await expect(h.locator("[data-view=pixelNote]")).toHaveAttribute(
     "aria-current",
     "page",
   );
-  await expect(h.locator("#matrix")).toBeVisible();
+  await expect(h.locator("#matrix .card:visible")).toHaveCount(4);
 });
 
 test("Stages exposes advanced sections without removing basic positioning or shader editing", async ({
@@ -133,22 +123,17 @@ test("Stages exposes advanced sections without removing basic positioning or sha
     "aria-expanded",
     "true",
   );
-  await page.locator("#workflow-mode").click();
   await expect(
     h.getByRole("button", { name: "Posición y tamaño", exact: true }),
   ).toHaveAttribute("aria-expanded", "true");
 });
 for (const file of ["index.html", "dist/index.html"])
-  test(`simple menus and view mode work offline in ${file}`, async ({
-    page,
-  }) => {
+  test(`grouped tools work offline in ${file}`, async ({ page }) => {
     const h = await open(page, "sprites", pathToFileURL(resolve(file)).href);
     await h.getByText("Más herramientas", { exact: true }).click();
     await expect(h.locator("button[data-act=gen-fla]")).toBeVisible();
-    await page.locator("#workflow-mode").click();
+    await h.getByText("Nombres y separación", { exact: true }).click();
     await expect(h.locator("#padding")).toBeVisible();
-    await page.locator("#workflow-mode").click();
-    await expect(h.locator("#padding")).toBeHidden();
   });
 
 test("character list tabs keep one clear list and return to animations after choosing a character", async ({

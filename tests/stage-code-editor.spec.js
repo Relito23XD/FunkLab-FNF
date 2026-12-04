@@ -1,4 +1,4 @@
-import { decodeProject, completeView } from "./project-helpers.js";
+import { decodeProject, editorReady } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -15,16 +15,37 @@ async function openStages(page, entry = "/") {
   await expect(page.locator(".editor-entry")).toHaveCount(0, {
     timeout: 30000,
   });
-  await completeView(page);
-  return page.locator('funk-editor[data-editor="stages"]');
+  await editorReady(page);
+  const host = page.locator('funk-editor[data-editor="stages"]');
+  if (
+    !(await host
+      .getByRole("button", { name: "Personaje extra", exact: true })
+      .count())
+  )
+    await host.getByRole("button", { name: "Capas", exact: true }).click();
+  await expect(
+    host.getByRole("button", { name: "Personaje extra", exact: true }),
+  ).toBeEnabled();
+  return host;
 }
 async function character(host, mobile = false) {
-  if (mobile)
+  if (
+    mobile &&
+    !(await host
+      .getByRole("button", { name: "Personaje extra", exact: true })
+      .isVisible())
+  )
     await host.getByRole("button", { name: "Capas", exact: true }).click();
-  await host
+  const row = host
     .locator("div.absolute.left-0.right-0")
-    .filter({ hasText: "Boyfriend (jugador)" })
-    .getByTitle("Editar propiedades")
+    .filter({ hasText: "Boyfriend (jugador)" });
+  if (!mobile) await row.hover();
+  await row.getByTitle("Editar propiedades").click();
+  await host
+    .getByRole("button", {
+      name: "Comportamiento y shader propio",
+      exact: true,
+    })
     .click();
 }
 async function edit(page, host, title, code) {
@@ -86,6 +107,7 @@ for (const field of ["lua", "glsl"]) {
   }) => {
     const host = await openStages(page);
     await host.getByRole("button", { name: "Rect", exact: true }).click();
+    await host.getByRole("button", { name: /^Comportamientos \(0\)$/ }).click();
     await host
       .getByRole("button", { name: "Añadir comportamiento", exact: true })
       .click();

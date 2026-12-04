@@ -52,24 +52,22 @@ Código, procedencia y compilación del módulo: [`src/stages/README.md`](src/st
 
 Los cuatro editores ocupan todo el ancho de la ventana, sin los márgenes ni el marco redondeado de una página incrustada. La navegación y el pie son compactos al editar; Inicio conserva su composición centrada. Notas elimina el límite de ancho interno para aprovechar monitores grandes, reserva sitio real para los controles de proyecto y reduce espacios sobre la matriz. Sprites adapta sus paneles laterales al ancho disponible. Los paneles siguen desplazándose por dentro, sin scroll general ni escalado artificial de la interfaz.
 
-Los cuatro motores cargan una misma capa visual, `src/editor-theme.css`, al final de su Shadow DOM: superficies grises, bordes, radios de 5 px, controles de 32 px (38 px táctiles), campos, pestañas y selección. No se fuerzan diseños de paneles incompatibles: cada herramienta conserva su distribución, comandos y exportaciones. El estilo común solo afecta a la interfaz; no filtra lienzos, imágenes, colores de proyecto, badges Erect ni sintaxis del editor de código. La navegación exterior mantiene Freckle Face y el cuerpo usa Tiny5 Duo. Si falla la carga de esta hoja, se muestra el reintento normal del editor en vez de un espacio vacío.
+Personajes, Sprites y Stages comparten `src/editor-theme.css`; Notas tiene su interfaz independiente en `src/notes-workspace.css`. Mantienen el mismo lenguaje visual: superficies grises, bordes, radios de 5 px, controles de 32 px (38 px táctiles), campos, pestañas y selección. No se fuerzan diseños de paneles incompatibles: cada herramienta conserva su distribución, comandos y exportaciones. El estilo común solo afecta a la interfaz; no filtra lienzos, imágenes, colores de proyecto, badges Erect ni sintaxis del editor de código. La navegación exterior mantiene Freckle Face y el cuerpo usa Tiny5 Duo. Si falla la carga de esta hoja, se muestra el reintento normal del editor en vez de un espacio vacío.
 
 `tests/editor-design.spec.js` verifica la igualdad de estilos computados entre los cuatro motores, sus estados activos, controles táctiles y carga por `file://` en ambos HTML.
 
 `tests/editor-space.spec.js` comprueba los cuatro editores en 2560×1440, 1366×768, 1024×768, 390×844 y 844×390, además de ambos HTML por `file://`.
 
-## Vista sencilla y opciones por tarea
+## Espacios de trabajo y opciones por tarea
 
-La vista inicial prioriza el lienzo, una selección clara y las propiedades habituales. El botón **Vista sencilla / Vista completa**, junto a la navegación, permite desplegar las opciones en los cuatro editores sin modificar el proyecto. Esta elección se conserva al cambiar de pestaña durante la sesión; recargar vuelve a la vista sencilla. Cada grupo también puede abrirse individualmente con clic, Enter o Espacio.
+Hay un solo diseño por editor, sin selector sencilla/completa. Los grupos se abren individualmente con clic, Enter o Espacio y no modifican el proyecto al desplegarse.
 
-- **Personajes:** listas separadas de Animaciones y Personajes, en vez de dos catálogos apretados a la vez. Elegir un personaje vuelve a sus animaciones. Identidad y Transformación están abiertas; Cámara, ajustes de motor y referencia fantasma se consultan cuando hacen falta. Ctrl/Cmd+K muestra y enfoca la búsqueda del catálogo.
-- **Sprites:** importar, preparar la hoja y probar son los pasos visibles. Nombres/separación, interpretación Adobe e iconos son grupos plegables. Seleccionar, clonar y nombrar animaciones están en Organizar selección; FLA y Estructura XML están en Más herramientas. La exportación principal sigue produciendo el mismo ZIP de PNG + XML.
-- **Notas:** navegación principal más corta, con los dos tipos Pixel juntos en un menú. La matriz, Propiedades, Prueba y Atlas mantienen sus funciones.
-- **Stages:** posición/tamaño y opciones habituales primero; scroll factor, cámara, apariencia, comportamientos vacíos, código y ajustes secundarios pueden desplegarse. Los datos, la exportación y el render no cambian.
+- **Personajes:** listas separadas de Animaciones y Personajes. Elegir un personaje vuelve a sus animaciones. Cámara, ajustes de motor y referencia fantasma se consultan cuando hacen falta. Ctrl/Cmd+K enfoca la búsqueda del catálogo.
+- **Sprites:** Nombres/separación, interpretación Adobe e iconos son grupos plegables. Seleccionar, clonar y nombrar animaciones están en Organizar selección; FLA y Estructura XML están en Más herramientas. La exportación principal conserva el ZIP de PNG + XML.
+- **Notas:** interfaz reconstruida: selector de estado, cuatro tarjetas grandes (una por dirección) y propiedades con vista previa ampliada/fondo claro u oscuro. Los siete modos están a la vista en escritorio y en un desplegable móvil. Conserva dimensiones de pieza/fila, paletas RGB, carga de imágenes, fotogramas de splash, simulador táctil, atlas, guía y exportaciones. Los estados sustituyen la matriz apretada sin eliminar ninguna pieza; los listados largos se paginan, sin scroll interno.
+- **Stages:** posición/tamaño primero; scroll factor, cámara, apariencia, comportamientos vacíos, código y ajustes secundarios se despliegan desde sus títulos.
 
-`src/editor-workflow.js` organiza los controles clásicos moviendo sus nodos originales (no los clona ni sustituye sus listeners). las secciones React de Stages responden al mismo cambio de vista. Los menús admiten Escape y cierre al pulsar fuera. Los atajos de lienzo no interceptan la activación de los desplegables. Cambiar de vista no crea un paso de deshacer ni altera recursos, Lua o propiedades.
-
-Las pruebas históricas de funciones usan Vista completa; `tests/editor-workflow.spec.js` añade rutas reales en la vista sencilla, incluyendo importación/duplicación/exportación de Sprites, edición de cámara, tipos Pixel, listas de personaje, móvil, teclado y ambos HTML sin servidor.
+`src/editor-workflow.js` y `src/notes-workspace.js` mueven los nodos originales, sin clonar controles ni reemplazar modelos. Los menús admiten Escape y cierre al pulsar fuera. Las pruebas usan los mismos desplegables que el usuario. `src/scrollbars.css` se carga al final de la página y de cada Shadow DOM, con grises también al pasar el puntero o arrastrar.
 
 ## Proyectos `.funklab` en los cuatro editores
 

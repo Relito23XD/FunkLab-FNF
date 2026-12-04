@@ -105,7 +105,7 @@ function shell() {
           <button class="active" aria-current="page" data-workspace-tab="home">Inicio</button>
           ${tools.map((t) => `<button data-workspace-tab="${t.id}">${t.navLabel || (t.label === "Spritesheets y atlas" ? "Sprites" : t.label === "Skins de notas" ? "Notas" : "Personajes")}</button>`).join("")}
         </nav>
-        <div class="simple-actions"><div class="music-dock"><button id="music-toggle" aria-label="Música" aria-expanded="false" aria-controls="music-panel">♫<span> Música</span></button></div><button id="workflow-mode" aria-label="Cambiar a vista completa" aria-pressed="false" title="Alternar la vista sencilla y todas las opciones">Vista sencilla</button><button id="open-search" aria-label="Buscar herramientas">${icon("search")}</button><button data-help="guide" aria-label="Ayuda">${icon("help")}</button></div>
+        <div class="simple-actions"><div class="music-dock"><button id="music-toggle" aria-label="Música" aria-expanded="false" aria-controls="music-panel">♫<span> Música</span></button></div><button id="open-search" aria-label="Buscar herramientas">${icon("search")}</button><button data-help="guide" aria-label="Ayuda">${icon("help")}</button></div>
       </div>
       <main id="main"></main>
       <footer class="main-footer"><button data-help="local">Tus archivos se quedan aquí ${icon("shield")}</button></footer>
@@ -113,17 +113,6 @@ function shell() {
   document
     .querySelectorAll("[data-workspace-tab]")
     .forEach((b) => (b.onclick = () => navigate(b.dataset.workspaceTab)));
-  const mode = document.querySelector("#workflow-mode");
-  mode.onclick = () =>
-    window.FunkLabWorkflow.setComplete(!window.FunkLabWorkflow.complete);
-  window.addEventListener("funklab-workflow", ({ detail }) => {
-    mode.textContent = detail.complete ? "Vista completa" : "Vista sencilla";
-    mode.setAttribute("aria-pressed", String(detail.complete));
-    mode.setAttribute(
-      "aria-label",
-      detail.complete ? "Cambiar a vista sencilla" : "Cambiar a vista completa",
-    );
-  });
   bindShell();
   window.FunkLabMusic.mount();
   renderHome();

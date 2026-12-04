@@ -1,4 +1,4 @@
-import { completeView } from "./project-helpers.js";
+import { editorReady, notesView } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -16,7 +16,7 @@ async function open(page, id) {
   await expect(host.locator(selectors[id]).first()).toBeVisible({
     timeout: 30000,
   });
-  await completeView(page);
+  await editorReady(page);
   return host;
 }
 
@@ -276,10 +276,10 @@ test.describe("Android touch layout", () => {
   }) => {
     await page.goto("/");
     const notes = await open(page, "notes");
-    await notes.locator("#matrix .card").first().tap();
+    await notes.locator("#matrix .card:visible").first().tap();
     await expect(notes).toHaveAttribute("data-mobile-panel", "right");
     await expect(notes.locator(".inspector")).toBeVisible();
-    await notes.locator('[data-view="play"]').tap();
+    await notesView(notes, "play");
     await expect(notes.locator(".touch-note-keys button")).toHaveCount(4);
     await notes.locator("#btnPlay").tap();
     await notes.locator(".touch-note-keys button").first().tap();
@@ -299,6 +299,7 @@ test.describe("Android touch layout", () => {
       .setInputFiles(resolve("public/fnf/bf.png"));
     await expect(sprites.locator("#grid .frame")).toHaveCount(1);
     await sprites.locator('[data-panel-target="left"]').tap();
+    await sprites.getByText("Nombres y separación", { exact: true }).tap();
     await sprites.locator("#padding").fill("6");
     await sprites.locator('[data-panel-target="canvas"]').tap();
     await expect(sprites.locator("#grid .frame")).toHaveCount(1);

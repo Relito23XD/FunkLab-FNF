@@ -101,14 +101,14 @@ button:disabled {
 /* scrollbars discretas */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(167, 139, 250, 0.35) transparent;
+  scrollbar-color: #707070 #262626;
 }
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(167, 139, 250, 0.3);
+  background: #707070;
   border-radius: 999px;
 }
 

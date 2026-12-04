@@ -1,3 +1,4 @@
+import { notesView } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 async function open(page, key) {
   await page.locator(`[data-workspace-tab=${key}]`).click();
@@ -43,15 +44,11 @@ for (const [width, height] of [
       "atlas",
       "help",
     ]) {
-      if (view.startsWith("pixel"))
-        await h
-          .locator("[data-workflow-group=notes-pixel]")
-          .evaluate((e) => (e.open = true));
-      await h.locator(`[data-view=${view}]`).click();
+      await notesView(h, view);
       await fits();
-      if (view === "edit" || view === "pixelNote") {
+      if (["edit", "pixelNote", "splash", "pixelSplash"].includes(view)) {
         const wrap = await h.locator(".matrix-wrap").boundingBox();
-        for (const card of await h.locator("#matrix .card").all()) {
+        for (const card of await h.locator("#matrix .card:visible").all()) {
           const r = await card.boundingBox();
           expect(r.y + r.height).toBeLessThanOrEqual(wrap.y + wrap.height + 1);
           expect(r.height).toBeGreaterThan(20);
@@ -141,7 +138,7 @@ test("buttons and fonts are shared, primary exports are blue, scrollbars stay gr
     await expect(button).toHaveCSS("font-family", /Tiny5 Duo/);
     await expect(button).toHaveCSS(
       "scrollbar-color",
-      "rgb(102, 105, 112) rgb(39, 40, 44)",
+      "rgb(112, 112, 112) rgb(38, 38, 38)",
     );
     await button.hover();
     expect(

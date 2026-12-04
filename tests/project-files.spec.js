@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { decodeProject, completeView } from "./project-helpers.js";
+import { decodeProject, editorReady } from "./project-helpers.js";
 test.setTimeout(90000);
 const valid = {
   notes: "#btnZip:not([disabled])",
@@ -13,7 +13,7 @@ async function open(page, key) {
   const h = page.locator("funk-editor");
   await expect(h.locator(valid[key]).first()).toBeVisible();
   await expect(page.locator(".editor-entry")).toHaveCount(0);
-  await completeView(page);
+  await editorReady(page);
   return h;
 }
 async function save(page, h, key) {
@@ -142,9 +142,9 @@ test("Sprites .funklab preserves Adobe source pieces, frame geometry and editabl
   const second = await save(page, h, "sprites");
   expect(second.data.state.frames).toEqual(first.data.state.frames);
   expect(second.data.state.adobeImport).toEqual(first.data.state.adobeImport);
-  await h.locator(".menu").filter({ hasText: "Archivo" }).hover();
+  await h.getByText("Más herramientas", { exact: true }).click();
   const download = page.waitForEvent("download", { timeout: 10000 });
-  await h.locator("button[data-act=gen-fla]").click();
+  await h.locator(".toolbar button[data-act=gen-fla]").click();
   expect((await download).suggestedFilename()).toMatch(/\.fla$/);
   await expect(h.locator("#statusText")).toContainText("Generado");
 });

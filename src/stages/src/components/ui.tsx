@@ -18,12 +18,7 @@ export function Section({
   defaultOpen?: boolean;
   className?: string;
 }) {
-  const [open, setOpen] = useState(() => window.FunkLabWorkflow?.complete || defaultOpen);
-  useEffect(() => {
-    const change = () => setOpen(!!window.FunkLabWorkflow?.complete || defaultOpen);
-    window.addEventListener('funklab-workflow',change);
-    return () => window.removeEventListener('funklab-workflow',change);
-  },[defaultOpen]);
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <div className={cn('fl-section rounded-2xl border border-white/[0.07] bg-white/[0.025]', className)}>
       <div className="fl-section-heading flex items-center gap-2 px-3 py-2.5">

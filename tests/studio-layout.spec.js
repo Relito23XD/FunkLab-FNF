@@ -1,3 +1,4 @@
+import { notesView } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 async function editor(page, key) {
   await page.locator(`[data-workspace-tab=${key}]`).click();
@@ -114,7 +115,6 @@ test("character entry waits for its initial atlas before allowing property edits
       .click();
     await h.locator("#camX").fill("37");
     await h.locator("#camX").press("Tab");
-    await page.locator("#workflow-mode").click();
     await expect(h.locator("#camX")).toHaveValue("37");
   } finally {
     release();
@@ -122,27 +122,20 @@ test("character entry waits for its initial atlas before allowing property edits
 });
 
 for (const width of [1440, 390]) {
-  test(`Notes uses a compact matrix with every piece visible at ${width}px`, async ({
+  test(`Notes shows four large directions with every state reachable at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     const h = await editor(page, "notes");
-    await expect(h.locator(".studio-notes-modes .view-nav")).toBeVisible();
-    expect(await h.locator(".topbar .view-nav").count()).toBe(0);
     await expect(h.locator("#matrix .card")).toHaveCount(24);
-    const columns = await h
-      .locator("#matrix")
-      .evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(" "));
-    expect(columns).toHaveLength(5);
-    await expect(h.locator("#matrix .rowhead").first()).toHaveCSS(
-      "grid-column",
-      "auto",
-    );
-    await expect(h.locator("#matrix .row-kicker").first()).toBeHidden();
-    const last = h.locator("#matrix .card").last();
-    await last.scrollIntoViewIfNeeded();
-    await last.click();
+    await expect(h.locator("#matrix .card:visible")).toHaveCount(4);
+    await expect(h.locator(".notes-state-button")).toHaveCount(6);
+    for (const state of await h.locator(".notes-state-button").all()) {
+      await state.click();
+      await expect(h.locator("#matrix .card:visible")).toHaveCount(4);
+    }
+    await h.locator("#matrix .card:visible").last().click();
     await expect(h.locator(".inspector")).toBeVisible();
     await expect(h.locator("#selectionName")).not.toHaveText(
       "Selecciona una pieza",
@@ -151,15 +144,10 @@ for (const width of [1440, 390]) {
       h.locator("#inspectorControls input[type=number]").first(),
     ).toBeVisible();
     if (width < 761) await h.locator("[data-panel-target=canvas]").click();
-    await h.locator("[data-view=splash]").click();
+    await notesView(h, "splash");
     await expect(h.locator("#matrix .card")).toHaveCount(8);
-    expect(
-      await h
-        .locator("#matrix")
-        .evaluate(
-          (e) => getComputedStyle(e).gridTemplateColumns.split(" ").length,
-        ),
-    ).toBe(5);
+    await expect(h.locator("#matrix .card:visible")).toHaveCount(4);
+    await expect(h.locator(".notes-state-button")).toHaveCount(2);
   });
   test(`Stages camera and playback controls are docked outside the drawing area at ${width}px`, async ({
     page,
@@ -207,9 +195,7 @@ test("editor heading hints have no decorative step numbers", async ({
   for (const key of ["character", "sprites", "notes"]) {
     const h = await editor(page, key);
     for (const text of await h
-      .locator(
-        ".workflow-hint strong,#pieces,.inspector .panel-title",
-      )
+      .locator(".workflow-hint strong,#pieces,.inspector .panel-title")
       .allTextContents())
       expect(text).not.toMatch(/^\s*\d+\s*·/);
     if (key === "notes")

@@ -1,6 +1,5 @@
 /* Progressive disclosure only: move real controls, never clone engines or project state. */
 (() => {
-  let complete = false;
   const hosts = new Set();
   const states = new WeakMap();
   const state = (host) => {
@@ -19,7 +18,7 @@
     d.className = menu ? "workflow-menu" : "workflow-group";
     d.dataset.workflowGroup = key;
     d.dataset.workflowDefault = String(open);
-    d.open = state(host).get(key) ?? (complete || open);
+    d.open = state(host).get(key) ?? open;
     const summary = document.createElement("summary");
     summary.textContent = title;
     const content = document.createElement("div");
@@ -30,7 +29,7 @@
     d.addEventListener("toggle", () => state(host).set(key, d.open));
     if (menu)
       d.addEventListener("click", (e) => {
-        if (!complete && e.target.closest("button")) d.open = false;
+        if (e.target.closest("button")) d.open = false;
       });
     return d;
   }
@@ -100,7 +99,7 @@
   }
   function enhance(host) {
     hosts.add(host);
-    host.dataset.uiMode = complete ? "complete" : "simple";
+    host.dataset.workspaceLayout = "grouped";
     const r = host.shadowRoot,
       $ = (s) => r.querySelector(s),
       key = host.dataset.editor;
@@ -243,54 +242,7 @@
       const name = $('.toolbar [data-act="gen-zip"]');
       if (name) name.textContent = "Exportar PNG + XML";
     }
-    if (key === "notes") {
-      // The real mode buttons keep their listeners; give them their own desk
-      // instead of mixing navigation with file/project actions.
-      const warnings = $("#warnings");
-      const notices = document.createElement("details");
-      notices.className = "atlas-notices";
-      const summary = document.createElement("summary");
-      summary.textContent = "Información de exportación";
-      warnings.before(notices);
-      notices.append(summary, warnings);
-      pages($(".guide ol"), ":scope > li", 1, "Pasos de instalación");
-      pages($("#coordTable"), "tbody tr", 4, "Coordenadas del atlas");
-      pages(
-        $("#splashFrames"),
-        ":scope > .splash-frame",
-        4,
-        "Fotogramas del splash",
-      );
-      const modes = document.createElement("div");
-      modes.className = "studio-notes-modes";
-      const label = document.createElement("strong");
-      label.textContent = "Biblioteca";
-      modes.append(label, $(".view-nav"));
-      $(".topbar").after(modes);
-      const name = document.createElement("span");
-      name.className = "studio-tool-label";
-      name.textContent = "Notas";
-      $(".topbar").prepend(name);
-      group(
-        host,
-        $(".view-nav"),
-        ["pixelNote", "pixelSplash"].map((v) => $(`[data-view="${v}"]`)),
-        "Pixel",
-        "notes-pixel",
-        false,
-        true,
-      );
-      const edit = $('[data-view="edit"] span');
-      if (edit) edit.textContent = "Notas";
-      const title = $("#pieces");
-      if (title) title.textContent = "Elige una pieza";
-      const intro = $(".workspace-heading p");
-      if (intro)
-        intro.textContent =
-          "Toca una flecha o un efecto; sus ajustes aparecen en Propiedades.";
-      const title2 = $(".inspector .panel-title");
-      if (title2) title2.textContent = "Edita la pieza";
-    }
+    if (key === "notes") window.FunkLabNotes.enhance(host, pages);
     // Escape and outside clicks close popovers without touching project state.
     if (!host._workflowBound) {
       host._workflowBound = true;
@@ -316,37 +268,20 @@
         true,
       );
       r.addEventListener("keydown", (e) => {
-        if (!complete && e.key === "Escape")
+        if (e.key === "Escape")
           for (const d of r.querySelectorAll(".workflow-menu[open]")) {
             d.open = false;
             d.querySelector("summary").focus();
           }
       });
       r.addEventListener("click", (e) => {
-        if (complete) return;
         for (const d of r.querySelectorAll(".workflow-menu[open]"))
           if (!e.composedPath().includes(d)) d.open = false;
       });
     }
     host.dispatchEvent(new Event("workflow-ready"));
   }
-  function setComplete(value) {
-    complete = !!value;
-    for (const host of hosts) {
-      host.dataset.uiMode = complete ? "complete" : "simple";
-      for (const d of host.shadowRoot.querySelectorAll(
-        ".workflow-group,.workflow-menu",
-      )) {
-        d.open = complete || d.dataset.workflowDefault === "true";
-        state(host).set(d.dataset.workflowGroup, d.open);
-      }
-    }
-    window.dispatchEvent(
-      new CustomEvent("funklab-workflow", { detail: { complete } }),
-    );
-  }
   document.addEventListener("click", (e) => {
-    if (complete) return;
     for (const host of hosts)
       if (!e.composedPath().includes(host))
         for (const d of host.shadowRoot.querySelectorAll(
@@ -354,11 +289,5 @@
         ))
           d.open = false;
   });
-  window.FunkLabWorkflow = {
-    enhance,
-    setComplete,
-    get complete() {
-      return complete;
-    },
-  };
+  window.FunkLabWorkflow = { enhance };
 })();

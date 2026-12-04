@@ -34,7 +34,9 @@ for (const url of ["/", "index.html", "dist/index.html"])
     for (const key of editors) {
       const h = await open(page, key);
       await expect(
-        h.locator('link[href="./src/editor-theme.css"]'),
+        h.locator(
+          `link[href="./src/${key === "notes" ? "notes-workspace" : "editor-theme"}.css"]`,
+        ),
       ).toHaveCount(1);
       const button = h.locator(buttonSelectors[key]).first();
       await expect(button).toHaveCSS("background-color", "rgb(52, 53, 60)");
@@ -107,14 +109,12 @@ test("shared controls remain touch-sized and panel switches work on mobile", asy
 test("a failed shared stylesheet can be retried without leaving the editor blank", async ({
   page,
 }) => {
-  await page.route("**/src/editor-theme.css", (r) => r.abort());
+  await page.route("**/src/notes-workspace.css", (r) => r.abort());
   await page.goto("/");
   await page.locator("[data-workspace-tab=notes]").click();
   const h = page.locator("funk-editor[data-editor=notes]");
-  await expect(
-    h.getByText("No se pudo cargar el diseño del editor."),
-  ).toBeVisible();
-  await page.unroute("**/src/editor-theme.css");
+  await expect(h.getByText("No se pudo cargar la interfaz.")).toBeVisible();
+  await page.unroute("**/src/notes-workspace.css");
   await h.getByRole("button", { name: "Reintentar" }).click();
   await expect.poll(() => h.evaluate((e) => e.ready)).toBe(true);
   await expect(h.locator("[data-project-save]")).toHaveCSS(

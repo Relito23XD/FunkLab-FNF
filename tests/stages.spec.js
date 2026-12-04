@@ -1,4 +1,4 @@
-import { decodeProject, completeView } from "./project-helpers.js";
+import { decodeProject, editorReady } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -19,7 +19,7 @@ async function openStages(page) {
     await expect(
       host.getByRole("button", { name: "Personaje extra", exact: true }),
     ).toBeEnabled();
-  await completeView(page);
+  await editorReady(page);
   return host;
 }
 async function stageName(host, value) {

@@ -441,17 +441,7 @@
   justify-content: flex-start;
   text-align: left;
 }
-:host([data-ui-mode="complete"]) .workflow-menu {
-  display: contents;
-}
-:host([data-ui-mode="complete"]) .workflow-menu > summary {
-  display: none;
-}
-:host([data-ui-mode="complete"]) .workflow-menu > .workflow-content {
-  position: static;
-  display: contents;
-}
-:host([data-ui-mode="simple"]) .props > section {
+:host([data-workspace-layout="grouped"]) .props > section {
   padding: 0;
   border: 0;
 }
@@ -542,7 +532,7 @@
   border-bottom: 1px solid var(--ed-line);
 }
 @media (hover: hover) and (pointer: fine) {
-  :host([data-ui-mode="simple"])
+  :host([data-workspace-layout="grouped"])
     .fl-layer:not(.fl-selected):not(:hover):not(:focus-within)
     > button {
     opacity: 0;
@@ -578,11 +568,6 @@
   }
   :host([data-editor="sprites"]) .toolbar .workflow-menu {
     display: block;
-  }
-  :host([data-editor="sprites"][data-ui-mode="complete"])
-    .toolbar
-    .workflow-menu {
-    display: contents;
   }
 }
 :host .workflow-menu:has([aria-current="page"]) > summary {
@@ -620,30 +605,29 @@
   color: var(--ed-text);
   border-color: #727680;
 }
-:host([data-ui-mode="complete"]) .workflow-list-tabs {
-  display: none;
-}
-:host([data-ui-mode="simple"][data-character-list="animations"])
+:host([data-workspace-layout="grouped"][data-character-list="animations"])
   .workflow-character-library,
-:host([data-ui-mode="simple"][data-character-list="characters"])
+:host([data-workspace-layout="grouped"][data-character-list="characters"])
   .workflow-character-animations {
   display: none !important;
 }
-:host([data-ui-mode="simple"][data-editor="character"])
+:host([data-workspace-layout="grouped"][data-editor="character"])
   .left-panel
   > .panel-heading,
-:host([data-ui-mode="simple"][data-editor="character"])
+:host([data-workspace-layout="grouped"][data-editor="character"])
   .left-panel
   > .section-divider {
   display: none;
 }
-:host([data-ui-mode="simple"][data-character-list="characters"]) #library {
+:host([data-workspace-layout="grouped"][data-character-list="characters"])
+  #library {
   height: auto;
   max-height: none;
   flex: 1;
   min-height: 0;
 }
-:host([data-ui-mode="simple"][data-character-list="animations"]) #animations {
+:host([data-workspace-layout="grouped"][data-character-list="animations"])
+  #animations {
   flex: 1;
   min-height: 0;
 }

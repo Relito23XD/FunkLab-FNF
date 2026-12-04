@@ -716,7 +716,7 @@
   flex: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  :host([data-ui-mode="simple"]) .studio-layer-actions {
+  :host([data-workspace-layout="grouped"]) .studio-layer-actions {
     position: absolute;
     inset: 0 3px 0 auto;
     padding-left: 12px;
@@ -725,8 +725,12 @@
     opacity: 0;
     pointer-events: none;
   }
-  :host([data-ui-mode="simple"]) .fl-layer:hover .studio-layer-actions,
-  :host([data-ui-mode="simple"]) .fl-layer:focus-within .studio-layer-actions {
+  :host([data-workspace-layout="grouped"])
+    .fl-layer:hover
+    .studio-layer-actions,
+  :host([data-workspace-layout="grouped"])
+    .fl-layer:focus-within
+    .studio-layer-actions {
     opacity: 1;
     pointer-events: auto;
   }

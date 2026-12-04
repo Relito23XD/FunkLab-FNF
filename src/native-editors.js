@@ -17,6 +17,23 @@
   }
   // One final, chrome-only skin for all engines, including their Shadow DOMs.
   async function editorTheme(root) {
+    const loadStyle = async (href) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      const ready = new Promise((resolve, reject) => {
+        link.onload = resolve;
+        link.onerror = () =>
+          reject(new Error("No se pudo cargar la interfaz."));
+      });
+      root.append(link);
+      await ready;
+    };
+    if (root.host.dataset.editor === "notes") {
+      await loadStyle("./src/notes-workspace.css");
+      await loadStyle("./src/scrollbars.css");
+      return;
+    }
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = "./src/editor-theme.css";
@@ -46,6 +63,7 @@
     });
     root.append(adobe);
     await finished;
+    await loadStyle("./src/scrollbars.css");
   }
   const loading = new Map();
   function script(src) {
@@ -188,13 +206,23 @@
         const body = document.createElement("div");
         body.className = "native-body";
         body.innerHTML = spec.body;
+        if (key === "notes") {
+          // Notes uses a freshly composed interface, not the inherited skins.
+          style.textContent =
+            ":host{display:block;height:100%;min-height:0;overflow:hidden;color-scheme:dark}";
+          window.FunkLabNotes.prepare(body);
+        }
         const mobileStyle = document.createElement("link");
         mobileStyle.rel = "stylesheet";
         mobileStyle.href = "./src/editor-mobile.css";
         const theme = document.createElement("link");
         theme.rel = "stylesheet";
         theme.href = "./src/ui-theme.css";
-        root.replaceChildren(style, mobileStyle, theme, body);
+        root.replaceChildren(
+          ...(key === "notes"
+            ? [style, theme, body]
+            : [style, mobileStyle, theme, body]),
+        );
         await editorTheme(root);
         this.dataset.mobilePanel = "canvas";
         const mobileNav = document.createElement("nav");
