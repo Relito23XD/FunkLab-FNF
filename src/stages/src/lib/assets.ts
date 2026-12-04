@@ -461,11 +461,11 @@ export async function exportProjectFile(): Promise<Blob> {
   const usedCats = new Set(charLib.map((e) => e.catId).filter((c): c is string => !!c));
   const charCats = st.charCats.filter((c) => usedCats.has(c.id));
   const data: ProjectFile = { format: 'psych-stage-studio', version: 1, project: st.project, assets, charLib, charCats };
-  return new Blob([JSON.stringify(data)], { type: 'application/json' });
+  return new Blob([window.FunkLabProject.encode('stages', data)], { type: 'application/x-funklab' });
 }
 
 export async function importProjectFile(text: string) {
-  const data = JSON.parse(text) as ProjectFile;
+  const data = (text.startsWith('FUNKLAB/1\n') ? window.FunkLabProject.decode(text, 'stages') : JSON.parse(text)) as ProjectFile;
   if (!data || data.format !== 'psych-stage-studio') throw new Error('No es un proyecto de Psych Stage Studio');
   await resetAll();
   const metas: AssetMeta[] = [];

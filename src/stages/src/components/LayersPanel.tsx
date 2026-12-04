@@ -100,8 +100,8 @@ const LayerRow = memo(function LayerRow({ layer: l, di, n, zone, drag, setDrag }
             <div
               key={l.id}
               className={cn(
-                'absolute left-0 right-0 flex items-center gap-2 rounded-xl border px-1.5 transition-colors',
-                selected ? 'border-violet-400/60 bg-violet-500/15' : 'border-transparent bg-white/[0.03]',
+                'fl-layer absolute left-0 right-0 flex items-center gap-2 rounded-xl border px-1.5 transition-colors',
+                selected ? 'fl-selected border-violet-400/60 bg-violet-500/15' : 'border-transparent bg-white/[0.03]',
                 dragging && 'z-30 border-fuchsia-400/70 bg-[#2a1f4d] shadow-2xl',
                 (l.hidden || hiddenGf) && 'opacity-50',
               )}
@@ -155,6 +155,7 @@ const LayerRow = memo(function LayerRow({ layer: l, di, n, zone, drag, setDrag }
                   )}
                 </div>
               </div>
+              <div className="studio-layer-actions">
               <button
                 className="flex h-9 w-8 items-center justify-center text-white/50 active:text-white"
                 title={l.hidden ? 'Mostrar en editor' : 'Ocultar en editor'}
@@ -186,6 +187,7 @@ const LayerRow = memo(function LayerRow({ layer: l, di, n, zone, drag, setDrag }
               >
                 <Pencil size={15} />
               </button>
+              </div>
             </div>
   );
 });
@@ -224,11 +226,14 @@ export default function LayersPanel() {
           <UserRoundPlus size={16} /> Personaje extra
         </Btn>
       </div>
+      <details className="studio-layer-help">
+        <summary>Importar y ordenar capas</summary>
       <p className="text-[11px] leading-snug text-white/40">
-        Para sprites animados selecciona el <b className="text-white/60">.png</b> y su <b className="text-white/60">.xml</b> a la vez. Arriba = delante. Arrastra el asa
+        Añade una imagen o un personaje y toca su capa para editarla. Para animaciones, importa <b className="text-white/60">PNG + XML</b> juntos. Arriba = delante. Reordena con el asa
         <GripVertical size={11} className="mx-0.5 inline" />
         para cambiar el orden; los personajes también se pueden mover entre capas.
       </p>
+      </details>
       <div ref={rows.ref} className="relative" style={{ height: n * ROW }}>
         {drag && target >= 0 && (
           <div className="pointer-events-none absolute left-0 right-0 z-20 h-0.5 rounded bg-fuchsia-400 shadow-[0_0_10px_#e879f9]" style={{ top: (target > drag.from ? target + 1 : target) * ROW - 1 }} />

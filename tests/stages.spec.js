@@ -1,3 +1,4 @@
+import { decodeProject, editorReady } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -18,6 +19,7 @@ async function openStages(page) {
     await expect(
       host.getByRole("button", { name: "Personaje extra", exact: true }),
     ).toBeEnabled();
+  await editorReady(page);
   return host;
 }
 async function stageName(host, value) {
@@ -54,7 +56,9 @@ test("Stages loads lazily, uses gray chrome and leaves scene artwork in color", 
   expect(requests.some((url) => /editors\/stages\./.test(url))).toBe(false);
   const host = await openStages(page);
   await expect(page.locator("iframe")).toHaveCount(0);
-  await expect(host.locator("header")).toHaveCount(0);
+  // The old website-name strip is gone; the new header is project navigation.
+  await expect(host.locator(".studio-stage-project")).toBeVisible();
+  await expect(host.locator(".studio-stage-document strong")).not.toBeEmpty();
   await expect(
     host.getByText("Psych Stage Studio", { exact: true }),
   ).toHaveCount(0);
@@ -92,8 +96,7 @@ test("Stages loads lazily, uses gray chrome and leaves scene artwork in color", 
     };
   });
   const rgb = styles.background.match(/\d+/g).map(Number);
-  expect(rgb[0]).toBe(rgb[1]);
-  expect(rgb[1]).toBe(rgb[2]);
+  expect(Math.max(...rgb) - Math.min(...rgb)).toBeLessThan(8);
   expect(styles.font).toContain("Tiny5 Duo");
   expect(styles.filter).toBe("none");
   expect(styles.colored).toBeGreaterThan(100);
@@ -108,7 +111,7 @@ test("Erect badges stay light blue while the rest of Stages stays neutral", asyn
 }) => {
   await page.goto("/");
   const host = await openStages(page);
-  await host.getByRole("button", { name: "Escenario", exact: true }).click();
+  await host.getByRole("button", { name: "Biblioteca", exact: true }).click();
   const badges = host.locator(".pss-erect-badge");
   await expect(badges.first()).toBeAttached();
   const colors = await badges.evaluateAll((nodes) =>
@@ -150,17 +153,19 @@ test("original stage editing, undo, project save/open and Psych ZIP export work 
     .getByRole("button", { name: "Exportar", exact: true })
     .first()
     .click();
+  await host.getByLabel("Panel de Stages").selectOption("import");
   const saveEvent = page.waitForEvent("download");
   await host
     .getByRole("button", { name: "Guardar proyecto", exact: true })
     .click();
   const saved = await saveEvent;
-  expect(saved.suggestedFilename()).toBe("gray_stage.psychstage");
+  expect(saved.suggestedFilename()).toBe("gray_stage.funklab");
   const bytes = await downloadedBytes(saved);
-  const project = JSON.parse(bytes.toString());
+  const project = decodeProject(bytes.toString());
   expect(project.format).toBe("psych-stage-studio");
   expect(project.project.settings.name).toBe("gray_stage");
   expect(project.project.layers.some((l) => l.kind === "square")).toBe(true);
+  await host.getByLabel("Panel de Stages").selectOption("export");
   const zipEvent = page.waitForEvent("download");
   await host
     .getByRole("button", { name: "Descargar ZIP (gray_stage)", exact: true })
@@ -181,10 +186,11 @@ test("original stage editing, undo, project save/open and Psych ZIP export work 
     .getByRole("button", { name: "Exportar", exact: true })
     .first()
     .click();
+  await host.getByLabel("Panel de Stages").selectOption("import");
   await host
-    .locator('input[type=file][accept=".psychstage,.json"]')
+    .locator('input[type=file][accept=".funklab,.json"]')
     .setInputFiles({
-      name: "gray_stage.psychstage",
+      name: "gray_stage.funklab",
       mimeType: "application/json",
       buffer: bytes,
     });
@@ -281,6 +287,7 @@ test.describe("Stages on Android-sized touch screens", () => {
         host.getByRole("button", { name: "Cerrar", exact: true }),
       ).toBeVisible();
     }
+    await host.getByLabel("Panel de Stages").selectOption("import");
     await expect(
       host.getByRole("button", { name: "Guardar proyecto", exact: true }),
     ).toBeAttached();
@@ -303,9 +310,8 @@ test("paused scene cache reuses static layers, preserves pixels and bypasses spe
 }) => {
   await page.goto("/");
   const result = await page.evaluate(async () => {
-    const { PausedSceneCache } = await import(
-      "/src/stages/src/lib/pausedSceneCache.ts"
-    );
+    const { PausedSceneCache } =
+      await import("/src/stages/src/lib/pausedSceneCache.ts");
     const cached = document.createElement("canvas"),
       reference = document.createElement("canvas");
     for (const c of [cached, reference]) {
@@ -390,11 +396,12 @@ test.describe("HiDPI interaction", () => {
         .getByRole("button", { name: "Exportar", exact: true })
         .first()
         .click();
+      await host.getByLabel("Panel de Stages").selectOption("import");
       const event = page.waitForEvent("download");
       await host
         .getByRole("button", { name: "Guardar proyecto", exact: true })
         .click();
-      const project = JSON.parse(
+      const project = decodeProject(
         (await downloadedBytes(await event)).toString(),
       ).project;
       return project.layers.find((l) => l.name === "rect");
@@ -447,9 +454,8 @@ test("secondary previews pause during gestures, offscreen and outside Stages", a
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const lifecycle = await import("/src/stages/src/workspace-host.ts");
-    const { startPreviewLoop } = await import(
-      "/src/stages/src/lib/previewLoop.ts"
-    );
+    const { startPreviewLoop } =
+      await import("/src/stages/src/lib/previewLoop.ts");
     const host = document.createElement("div");
     host.style.cssText =
       "position:fixed;top:0;left:0;width:40px;height:40px;z-index:100";

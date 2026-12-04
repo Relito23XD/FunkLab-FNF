@@ -15,6 +15,60 @@
       return match;
     });
   }
+  // One final, chrome-only skin for all engines, including their Shadow DOMs.
+  async function editorTheme(root) {
+    const loadStyle = async (href) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      const ready = new Promise((resolve, reject) => {
+        link.onload = resolve;
+        link.onerror = () =>
+          reject(new Error("No se pudo cargar la interfaz."));
+      });
+      root.append(link);
+      await ready;
+    };
+    if (root.host.dataset.editor === "notes") {
+      await loadStyle("./src/notes-workspace.css");
+      await loadStyle("./src/workspace-polish.css");
+      await loadStyle("./src/color-accents.css");
+      await loadStyle("./src/scrollbars.css");
+      return;
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "./src/editor-theme.css";
+    const loaded = new Promise((resolve, reject) => {
+      link.onload = resolve;
+      link.onerror = () =>
+        reject(new Error("No se pudo cargar el diseño del editor."));
+    });
+    root.append(link);
+    await loaded;
+    const studio = document.createElement("link");
+    studio.rel = "stylesheet";
+    studio.href = "./src/studio-design.css";
+    const designed = new Promise((resolve, reject) => {
+      studio.onload = resolve;
+      studio.onerror = () =>
+        reject(new Error("No se pudo cargar el diseño del estudio."));
+    });
+    root.append(studio);
+    await designed;
+    const adobe = document.createElement("link");
+    adobe.rel = "stylesheet";
+    adobe.href = "./src/adobe-design.css";
+    const finished = new Promise((resolve, reject) => {
+      adobe.onload = resolve;
+      adobe.onerror = () => reject(new Error("No se pudo cargar la interfaz."));
+    });
+    root.append(adobe);
+    await finished;
+    await loadStyle("./src/workspace-polish.css");
+    await loadStyle("./src/color-accents.css");
+    await loadStyle("./src/scrollbars.css");
+  }
   const loading = new Map();
   function script(src) {
     if (!loading.has(src))
@@ -99,6 +153,8 @@
         await script(`./src/editors/${key}.js`);
         if (key === "stages") {
           await window.FunkLabStages.mount(this);
+          await editorTheme(root);
+          window.FunkLabWorkflow.enhance(this);
           this.ready = true;
           this.dispatchEvent(
             new CustomEvent("editor-ready", { bubbles: true }),
@@ -154,13 +210,24 @@
         const body = document.createElement("div");
         body.className = "native-body";
         body.innerHTML = spec.body;
+        if (key === "notes") {
+          // Notes uses a freshly composed interface, not the inherited skins.
+          style.textContent =
+            ":host{display:block;height:100%;min-height:0;overflow:hidden;color-scheme:dark}";
+          window.FunkLabNotes.prepare(body);
+        }
         const mobileStyle = document.createElement("link");
         mobileStyle.rel = "stylesheet";
         mobileStyle.href = "./src/editor-mobile.css";
         const theme = document.createElement("link");
         theme.rel = "stylesheet";
         theme.href = "./src/ui-theme.css";
-        root.replaceChildren(style, mobileStyle, theme, body);
+        root.replaceChildren(
+          ...(key === "notes"
+            ? [style, theme, body]
+            : [style, mobileStyle, theme, body]),
+        );
+        await editorTheme(root);
         this.dataset.mobilePanel = "canvas";
         const mobileNav = document.createElement("nav");
         mobileNav.className = "mobile-editor-nav";
@@ -241,7 +308,9 @@
             ])
               button.addEventListener(type, () => dispatch("keyup"));
           });
-          root.querySelector(".play-controls")?.after(touchKeys);
+          root
+            .querySelector("[data-panel=play] .panel-content")
+            ?.append(touchKeys);
         }
         if (key === "sprites") {
           const empty = root.querySelector("#gridEmpty");
@@ -380,6 +449,49 @@
             return true;
           },
         });
+        let engineCode = spec.code;
+        if (key === "character") {
+          engineCode = engineCode
+            // The engine starts asynchronously. Keep the entry overlay in place
+            // until its first character is ready, rather than allowing edits
+            // that the initial syncProperties() would silently overwrite.
+            .replace("init();", "window.FunkLabCharacterReady=init();")
+            .replace(
+              "download(ch.id+'.slice',JSON.stringify(p))",
+              "window.FunkLabProject.download('character',p,ch.id)",
+            )
+            .replace(
+              "f.name.endsWith('.slice')",
+              "/\\.(slice|funklab)$/i.test(f.name)",
+            )
+            .replace(
+              "const p=JSON.parse(await pf.text());",
+              "const text=await pf.text();const p=text.startsWith('FUNKLAB/1\\n')?window.FunkLabProject.decode(text,'character'):JSON.parse(text);",
+            );
+          root
+            .querySelectorAll("input[type=file]")
+            .forEach((input) => (input.accept += ",.funklab"));
+        } else if (window.FunkLabProjectBridges[key]) {
+          const bridge = window.FunkLabProjectBridges[key];
+          if (key === "notes") {
+            const at = engineCode.lastIndexOf("})();");
+            engineCode =
+              engineCode.slice(0, at) + bridge + engineCode.slice(at);
+          } else engineCode += "\n" + bridge;
+        }
+        if (key === "character")
+          engineCode = engineCode.replace(
+            "redoHistory.push({id:ch.id,data:clone(ch.data),name:ch.name})",
+            "redoHistory.push({id:ch.id,data:clone(ch.data),name:ch.name,geometry:clone(ch.engineGeometry||null)})",
+          );
+        const shortcutCode = window.FunkLabShortcutAdapters[key];
+        if (shortcutCode) {
+          if (key === "notes") {
+            const at = engineCode.lastIndexOf("})();");
+            engineCode =
+              engineCode.slice(0, at) + shortcutCode + engineCode.slice(at);
+          } else engineCode += "\n" + shortcutCode;
+        }
         // Keep imported engine names private to the workspace; no IDs or globals leak.
         new Function(
           "document",
@@ -389,7 +501,7 @@
           "clearImmediate",
           "requestAnimationFrame",
           "cancelAnimationFrame",
-          spec.code,
+          engineCode,
         ).call(
           scopedWindow,
           scopedDocument,
@@ -400,6 +512,84 @@
           raf,
           cancelRaf,
         );
+        if (key === "character") await state.FunkLabCharacterReady;
+        if (state.FunkLabShortcutAdapter) {
+          const adapter = state.FunkLabShortcutAdapter;
+          this.shortcutAdapter = {
+            supports: adapter.supports,
+            run: (action) => {
+              const selectors =
+                key === "character"
+                  ? { save: "#save", open: "#fileInput", export: "#export" }
+                  : {
+                      save: "[data-project-save]",
+                      open: "[data-project-input]",
+                      export:
+                        key === "notes"
+                          ? "#btnZip"
+                          : ".toolbar [data-act=gen-zip]",
+                    };
+              if (selectors[action]) {
+                root.querySelector(selectors[action])?.click();
+                return;
+              }
+              return adapter.run(action);
+            },
+          };
+        }
+        if (state.FunkLabProjectBridge) {
+          const bar = document.createElement("div");
+          bar.className = "funklab-project-controls";
+          bar.innerHTML =
+            '<button data-project-save>Guardar .funklab</button><button data-project-open>Abrir proyecto</button><input data-project-input type="file" accept=".funklab" hidden><span role="status"></span>';
+          const toolbar = root.querySelector(".topbar");
+          // The shared layout reserves room for these controls in the native header.
+          (toolbar || body).append(bar);
+          const label = bar.querySelector("span");
+          let working = false;
+          bar.querySelector("[data-project-save]").onclick = async () => {
+            if (working) return;
+            working = true;
+            try {
+              window.FunkLabProject.download(
+                key,
+                await state.FunkLabProjectBridge.save(),
+                key,
+              );
+              label.textContent = "Proyecto guardado";
+            } catch (e) {
+              label.textContent = e.message;
+            } finally {
+              working = false;
+            }
+          };
+          bar.querySelector("[data-project-open]").onclick = () =>
+            bar.querySelector("input").click();
+          bar.querySelector("input").onchange = async (e) => {
+            const file = e.target.files[0];
+            e.target.value = "";
+            if (!file || working) return;
+            working = true;
+            try {
+              if (file.size > 150000000)
+                throw Error("Máximo 150 MB por proyecto.");
+              const payload = window.FunkLabProject.decode(
+                await file.text(),
+                key,
+              );
+              if (
+                !confirm("¿Abrir este proyecto y sustituir el trabajo actual?")
+              )
+                return;
+              await state.FunkLabProjectBridge.open(payload);
+              label.textContent = "Proyecto restaurado";
+            } catch (error) {
+              label.textContent = error.message;
+            } finally {
+              working = false;
+            }
+          };
+        }
         if (key === "character") {
           const canvas = root.querySelector("#canvas");
           let pointer = null;
@@ -446,6 +636,7 @@
               );
             });
         }
+        window.FunkLabWorkflow.enhance(this);
         this.ready = true;
         this.dispatchEvent(new CustomEvent("editor-ready", { bubbles: true }));
       } catch (error) {

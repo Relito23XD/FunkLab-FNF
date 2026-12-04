@@ -11,10 +11,9 @@ Se conserva el código del editor en `src/`, sus documentos en `docs/` y sus pru
 - `components/StageControls.tsx`: sustituye la antigua franja con el nombre del editor por controles flotantes sobre el lienzo, sin perder deshacer, rehacer, probar ni exportar.
 - `App.tsx`: tamaños relativos al espacio disponible en FunkLab en lugar de a la ventana completa; atajos activos solo dentro de esta herramienta y detección de inputs a través del Shadow DOM.
 - `StageCanvas.tsx`: suspender el bucle de dibujo al salir de la pestaña, reanudarlo al volver y fondo/tipografía del editor. No cambia el render de los escenarios.
-- `CreditsPanel.tsx`: detener su reproductor original al salir de Stages y no capturar Escape desde otra herramienta.
 - `AnimationsEditor.tsx` y las etiquetas de `lib/render.ts`: tipografía local.
 
-La lógica de importación, exportación, proyectos, assets, capas, personajes, comportamientos y shaders se mantiene. Los catálogos y créditos conservan las descargas opcionales de su versión original; requieren conexión. El escenario de ejemplo y los archivos locales funcionan sin esas descargas. El reproductor global de FunkLab no cambia.
+La lógica de importación, exportación, proyectos, assets, capas, personajes, comportamientos y shaders se mantiene. Los catálogos conservan las descargas opcionales de su versión original; requieren conexión. El escenario de ejemplo y los archivos locales funcionan sin esas descargas. El reproductor global de FunkLab no cambia.
 
 ## Compilación
 
@@ -28,7 +27,7 @@ npx tsc -p src/stages/tsconfig.json --noEmit
 
 Se generan `src/editors/stages.js` (script clásico IIFE) y `src/editors/stages.css`. Se versionan para que el `index.html` de la raíz siga funcionando al abrirse directamente, sin Node ni servidor. `npm run dev` y `npm run build` los regeneran. Después de editar este módulo con el servidor ya abierto, vuelve a ejecutar `npm run build:stages` y recarga la página.
 
-Las pruebas originales que necesitan Lua o Haxe se omiten automáticamente cuando esos ejecutables no están instalados. Las pruebas de integración en `tests/stages.spec.js` de la raíz cubren edición, deshacer/rehacer, proyecto `.psychstage`, ZIP Psych, reapertura, sesiones, pausa del canvas, Android y ambos HTML vía `file://`.
+Las pruebas originales que necesitan Lua o Haxe se omiten automáticamente cuando esos ejecutables no están instalados. Las pruebas de integración en `tests/stages.spec.js` de la raíz cubren edición, deshacer/rehacer, proyecto `.funklab`, ZIP Psych, reapertura, sesiones, pausa del canvas, Android y ambos HTML vía `file://`.
 
 ## Ajustes de rendimiento
 
@@ -53,3 +52,15 @@ Las pruebas comprueban reutilización e invalidación de la caché, igualdad de 
 El motor CodeMirror vive en `lib/codeEditorRuntime.ts`, se compila por separado con `vite.code.config.js` a `src/editors/code-editor.js` y se solicita como script clásico solo al abrir el panel. No se añade al motor inicial de Stages. El editor se destruye al cerrar para liberar observadores y memoria. El borrador no recompila shaders ni escribe el proyecto hasta pulsar Aplicar. Su historial y teclado están aislados de los atajos del escenario. Los paneles secundarios y la reproducción se pausan durante la sesión de código.
 
 `npm run build:stages` también reconstruye este motor; ambos scripts generados se versionan para conservar `file://`. Las pruebas de `tests/stage-code-editor.spec.js` comprueban los cuatro campos, exportación, cancelación, herramientas, móvil y ambos HTML sin servidor.
+
+## Formato de proyecto unificado
+
+Guardar proyecto y descargar escenarios archivados usan ahora `.funklab`, con cabecera, versión y editor `stages` del contenedor común. El payload conserva los mismos datos, assets, biblioteca de personajes y categorías; se siguen leyendo `.psychstage` y JSON anteriores. Las exportaciones para el motor (JSON/Lua/ZIP) no se envuelven ni renombran.
+
+## Diseño compartido de FunkLab
+
+El host aplica `src/editor-theme.css` después del montaje, igual que en Personajes y Sprites (Notas usa su propia composición). Las clases `fl-*` de componentes UI, paneles, listas y toolbars son puntos de estilo estables: no cambian callbacks, estado, orden de capas, dimensiones del proyecto ni exportación. Se unifican superficies, radios y controles manteniendo las muestras de color, el arte del lienzo y la excepción de badges Erect.
+
+Las secciones secundarias empiezan plegadas y se abren desde su título con clic o teclado. Cada sección conserva su control individual con `aria-expanded`; no hay selector de vista sencilla/completa ni eventos globales de densidad. No se cambia ningún comportamiento del escenario ni se elimina una opción.
+
+La pantalla de créditos original se ha retirado. Los avisos de atribución y licencia permanecen en el repositorio. El único reproductor visible es el panel global de FunkLab, en la franja superior.

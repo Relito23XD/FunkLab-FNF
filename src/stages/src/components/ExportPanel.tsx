@@ -1,3 +1,4 @@
+import { SectionFilter } from './ui';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Copy, Download, FileDown, FolderOpen, HelpCircle, Info, PackageOpen, Save, Share2, Smartphone, Upload, XCircle } from 'lucide-react';
 import { useEditor } from '../store';
@@ -48,7 +49,9 @@ async function copyText(t: string) {
   useEditor.getState().toast('Copiado al portapapeles');
 }
 
-export default function ExportPanel() {
+export type FileTool = 'export' | 'import' | 'generated' | 'diagnostics' | 'guide';
+const fileTool=(title:string):FileTool=>title==='Diagnóstico'?'diagnostics':title==='Código generado'?'generated':title==='Importar y proyectos'?'import':title==='Exportar para Psych Engine'?'export':'guide';
+export default function ExportPanel({ tool = 'export' }: {tool?:FileTool}) {
   const project = useEditor((s) => s.project);
   const assets = useEditor((s) => s.assets);
   const commit = useEditor((s) => s.commit);
@@ -114,7 +117,7 @@ export default function ExportPanel() {
         else setScan(sc);
         return;
       }
-      const jsonF = files.find((f) => /\.(json|psychstage)$/i.test(f.name));
+      const jsonF = files.find((f) => /\.(json|psychstage|funklab)$/i.test(f.name));
       const luaF = files.find((f) => /\.lua$/i.test(f.name));
       const imgs = files.filter((f) => /\.(png|jpe?g|webp|xml|txt)$/i.test(f.name));
       const frags: Record<string, string> = {};
@@ -129,7 +132,7 @@ export default function ExportPanel() {
       let jsonHasObjects = false;
       if (jsonF) {
         const text = await jsonF.text();
-        if (/\.psychstage$/i.test(jsonF.name) || text.includes('"psych-stage-studio"')) {
+        if (/\.(psychstage|funklab)$/i.test(jsonF.name) || text.includes('"psych-stage-studio"')) {
           await importProjectFile(text);
           setImportLog(null);
           toast('Proyecto abierto (con sus shaders)');
@@ -178,7 +181,7 @@ export default function ExportPanel() {
   };
 
   return (
-    <div className="space-y-3">
+    <SectionFilter.Provider key={tool} value={{accept:title=>fileTool(title)===tool,expand:true}}><div className="space-y-3">
       <Section
         title="Diagnóstico"
         icon={errors ? <XCircle size={15} className="text-rose-400" /> : warns ? <AlertTriangle size={15} className="text-amber-300" /> : <CheckCircle2 size={15} className="text-emerald-300" />}
@@ -252,7 +255,7 @@ export default function ExportPanel() {
         </p>
       </Section>
 
-      <Section title="Código generado" icon={<FileDown size={15} />}>
+      <Section title="Código generado" defaultOpen={false} icon={<FileDown size={15} />}>
         {preview.project !== project && <p role="status" className="text-[11px] text-white/45">Actualizando la vista previa del codigo...</p>}
         <div className="flex items-center gap-2">
           <Segmented
@@ -287,7 +290,7 @@ export default function ExportPanel() {
 
       <Section title="Importar y proyectos" icon={<FolderOpen size={15} />}>
         <FileButton
-          accept=".json,.lua,.zip,.psychstage,.frag,.png,.xml,.txt,.jpg,.jpeg,.webp,application/zip,application/json"
+          accept=".json,.lua,.zip,.funklab,.frag,.png,.xml,.txt,.jpg,.jpeg,.webp,application/zip,application/json"
           multiple
           onFiles={onImport}
           variant="soft"
@@ -341,14 +344,16 @@ export default function ExportPanel() {
         <div className="grid grid-cols-2 gap-2">
           <Btn
             onClick={async () => {
-              const b = await exportProjectFile();
-              downloadBlob(b, `${name}.psychstage`);
-              toast('Proyecto guardado (.psychstage)');
+              try {
+                const b = await exportProjectFile();
+                downloadBlob(b, `${name}.funklab`);
+                toast('Proyecto guardado (.funklab)');
+              } catch(error) {toast(error instanceof Error ? error.message : 'No se pudo guardar el proyecto');}
             }}
           >
             <Save size={15} /> Guardar proyecto
           </Btn>
-          <FileButton accept=".psychstage,.json" onFiles={onImport}>
+          <FileButton accept=".funklab,.json" onFiles={onImport}>
             <FolderOpen size={15} /> Abrir proyecto
           </FileButton>
         </div>
@@ -399,6 +404,6 @@ export default function ExportPanel() {
           </li>
         </ul>
       </Section>
-    </div>
+    </div></SectionFilter.Provider>
   );
 }

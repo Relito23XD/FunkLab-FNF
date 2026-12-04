@@ -95,7 +95,7 @@ function isGameView(s: ReturnType<typeof useEditor.getState>) {
   return s.focus !== 'free' || (s.playing && s.project.settings.autoCamera);
 }
 
-export default function StageCanvas() {
+export default function StageCanvas({ docked = false }: { docked?: boolean }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sizeRef = useRef({ W: 300, H: 300, dpr: 1 });
@@ -775,18 +775,27 @@ export default function StageCanvas() {
   };
 
   return (
-    <div ref={wrapRef} className="relative h-full w-full overflow-hidden bg-[#0b0916]">
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 h-full w-full touch-none select-none"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onContextMenu={(e) => e.preventDefault()}
-      />
-      <CanvasToolbar onFit={() => fitView('all')} />
-      <StageControls />
+    <div className={cn('studio-stage-scene flex h-full min-h-0 flex-col', docked && 'is-docked')}>
+      {docked && <div className="studio-stage-canvasbar"><CanvasToolbar onFit={() => fitView('all')} /></div>}
+      <div ref={wrapRef} className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#0b0916]">
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 h-full w-full touch-none select-none"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onContextMenu={(e) => e.preventDefault()}
+        />
+        {!docked && <CanvasToolbar onFit={() => fitView('all')} />}
+        {!docked && <StageControls />}
+      </div>
+      {docked && (
+        <div className="studio-stage-transport">
+          <span>Vista del escenario <small>Espacio · reproducir / pausar</small></span>
+          <StageControls />
+        </div>
+      )}
     </div>
   );
 }
@@ -836,8 +845,8 @@ function CanvasToolbar({ onFit }: { onFit: () => void }) {
   };
   return (
     <>
-      <div className="pointer-events-none absolute left-2 right-2 top-2 flex items-start justify-between gap-2">
-        <div className="pointer-events-auto flex max-w-[calc(100%-52px)] items-center gap-0.5 overflow-x-auto rounded-2xl border border-white/10 bg-[#120e24]/85 p-1 shadow-xl backdrop-blur">
+      <div className="studio-stage-camera pointer-events-none absolute left-2 right-2 top-2 flex items-start justify-between gap-2">
+        <div className="fl-toolbar pointer-events-auto flex max-w-[calc(100%-52px)] items-center gap-0.5 overflow-x-auto rounded-2xl border border-white/10 bg-[#120e24]/85 p-1 shadow-xl backdrop-blur">
           <span className="hidden px-2 text-[10px] font-bold uppercase tracking-widest text-white/40 sm:block">Cámara</span>
           {opts.map((o) => (
             <button
@@ -854,7 +863,7 @@ function CanvasToolbar({ onFit }: { onFit: () => void }) {
           ))}
         </div>
         <div className="pointer-events-auto flex flex-col items-end gap-1.5">
-          <div className="flex flex-col gap-0.5 rounded-2xl border border-white/10 bg-[#120e24]/85 p-1 shadow-xl backdrop-blur sm:flex-row">
+          <div className="fl-toolbar flex flex-col gap-0.5 rounded-2xl border border-white/10 bg-[#120e24]/85 p-1 shadow-xl backdrop-blur sm:flex-row">
             {!gameView && (
               <>
                 <button title="Alejar" onClick={() => zoomBy(1 / 1.25)} className="flex h-8 w-8 items-center justify-center rounded-xl text-white/70 active:bg-white/10">
@@ -920,7 +929,7 @@ function CanvasToolbar({ onFit }: { onFit: () => void }) {
       {gameView && hint && !playing && (
         <button
           onClick={() => setHint(false)}
-          className="absolute bottom-14 left-1/2 max-w-[92%] -translate-x-1/2 rounded-xl bg-black/70 px-3 py-1.5 text-center text-[11px] text-white/80 backdrop-blur"
+          className="studio-stage-hint absolute bottom-14 left-1/2 max-w-[92%] -translate-x-1/2 rounded-xl bg-black/70 px-3 py-1.5 text-center text-[11px] text-white/80 backdrop-blur"
         >
           Vista de juego {fixed ? '(cámara fija)' : `· ${focus === 'free' ? 'DAD' : characterInfo(useEditor.getState().project, focus as CharacterSlot).short}`}: arrastra para encuadrar la cámara, pellizca para cambiar el zoom ✕
         </button>

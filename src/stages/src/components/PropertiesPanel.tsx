@@ -1,3 +1,4 @@
+import { SectionFilter } from './ui';
 import { ExpandCodeButton } from './ExpandedCodeEditor';
 import { useEffect, useState } from 'react';
 import {
@@ -49,7 +50,9 @@ import { Btn, ColorInput, Field, FileButton, IconBtn, NumberInput, Pill, Section
 
 const SCROLL_PRESETS = [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1, 1.2, 1.5];
 
-export default function PropertiesPanel() {
+export type PropertyTool = 'props' | 'appearance' | 'animations' | 'behaviors' | 'shaders' | 'character-code' | 'object-camera';
+const propertyTool = (title:string):PropertyTool => /Shader Erect/.test(title) ? 'shaders' : /Comportamiento y shader propio/.test(title) ? 'character-code' : /^Comportamientos/.test(title) ? 'behaviors' : /Animaciones|Alt y notas|Notas compartidas/.test(title) ? 'animations' : /Cámara|Filtros y cámara|Profundidad/.test(title) ? 'object-camera' : /Apariencia|Ajustes en este escenario/.test(title) ? 'appearance' : 'props';
+export default function PropertiesPanel({ tool = 'props' }: {tool?:PropertyTool}) {
   const layer = useEditor(selectedLayerOf);
   if (!layer)
     return (
@@ -61,8 +64,12 @@ export default function PropertiesPanel() {
       </div>
     );
   const slot = characterSlotOf(layer);
-  if (slot) return <CharacterProps key={layer.id} charKey={slot} />;
-  return <LayerProps key={layer.id} layer={layer} />;
+  if((slot && tool==='behaviors') || (!slot && tool==='character-code') || (!slot && layer.kind!=='animated' && tool==='animations'))return <div className="space-y-3 p-3 text-[13px] text-white/70"><p>{slot?'El código y los shaders propios del personaje tienen su herramienta independiente.':tool==='character-code'?'Selecciona un personaje para editar su código.':'Las animaciones necesitan una capa con spritesheet y XML. Importa el atlas desde Recursos.'}</p>{slot&&<Btn onClick={()=>useEditor.setState({panel:'character-code'})}>Código del personaje</Btn>}</div>;
+  return <><div className="studio-selection-tools" aria-label="Herramientas de la selección">
+    {([['props','Transformar'],['appearance','Apariencia'],['object-camera','Profundidad'],['animations','Animaciones'],[slot?'character-code':'behaviors',slot?'Código':'Comportamientos'],['shaders','Shaders']] as const).map(([id,label])=><button key={id} aria-label={`Herramienta: ${label}`} aria-pressed={tool===id} onClick={()=>useEditor.setState({panel:id})}>{label}</button>)}
+  </div><SectionFilter.Provider key={tool} value={{accept:title=>propertyTool(title)===tool,expand:tool!=='props'}}>
+    {slot ? <CharacterProps key={layer.id} charKey={slot} /> : <LayerProps key={layer.id} layer={layer} />}
+  </SectionFilter.Provider></>;
 }
 
 function LayerProps({ layer }: { layer: Layer }) {
@@ -192,7 +199,7 @@ function LayerProps({ layer }: { layer: Layer }) {
         )}
       </Section>
 
-      <Section title="Profundidad (scroll factor)" icon={<SlidersHorizontal size={15} />}>
+      <Section title="Profundidad (scroll factor)" defaultOpen={false} icon={<SlidersHorizontal size={15} />}>
         <p className="text-[11px] leading-snug text-white/45">
           1 = se mueve con la cámara (piso, personajes). Menos de 1 = fondo lejano (se mueve menos). Más de 1 = primer plano. 0 = fijo en pantalla.
         </p>
@@ -218,7 +225,7 @@ function LayerProps({ layer }: { layer: Layer }) {
         </div>
       </Section>
 
-      <Section title="Apariencia" icon={<Palette size={15} />}>
+      <Section title="Apariencia" defaultOpen={false} icon={<Palette size={15} />}>
         <SliderRow label="Transparencia (alpha)" value={layer.alpha} onChange={(v) => set({ alpha: v })} min={0} max={1} step={0.01} />
         <Field label={isSquare ? 'Color de relleno' : 'Tinte (color)'} hint={isSquare ? undefined : 'Multiplica los colores (FFFFFF = sin tinte). Ideal para iluminación.'}>
           <ColorInput value={layer.color} onChange={(c) => set({ color: c })} />
@@ -295,7 +302,7 @@ function LayerProps({ layer }: { layer: Layer }) {
         </Section>
       )}
 
-      <Section title={`Comportamientos (${layer.behaviors.length})`} icon={<Wand2 size={15} />}>
+      <Section defaultOpen={layer.behaviors.length>0} title={`Comportamientos (${layer.behaviors.length})`} icon={<Wand2 size={15} />}>
         <BehaviorsEditor layer={layer} />
       </Section>
     </div>
@@ -441,7 +448,7 @@ function CharacterProps({ charKey }: { charKey: CharacterSlot }) {
           Posición del grupo. Psych le suma la "position" del .json del personaje ({c.custom ? c.custom.position.join(', ') : info.pos.join(', ')}). La cruz de color marca este punto.
         </p>
       </Section>
-      <Section title="Cámara" icon={<Focus size={15} />}>
+      <Section title="Cámara" defaultOpen={false} icon={<Focus size={15} />}>
         <div className="grid grid-cols-2 gap-2">
           <NumberInput label="X" value={c.camX} onChange={(v) => set({ camX: v })} step={5} precision={1} />
           <NumberInput label="Y" value={c.camY} onChange={(v) => set({ camY: v })} step={5} precision={1} />
@@ -508,7 +515,7 @@ function CharacterProps({ charKey }: { charKey: CharacterSlot }) {
         />
       </Section>
 
-      <Section title="Comportamiento y shader propio" icon={<Code2 size={15} />}>
+      <Section title="Comportamiento y shader propio" defaultOpen={false} icon={<Code2 size={15} />}>
         <p className="text-[11px] leading-snug text-white/45">
           Código propio para <b className="text-white/75">{info.short}</b>, igual que el de las capas. El comportamiento se ve en la vista
           previa <b className="text-white/75">dándole a ▶</b>; el shader se aplica al personaje en cuanto lo escribes —funciona incluso sobre la

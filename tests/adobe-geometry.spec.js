@@ -1,3 +1,4 @@
+import { editorReady } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { djAnimation } from "./fixtures/dj-animation.js";
@@ -260,6 +261,7 @@ test("browser import preserves pixel dimensions, bitmap placement and Sparrow bo
 }) => {
   await page.goto("/");
   await page.locator('[data-workspace-tab="sprites"]').click();
+  await editorReady(page);
   const host = page.locator('funk-editor[data-editor="sprites"]');
   await expect(host.locator("#charName")).toBeVisible();
   const atlas = await page.evaluate(() => {
@@ -489,6 +491,7 @@ test("the supplied DJ PNG imports in both modes and switches without duplicate f
 }) => {
   await page.goto("/");
   await page.locator('[data-workspace-tab="sprites"]').click();
+  await editorReady(page);
   const host = page.locator('funk-editor[data-editor="sprites"]');
   await expect(host.locator("#charName")).toBeVisible();
   const jsonFile = (name, buffer) => ({
@@ -511,6 +514,7 @@ test("the supplied DJ PNG imports in both modes and switches without duplicate f
   await expect(host.locator("#statusText")).toContainText("14 fotogramas");
   await expect(host.locator("#grid img")).toHaveCount(14);
   const standard = await host.locator("#grid img").first().getAttribute("src");
+  await host.getByText("Atlas Adobe · interpretación", { exact: true }).click();
   const control = host.locator("#adobeBitmapMode");
   page.on("dialog", (dialog) => dialog.accept());
   await control.selectOption("baked");
@@ -554,6 +558,7 @@ test("ordinary TexturePacker imports remain independent of Adobe compatibility m
 }) => {
   await page.goto("/");
   await page.locator('[data-workspace-tab="sprites"]').click();
+  await editorReady(page);
   const host = page.locator('funk-editor[data-editor="sprites"]');
   await expect(host.locator("#charName")).toBeVisible();
   const errors = [];
@@ -561,6 +566,7 @@ test("ordinary TexturePacker imports remain independent of Adobe compatibility m
     errors.push(dialog.message());
     await dialog.dismiss();
   });
+  await host.getByText("Atlas Adobe · interpretación", { exact: true }).click();
   await host.locator("#adobeBitmapMode").selectOption("baked");
   await host.locator("#fileAtlas").setInputFiles([
     {

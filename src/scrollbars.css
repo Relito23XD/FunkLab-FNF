@@ -1,0 +1,32 @@
+/* One final neutral scrollbar skin: no accent variables or colored hover states.
+   Loaded in the outer page and after all styles in each editor's Shadow DOM. */
+*,
+*::before,
+*::after {
+  scrollbar-color: #707070 #262626 !important;
+  scrollbar-width: thin;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner,
+*::-webkit-scrollbar-button {
+  background: #262626 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+*::-webkit-scrollbar-thumb {
+  background: #707070 !important;
+  background-image: none !important;
+  border: 2px solid #262626 !important;
+  border-radius: 5px;
+  box-shadow: none !important;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #999999 !important;
+}
+*::-webkit-scrollbar-thumb:active {
+  background: #ababab !important;
+}

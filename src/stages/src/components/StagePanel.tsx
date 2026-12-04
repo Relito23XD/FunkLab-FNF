@@ -15,7 +15,7 @@ const TARGET_INFO: Record<TargetVersion, string> = {
   '1.0': 'JSON + Lua compatibles con Psych 1.0 y P-Slice. Las capas se crean en Lua para evitar el fallo del cargador JSON; la web conserva sus datos editables.',
 };
 
-export default function StagePanel() {
+export default function StagePanel({ view = 'stage' }: { view?: 'stage' | 'camera' | 'effects' | 'preview' | 'templates' | 'saved' | 'events' | 'reset' | 'rain' | 'performance' }) {
   const s = useEditor((st) => st.project.settings);
   const commit = useEditor((st) => st.commit);
   const resetToOrigin = useEditor((st) => st.resetToOrigin);
@@ -40,9 +40,7 @@ export default function StagePanel() {
 
   const applyRain = () =>
     commit((d) => {
-      // la lluvia va en TODAS las capas del escenario —y charDrawable se la pone también a
-      // BF, GF y el oponente— para que quede por encima de todo, como pide el rain de Lluvia.
-      // La vista previa la calcula a resolución limitada, así que no va lenta.
+      // Explicit background action: attach rain only to image layers, never characters.
       for (const l of d.layers) {
         if (isCharacterLayer(l) || l.kind === 'square') continue;
         const rb = l.behaviors.find((b) => b.type === 'rain');
@@ -58,7 +56,7 @@ export default function StagePanel() {
 
   return (
     <div className="space-y-3">
-      <Section title="Archivo y versión" icon={<FolderCog size={15} />}>
+      {view === 'stage' && (<Section title="Archivo y versión" icon={<FolderCog size={15} />}>
         <Field label="Nombre del escenario" hint="Será stages/NOMBRE.json. Úsalo en el chart como 'stage'. Mejor en minúsculas.">
           <TextInput value={s.name} onCommit={(v) => set({ name: v.trim().replace(/[^A-Za-z0-9_\-]/g, '_') })} mono />
         </Field>
@@ -101,9 +99,9 @@ export default function StagePanel() {
             </Btn>
           </div>
         )}
-      </Section>
+      </Section>)}
 
-      <Section title='Evento "Change Stage"' icon={<Repeat size={15} />}>
+      {view === 'events' && (<Section title='Evento "Change Stage"' defaultOpen={false} icon={<Repeat size={15} />}>
         <Toggle
           checked={s.changeStageEvent}
           onChange={(v) => set({ changeStageEvent: v })}
@@ -128,9 +126,9 @@ export default function StagePanel() {
         <p className="text-[11px] leading-snug text-white/40">
           Al empezar la canción el evento precarga los escenarios que aparecen en el chart (sin tirones). Al cambiar se aplican el zoom, la cámara, las posiciones de los personajes, sus shaders y si se ve Girlfriend de cada escenario. También funciona con escenarios de Psych 1.0 hechos solo con JSON (Stage Editor).
         </p>
-      </Section>
+      </Section>)}
 
-      <Section title="Cámara" icon={<Camera size={15} />}>
+      {view === 'camera' && (<Section title="Cámara" defaultOpen icon={<Camera size={15} />}>
         <SliderRow label="Zoom por defecto (defaultZoom)" value={s.defaultZoom} onChange={(v) => set({ defaultZoom: Math.max(0.05, v) })} min={0.3} max={2} step={0.01} />
         <SliderRow label="Velocidad de cámara (camera_speed)" value={s.cameraSpeed} onChange={(v) => set({ cameraSpeed: Math.max(0, v) })} min={0} max={4} step={0.05} />
         <Toggle checked={s.fixedCamera} onChange={(v) => set({ fixedCamera: v })} label="Cámara fija" hint="La cámara no sigue a nadie (estilo escenario estático)." />
@@ -152,9 +150,9 @@ export default function StagePanel() {
             </Btn>
           </>
         )}
-      </Section>
+      </Section>)}
 
-      <Section title="Estilo" icon={<Palette size={15} />} defaultOpen={false}>
+      {view === 'effects' && (<Section title="Estilo" icon={<Palette size={15} />}>
         <Toggle
           checked={s.isPixelStage}
           onChange={(v) => set({ isPixelStage: v, stageUI: v ? 'pixel' : s.stageUI === 'pixel' ? 'normal' : s.stageUI })}
@@ -170,9 +168,9 @@ export default function StagePanel() {
         <Field label="directory" hint="Carpeta de semana para assets compartidos. Normalmente vacío en mods.">
           <TextInput value={s.directory} onCommit={(v) => set({ directory: v.trim() })} mono />
         </Field>
-      </Section>
+      </Section>)}
 
-      <Section title="Vista previa (▶)" icon={<Music size={15} />}>
+      {view === 'preview' && (<Section title="Vista previa (▶)" icon={<Music size={15} />}>
         <div className="grid grid-cols-2 gap-2">
           <Field label="BPM">
             <NumberInput value={s.bpm} onChange={(v) => set({ bpm: Math.max(20, v) })} step={1} min={20} max={400} precision={1} />
@@ -185,9 +183,9 @@ export default function StagePanel() {
         <Toggle checked={lowQuality} onChange={(v) => useEditor.setState({ lowQuality: v })} label="Simular Low Quality" hint="Oculta las capas 'Solo HQ' y muestra las 'Solo LQ'." />
         <Toggle checked={storyMode} onChange={(v) => useEditor.setState({ storyMode: v })} label="Simular Story Mode" />
         <Toggle checked={showHud} onChange={(v) => useEditor.setState({ showHud: v })} label="HUD falso en vista de juego" hint="Flechas, barra de vida y zonas del hitbox móvil." />
-      </Section>
+      </Section>)}
 
-      <Section title="Optimización de la web" icon={<Gauge size={15} />}>
+      {view === 'performance' && (<Section title="Optimización de la web" defaultOpen={false} icon={<Gauge size={15} />}>
         <p className="text-[11px] leading-snug text-white/50">
           Por defecto nada se pixela: la web optimiza por dentro sin tocar la calidad visual. Si usas un móvil modesto o un escenario gigante,
           puedes activar uno de los modos opcionales (nunca afectan al ZIP exportado).
@@ -222,9 +220,9 @@ export default function StagePanel() {
             </>
           )}
         </div>
-      </Section>
+      </Section>)}
 
-      <Section title="Lluvia del escenario" icon={<CloudRain size={15} />}>
+      {view === 'rain' && (<Section title="Lluvia del escenario" defaultOpen icon={<CloudRain size={15} />}>
         <p className="text-[11px] leading-snug text-white/50">
           El <span className="font-mono">rain.frag</span> del mod <b className="text-white/75">Lluvia</b> (el RainShader de P-Slice): 4 capas de
           gotas a distintas profundidades que refractan el dibujo y lo tiñen de azul. Se pone en las capas del fondo, como hace P-Slice, y se
@@ -244,11 +242,11 @@ export default function StagePanel() {
             En modo Nítido se calcula a resolución completa re-muestreando únicamente cada gota; en el juego corre el .frag real en GPU.
           </p>
         </div>
-      </Section>
+      </Section>)}
 
-      <BaseStagesPanel />
+      {(view === 'templates' || view === 'saved') && <BaseStagesPanel view={view} />}
 
-      <Section title="Proyecto y restablecer" icon={<Sparkles size={15} />} defaultOpen={false}>
+      {view === 'reset' && (<Section title="Proyecto y restablecer" icon={<Sparkles size={15} />} defaultOpen={false}>
         <p className="text-[11px] text-white/40">Tu proyecto se guarda solo en este navegador. Para pasarlo a otro dispositivo usa "Guardar proyecto" en Exportar.</p>
         <Btn
           variant="danger"
@@ -277,7 +275,7 @@ export default function StagePanel() {
             <Sparkles size={15} /> Ejemplo
           </Btn>
         </div>
-      </Section>
+      </Section>)}
     </div>
   );
 }

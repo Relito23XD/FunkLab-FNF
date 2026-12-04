@@ -1,0 +1,334 @@
+/* Home v2: editorial hero + one featured artwork column and four compact desks.
+   Navigation remains the only editor selector. Existing FNF imagery is retained. */
+.app-body:has(.studio-home) {
+  max-width: 1600px;
+  padding-inline: 36px;
+}
+.studio-home.dashboard {
+  gap: 18px;
+  padding-bottom: 8px;
+}
+.studio-home .intro {
+  flex: 0 1 230px;
+  max-height: 280px;
+  min-height: 150px;
+  padding: 20px 28px;
+  border: 1px solid #41434d;
+  border-radius: 22px;
+  background: linear-gradient(110deg, #303139, #24252b);
+  overflow: hidden;
+}
+.studio-home .intro-copy {
+  max-width: 70%;
+}
+.studio-eyebrow {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #b6b8c4;
+}
+.studio-home .intro h1 {
+  font-size: clamp(36px, 4.3vw, 62px);
+  margin: 10px 0;
+  letter-spacing: -1px;
+}
+.studio-home .intro p {
+  font-size: 15px;
+  line-height: 1.4;
+  color: #babcc8;
+}
+.studio-home .home-note {
+  display: block;
+  font-size: 11px;
+  color: #9d9fac;
+  margin-top: 10px;
+}
+.studio-home .intro-art {
+  width: 36%;
+  min-height: 0;
+  height: 100%;
+  align-self: stretch;
+  margin: 0;
+}
+.studio-home .intro-gf {
+  height: 115%;
+  max-width: 70%;
+  bottom: -28px;
+}
+.studio-home .intro-bf {
+  height: 112%;
+  max-width: 70%;
+  bottom: -24px;
+}
+.studio-home .tools-section {
+  flex: 1;
+  min-height: 0;
+}
+.studio-home .tool-grid {
+  height: 100%;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
+}
+.studio-home .tool-card {
+  border: 1px solid #444650;
+  border-radius: 18px;
+  background: #292a30;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 46% minmax(0, 1fr);
+  min-height: 0;
+}
+.studio-home .tool-card:first-child {
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+}
+.studio-home .card-art {
+  min-height: 0;
+  height: 100%;
+  background: #23242a;
+  overflow: hidden;
+}
+.studio-home .tool-card:first-child .card-art {
+  flex: 1;
+  min-height: 0;
+}
+.studio-home .tool-content {
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  gap: 6px;
+}
+.studio-home .tool-card:first-child .tool-content {
+  padding: 20px;
+  flex: none;
+}
+.studio-card-category {
+  color: #999ca9;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+.studio-home .tool-content h3 {
+  font-size: 21px;
+  line-height: 1.15;
+  margin: 0 0 4px;
+}
+.studio-home .tool-content > p {
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0;
+  color: #c2c4ce;
+}
+.studio-home .tool-content .tool-detail {
+  font-size: 10px;
+  line-height: 1.5;
+  color: #969aa9;
+}
+.studio-home .preview {
+  height: 100%;
+}
+.studio-home .preview-label,
+.studio-home .preview-chip,
+.studio-home .atlas-size,
+.studio-home .hit-spark {
+  display: none;
+}
+.studio-home .note-row {
+  inset: 20% 9%;
+  gap: 5px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.studio-home .note-row img {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.studio-home .stage-card-image {
+  object-fit: cover;
+}
+.studio-home .hud-card-image {
+  object-fit: contain;
+}
+.studio-home .sprites-preview .sprite-sheet {
+  transform: scale(0.85);
+}
+@media (min-width: 761px) and (max-height: 780px) {
+  .studio-home .intro {
+    flex-basis: 170px;
+    min-height: 145px;
+    padding: 12px 22px;
+  }
+  .studio-home .intro h1 {
+    font-size: 39px;
+    margin: 7px 0;
+  }
+  .studio-home .intro p {
+    font-size: 13px;
+  }
+  .studio-home .home-note {
+    margin-top: 6px;
+  }
+  .studio-home .tool-content {
+    padding: 12px;
+    gap: 4px;
+  }
+  .studio-home .tool-card:first-child .tool-content {
+    padding: 14px;
+  }
+  .studio-home .tool-content h3 {
+    font-size: 19px;
+  }
+  .studio-home .tool-content p {
+    font-size: 11px;
+  }
+  .studio-home .tool-content .tool-detail {
+    font-size: 9px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .app-body:has(.studio-home) {
+    padding-inline: 22px;
+  }
+  .studio-home .tool-grid {
+    grid-template-columns: 0.95fr 1fr 1fr;
+    gap: 10px;
+  }
+  .studio-home .tool-card {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(50px, 1fr) auto;
+  }
+  .studio-home .tool-card:not(:first-child) .tool-detail {
+    display: none;
+  }
+  .studio-home .tool-content {
+    padding: 10px;
+  }
+  .studio-home .tool-content h3 {
+    font-size: 18px;
+  }
+  .studio-home .studio-card-category {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .app-body:has(.studio-home) {
+    padding-inline: 10px;
+  }
+  .studio-home.dashboard {
+    gap: 10px;
+    padding-bottom: 0;
+  }
+  .studio-home .intro {
+    flex: 0 1 180px;
+    min-height: 135px;
+    max-height: 180px;
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .studio-home .intro-copy {
+    max-width: 78%;
+  }
+  .studio-eyebrow {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .studio-home .intro h1 {
+    font-size: 30px;
+    margin: 6px 0;
+  }
+  .studio-home .intro p {
+    font-size: 11px;
+  }
+  .studio-home .home-note {
+    font-size: 9px;
+    max-width: 210px;
+    margin-top: 5px;
+  }
+  .studio-home .intro-art {
+    position: absolute;
+    right: -12px;
+    bottom: 0;
+    top: 0;
+    width: 38%;
+    height: 100%;
+    opacity: 0.8;
+  }
+  .studio-home .intro-gf {
+    display: none;
+  }
+  .studio-home .intro-bf {
+    height: 90%;
+    max-width: 100%;
+    bottom: -6px;
+  }
+  .studio-home .tool-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .studio-home .tool-card,
+  .studio-home .tool-card:first-child {
+    display: grid;
+    grid-row: auto;
+    grid-template-columns: 100px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    border-radius: 12px;
+  }
+  .studio-home .tool-card:first-child .card-art {
+    flex: none;
+    height: 100%;
+  }
+  .studio-home .tool-content,
+  .studio-home .tool-card:first-child .tool-content {
+    padding: 8px 12px;
+    gap: 3px;
+  }
+  .studio-home .tool-content h3 {
+    font-size: 17px;
+    margin: 0;
+  }
+  .studio-home .tool-content > p {
+    font-size: 10px;
+  }
+  .studio-home .tool-content .tool-detail,
+  .studio-home .studio-card-category {
+    display: none;
+  }
+}
+@media (max-width: 760px) and (max-height: 710px) {
+  .studio-home .intro {
+    flex-basis: 135px;
+    min-height: 125px;
+    padding: 10px 12px;
+  }
+  .studio-home .intro h1 {
+    font-size: 26px;
+  }
+  .studio-home .intro p {
+    font-size: 10px;
+  }
+  .studio-home .home-note {
+    font-size: 8px;
+    margin-top: 3px;
+  }
+  .studio-home .tool-grid {
+    gap: 5px;
+  }
+  .studio-home .tool-card,
+  .studio-home .tool-card:first-child {
+    grid-template-columns: 80px minmax(0, 1fr);
+  }
+  .studio-home .tool-content h3 {
+    font-size: 15px;
+  }
+  .studio-home .tool-content > p {
+    font-size: 9px;
+  }
+}

@@ -1,7 +1,8 @@
 import { useEditor } from '../store';
-import type { AnimDef, AssetMeta, Layer } from '../types';
+import type { AnimDef, AssetMeta, ExtraChar, Layer } from '../types';
 import { CHAR_KEYS, GAME_H, GAME_W, isCharKind, newExtraChar, newLayer, RESERVED } from './defaults';
 import { characterSetup, characterSlotOf, extraCharacter, extraSlot, isCharacterLayer } from './characters';
+import { charAssetIdsOf } from './charthumb';
 import { getRuntime } from './runtime';
 import { getPrefixes } from './sparrow';
 import { cameraTarget, focusZoom } from './camera';
@@ -135,6 +136,31 @@ export function duplicateLayer(id: string) {
     d.layers.splice(i + 1, 0, copy);
   });
   st.select(copy.id);
+}
+
+// Copy the data, not the source id: cut/delete must not invalidate the clipboard.
+let layerClipboard: { layer:Layer; extra:ExtraChar|null; assetIds:string[] } | null = null;
+let pasteCount=0;
+export function copyLayer(id:string) {
+  const st=useEditor.getState();
+  const layer=st.project.layers.find(l=>l.id===id);
+  if(!layer||isCharKind(layer.kind)){st.toast('Los personajes base no se pueden cortar ni copiar; usa un personaje extra.','info');return false;}
+  const extra=extraCharacter(st.project,id as `xchar_${string}`)??null;
+  const assetIds=extra?[...charAssetIdsOf(extra.custom),...charAssetIdsOf(extra.lit)]:st.assets.filter(a=>a.path===layer.image).map(a=>a.id);
+  layerClipboard={layer:structuredClone(layer),extra:structuredClone(extra),assetIds};
+  pasteCount=0;st.toast('Capa copiada','info');return true;
+}
+export function pasteLayer() {
+  const st=useEditor.getState();
+  if(!layerClipboard){st.toast('Copia primero una capa','info');return;}
+  if(layerClipboard.assetIds.some(id=>!st.assets.some(a=>a.id===id))){st.toast('Los recursos copiados ya no están en este proyecto','info');return;}
+  const {layer,extra}=structuredClone(layerClipboard);
+  const offset=40*(++pasteCount);
+  layer.name=uniqueName(layer.name+'_copia',takenNames());layer.id=uid();layer.x+=offset;layer.y+=offset;
+  layer.animations=layer.animations.map(a=>({...a,id:uid()}));layer.behaviors=layer.behaviors.map(b=>({...b,id:uid()}));
+  if(extra){extra.id=uid();extra.name=layer.name;extra.x+=offset;extra.y+=offset;layer.id=extraSlot(extra.id);}
+  st.commit(d=>{if(extra)d.extraChars.push(extra);const index=d.layers.findIndex(l=>l.id===st.selectedId);d.layers.splice(index>=0?index+1:d.layers.length,0,layer);});
+  st.select(layer.id);st.toast('Capa pegada','info');
 }
 
 export function deleteLayer(id: string) {

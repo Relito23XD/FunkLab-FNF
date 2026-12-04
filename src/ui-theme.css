@@ -34,7 +34,7 @@
 }
 /* Most controls stay neutral; blue is reserved for small, intentional accents. */
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--fl-accent);
+  background: #94979d;
 }
 button:disabled {
   opacity: 0.4;

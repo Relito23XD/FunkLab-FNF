@@ -1,3 +1,4 @@
+import { decodeProject, editorReady } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -14,16 +15,33 @@ async function openStages(page, entry = "/") {
   await expect(page.locator(".editor-entry")).toHaveCount(0, {
     timeout: 30000,
   });
-  return page.locator('funk-editor[data-editor="stages"]');
+  await editorReady(page);
+  const host = page.locator('funk-editor[data-editor="stages"]');
+  if (
+    !(await host
+      .getByRole("button", { name: "Personaje extra", exact: true })
+      .count())
+  )
+    await host.getByRole("button", { name: "Capas", exact: true }).click();
+  await expect(
+    host.getByRole("button", { name: "Personaje extra", exact: true }),
+  ).toBeEnabled();
+  return host;
 }
 async function character(host, mobile = false) {
-  if (mobile)
+  if (
+    mobile &&
+    !(await host
+      .getByRole("button", { name: "Personaje extra", exact: true })
+      .isVisible())
+  )
     await host.getByRole("button", { name: "Capas", exact: true }).click();
-  await host
+  const row = host
     .locator("div.absolute.left-0.right-0")
-    .filter({ hasText: "Boyfriend (jugador)" })
-    .getByTitle("Editar propiedades")
-    .click();
+    .filter({ hasText: "Boyfriend (jugador)" });
+  if (!mobile) await row.hover();
+  await row.getByTitle("Editar propiedades").click();
+  await host.getByLabel("Panel de Stages").selectOption("character-code");
 }
 async function edit(page, host, title, code) {
   await host
@@ -46,15 +64,12 @@ async function edit(page, host, title, code) {
   await expect(dialog).toHaveCount(0);
 }
 async function savedProject(page, host) {
-  await host
-    .getByRole("button", { name: "Exportar", exact: true })
-    .first()
-    .click();
+  await host.getByLabel("Panel de Stages").selectOption("import");
   const downloaded = page.waitForEvent("download");
   await host
     .getByRole("button", { name: "Guardar proyecto", exact: true })
     .click();
-  return JSON.parse(readFileSync(await (await downloaded).path(), "utf8"))
+  return decodeProject(readFileSync(await (await downloaded).path(), "utf8"))
     .project;
 }
 for (const field of ["lua", "glsl"]) {
@@ -84,6 +99,7 @@ for (const field of ["lua", "glsl"]) {
   }) => {
     const host = await openStages(page);
     await host.getByRole("button", { name: "Rect", exact: true }).click();
+    await host.getByLabel("Panel de Stages").selectOption("behaviors");
     await host
       .getByRole("button", { name: "Añadir comportamiento", exact: true })
       .click();

@@ -1,0 +1,1191 @@
+/* Studio layout v2: a new composition, not a color filter over imported editors.
+   All selectors are interface surfaces; engine state, canvases and assets stay native. */
+:host {
+  --ed-base: #1c1d21;
+  --ed-panel: #27282e;
+  --ed-header: #24252a;
+  --ed-control: #34353c;
+  --ed-hover: #454751;
+  --ed-selected: #3b3e47;
+  --ed-line: #3e4049;
+  --ed-field: #1b1c20;
+  --ed-text: #e7e7ed;
+  --ed-muted: #a4a5b1;
+  --ed-radius: 9px;
+  --ed-control-height: 34px;
+  --ed-control-font: 12px;
+  background: var(--ed-base);
+}
+:host *,
+:host *::before,
+:host *::after {
+  box-sizing: border-box;
+}
+:host :is(.native-body, .hud-app) {
+  padding: 10px 12px 0;
+  gap: 0;
+}
+/* Project strips are distinct from the canvas tools and form one clear command area. */
+:host :is(.workspace-bar, .native-body > .topbar, .hud-toolbar) {
+  min-height: 54px;
+  height: auto;
+  border: 1px solid var(--ed-line);
+  border-radius: 13px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+  background: var(--ed-header);
+}
+:host .workspace-actions {
+  gap: 6px;
+}
+:host .studio-tool-label {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 12px;
+  margin-right: 4px;
+  border-right: 1px solid #50525d;
+  font:
+    19px "Freckle Face",
+    cursive !important;
+  color: #f0f0f5;
+  flex: none;
+}
+:host .header-workspace {
+  gap: 6px;
+}
+:host :is(.workspace-actions, .topbar, .toolbar, .hud-actions) button {
+  padding-inline: 10px;
+}
+:host
+  :is(
+    .workspace-actions [id="export"],
+    .actions .primary,
+    .toolbar .primary,
+    .fl-button.fl-variant-primary,
+    .hud-actions [data-action="zip"]
+  ) {
+  background: #e3e4e8 !important;
+  border-color: #e3e4e8 !important;
+  color: #222329 !important;
+}
+:host
+  :is(
+    .workspace-actions [id="export"],
+    .actions .primary,
+    .hud-actions [data-action="zip"]
+  ):hover {
+  background: #fff !important;
+}
+/* Separate cards establish three readable zones: choose / canvas / edit. */
+:host([data-editor="character"]) .native-body > main {
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr) 300px;
+  gap: 12px;
+  padding-top: 10px;
+}
+:host :is(.left-panel, .right-panel, .hud-layers, .hud-properties, .fl-panel) {
+  border: 1px solid var(--ed-line);
+  border-radius: 14px;
+  background: var(--ed-panel);
+  overflow: hidden;
+}
+:host .workflow-hint {
+  padding: 14px 14px 12px;
+  border: 0;
+}
+:host .workflow-hint strong {
+  font-size: 18px;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+:host .workflow-hint span {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #a4a5b1;
+}
+:host .workflow-list-tabs {
+  margin: 0 10px 10px;
+  border: 0;
+  background: #1e1f24;
+  padding: 5px;
+  border-radius: 11px;
+}
+:host .workflow-list-tabs button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 4px;
+}
+:host .workflow-list-tabs button[aria-pressed="true"] {
+  background: #41444d;
+  border: 0;
+}
+:host :is(.library-title, .animation-heading, .panel-heading, .right-head) {
+  padding-inline: 14px;
+}
+:host :is(.panel-heading, .panel-bar, .fl-panel-tabs) {
+  background: transparent;
+  border-bottom: 1px solid var(--ed-line);
+}
+:host :is(.character, .anim-row, .hud-layer) {
+  margin: 3px 8px;
+  width: calc(100% - 16px);
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+:host .anim-row {
+  padding: 10px;
+  min-height: 40px;
+  font-size: 13px;
+}
+:host .anim-row.selected,
+:host .character.selected,
+:host .hud-layer.selected {
+  background: var(--ed-selected);
+  border-color: #777b88;
+  box-shadow: inset 3px 0 #dfe1e9;
+}
+:host .anim-row small {
+  color: #a4a5b1;
+  font-size: 10px;
+}
+:host .char-info strong {
+  font-size: 13px;
+}
+:host .workflow-group {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  border-top: 1px solid var(--ed-line);
+  margin: 0;
+}
+:host .workflow-group > summary {
+  padding: 13px 2px;
+  font-size: 13px;
+}
+:host .workflow-group[open] > summary {
+  border: 0;
+  margin: 0;
+}
+:host .workflow-group > summary::after {
+  content: "⌄";
+  font-size: 17px;
+}
+:host .workflow-group[open] > summary::after {
+  transform: rotate(180deg);
+}
+:host .workflow-content {
+  padding: 0 2px 14px;
+}
+:host .props {
+  padding: 0 14px;
+}
+:host .props .workflow-content {
+  padding: 0 0 14px;
+}
+:host .props label {
+  margin-bottom: 10px;
+  color: #b5b6c1;
+}
+:host .property-tabs {
+  margin: 0 10px 6px;
+  padding: 4px;
+  gap: 4px;
+  height: auto;
+  min-height: 40px;
+  background: #1e1f24;
+  border: 0;
+  border-radius: 11px;
+}
+:host .property-tabs button {
+  flex: 1;
+  padding: 8px 4px;
+  min-height: 32px;
+}
+:host .property-tabs button.active {
+  background: var(--ed-selected) !important;
+  border-color: transparent !important;
+}
+:host :is(.center, .hud-center) {
+  border: 1px solid var(--ed-line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+:host .canvas-toolbar {
+  min-height: 44px;
+  height: auto;
+  padding: 5px 8px;
+  background: #24252a;
+  border-bottom: 1px solid var(--ed-line);
+}
+:host .canvas-toolbar button {
+  min-height: 30px;
+  padding: 4px 7px;
+}
+:host .stage {
+  background:
+    radial-gradient(#444650 0.8px, transparent 0.8px) 0 0/18px 18px,
+    #202126;
+}
+:host .timeline {
+  border-top: 1px solid var(--ed-line);
+  background: #27282e;
+  min-height: 132px;
+  height: 132px;
+}
+:host .timeline-top {
+  padding-inline: 12px;
+}
+:host #frames {
+  padding-inline: 12px;
+}
+:host #frames .frame {
+  border-radius: 8px;
+  background: #1f2025;
+}
+:host #frames .frame.selected {
+  border-color: #e0e1e8;
+}
+:host :is(.statusbar, .hud-bottom, .native-body > footer) {
+  flex-shrink: 0;
+  border: 0;
+  min-height: 25px;
+  height: auto;
+  padding: 5px 2px;
+  background: transparent;
+}
+/* Notes becomes a two-card design desk, rather than a dense spreadsheet in a frame. */
+:host([data-editor="notes"]) .native-body {
+  gap: 0;
+}
+:host([data-editor="notes"]) .shell > main {
+  padding: 0;
+}
+:host([data-editor="notes"]) .workspace-heading {
+  padding: 12px 2px;
+  min-height: 62px;
+}
+:host([data-editor="notes"]) .workspace-heading h1 {
+  font-family: "Freckle Face", cursive !important;
+  font-size: 24px;
+}
+:host([data-editor="notes"]) .workspace-heading p {
+  font-size: 12px;
+}
+:host([data-editor="notes"]) .edit-layout {
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 290px;
+}
+:host([data-editor="notes"]) .panel {
+  border-radius: 14px;
+  background: #27282e;
+  overflow: hidden;
+}
+:host([data-editor="notes"]) .panel-bar {
+  padding: 9px 12px;
+  min-height: 44px;
+}
+:host([data-editor="notes"]) .panel-title {
+  font-size: 13px !important;
+}
+:host([data-editor="notes"]) .matrix-wrap {
+  padding: 10px;
+}
+:host([data-editor="notes"]) .matrix {
+  gap: 7px;
+}
+:host([data-editor="notes"]) .card {
+  border-radius: 10px;
+  border-color: #42444e;
+  background: #1e1f24;
+}
+:host([data-editor="notes"]) .card[aria-pressed="true"] {
+  border-color: #dadde7;
+  box-shadow: inset 0 0 0 1px #dadde7;
+  background: #3b3e47;
+}
+:host([data-editor="notes"]) .lanehead {
+  border-radius: 8px;
+  background: #32333b;
+}
+:host([data-editor="notes"]) .rowhead {
+  border-top: 0;
+  align-self: center;
+}
+:host([data-editor="notes"]) .rowhead h3 {
+  font-size: 12px;
+}
+:host([data-editor="notes"]) .inspector-body {
+  padding: 14px;
+}
+:host([data-editor="notes"]) .selection-heading h2 {
+  font-size: 20px;
+  margin-block: 8px;
+}
+:host([data-editor="notes"]) .inspector-preview {
+  border-radius: 11px;
+  height: 180px;
+  margin-block: 8px;
+}
+:host([data-editor="notes"]) .workpanel {
+  margin: 0 0 8px;
+}
+/* Sprites: dedicated import shelf, full-height asset tray and a separate animation monitor. */
+:host([data-editor="sprites"]) .toolbar {
+  margin: 8px 0 10px;
+  padding: 8px;
+  border: 1px solid var(--ed-line);
+  border-radius: 12px;
+  background: #24252a;
+  gap: 6px;
+}
+:host([data-editor="sprites"]) .app {
+  gap: 12px;
+}
+:host([data-editor="sprites"]) .left {
+  width: 224px;
+  border: 1px solid var(--ed-line);
+  border-radius: 14px;
+}
+:host([data-editor="sprites"]) .right {
+  width: 310px;
+  border: 1px solid var(--ed-line);
+  border-radius: 14px;
+}
+:host([data-editor="sprites"]) .left .panel-body {
+  padding: 0 14px 14px;
+}
+:host([data-editor="sprites"]) .field {
+  margin-bottom: 14px;
+}
+:host([data-editor="sprites"]) .field > label {
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+:host([data-editor="sprites"]) .center {
+  background: #202126;
+}
+:host([data-editor="sprites"]) .grid-wrap {
+  background:
+    radial-gradient(#444650 0.8px, transparent 0.8px) 0 0/18px 18px,
+    #202126;
+}
+:host([data-editor="sprites"]) .anim-controls {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+:host([data-editor="sprites"]) .anim-stage {
+  margin: 0 12px 12px;
+  border: 1px solid var(--ed-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+:host([data-editor="sprites"]) #gridEmpty {
+  max-width: 380px;
+  margin: auto;
+  padding: 32px 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+:host([data-editor="sprites"]) #gridEmpty strong {
+  font:
+    22px "Freckle Face",
+    cursive !important;
+}
+:host([data-editor="sprites"]) .frame {
+  border-radius: 10px;
+}
+/* HUD has a canvas-first scene composition with two independent inspector cards. */
+:host .hud-workspace {
+  gap: 12px;
+  padding-top: 10px;
+  grid-template-columns: 242px minmax(0, 1fr) 290px;
+}
+:host .hud-layers,
+.hud-properties {
+  padding: 14px;
+}
+:host .hud-layers h2,
+:host .hud-properties h2 {
+  font-size: 20px;
+}
+:host .hud-properties {
+  overflow: auto;
+  gap: 12px;
+}
+:host .hud-layers {
+  padding-inline: 10px;
+}
+:host .hud-layer {
+  margin-inline: 0;
+  width: 100%;
+  min-height: 39px;
+  padding: 9px;
+}
+:host .hud-layer-list {
+  gap: 4px;
+}
+:host .hud-presets {
+  background: #202126;
+  border-radius: 10px;
+  border-color: var(--ed-line);
+}
+:host .hud-presets > summary {
+  font-size: 13px;
+}
+:host .hud-properties .workflow-group {
+  border-radius: 0;
+}
+:host .hud-canvas-tools {
+  padding: 8px 10px;
+  min-height: 44px;
+  background: #24252a;
+}
+:host .hud-viewport {
+  background:
+    radial-gradient(#444650 0.8px, transparent 0.8px) 0 0/18px 18px,
+    #202126;
+}
+:host .hud-caption {
+  margin: 0;
+  padding: 9px;
+  background: #24252a;
+}
+:host .hud-toolbar strong {
+  font-size: 21px;
+}
+:host .hud-toolbar small {
+  font-size: 10px;
+}
+:host .layer-tools {
+  border-top: 1px solid var(--ed-line);
+  padding-top: 10px;
+}
+/* React Stages retains its original scene controls, but gets a new panel/canvas composition. */
+:host #stage-root {
+  padding: 10px 12px 0;
+}
+:host #stage-root > .h-full {
+  background: transparent;
+}
+:host #stage-root > .h-full > .flex.min-h-0 {
+  gap: 12px;
+}
+:host #stage-root .fl-panel {
+  border: 1px solid var(--ed-line);
+}
+:host #stage-root aside.fl-panel:first-child {
+  width: 254px;
+}
+:host #stage-root aside.fl-panel:last-child {
+  width: 310px;
+}
+:host #stage-root main {
+  border: 1px solid var(--ed-line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+:host .fl-panel-tabs {
+  padding: 8px;
+  gap: 4px;
+  min-height: 48px;
+  background: #27282e;
+}
+:host .fl-tab {
+  border-radius: 8px !important;
+}
+:host .fl-section {
+  border: 0;
+  border-top: 1px solid var(--ed-line);
+  border-radius: 0;
+  background: transparent;
+}
+:host .fl-section-heading {
+  padding: 12px 4px;
+}
+:host .fl-layer {
+  background: #303139;
+  border-radius: 10px;
+}
+:host .fl-layer.fl-selected {
+  background: var(--ed-selected);
+  border-color: #777b88;
+  box-shadow: inset 3px 0 #dfe1e9;
+}
+:host .fl-toolbar {
+  border: 1px solid #5a5d69;
+  border-radius: 11px;
+  padding: 5px;
+  background: #27282eee;
+}
+:host .workflow-menu > summary {
+  min-height: 34px;
+  border-radius: 9px;
+}
+:host .workflow-menu > .workflow-content {
+  border-radius: 12px;
+  background: #303139;
+  padding: 10px;
+  box-shadow: 0 15px 40px #0009;
+}
+:host .workflow-menu:has([aria-current="page"]) > summary {
+  background: var(--ed-selected);
+}
+@media (min-width: 761px) and (max-width: 1150px) {
+  :host :is(.native-body, .hud-app) {
+    padding-inline: 8px;
+  }
+  :host([data-editor="character"]) .native-body > main {
+    grid-template-columns: 190px minmax(0, 1fr) 238px;
+    gap: 8px;
+  }
+  :host .hud-workspace {
+    grid-template-columns: 190px minmax(0, 1fr) 230px;
+    gap: 8px;
+  }
+  :host([data-editor="notes"]) .edit-layout {
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+  :host([data-editor="sprites"]) .left {
+    width: 180px;
+  }
+  :host([data-editor="sprites"]) .right {
+    width: 250px;
+  }
+  :host #stage-root aside.fl-panel:first-child {
+    width: 220px;
+  }
+  :host #stage-root aside.fl-panel:last-child {
+    width: 270px;
+  }
+  :host .studio-tool-label {
+    font-size: 16px !important;
+    padding-right: 7px;
+  }
+  :host .topbar button {
+    padding-inline: 5px;
+  }
+  :host([data-editor="notes"]) .topbar {
+    gap: 5px;
+  }
+}
+@media (max-width: 760px) {
+  :host {
+    --ed-control-height: 38px;
+    --ed-control-font: 13px;
+  }
+  :host :is(.native-body, .hud-app) {
+    padding: 6px 6px 0;
+  }
+  :host :is(.workspace-bar, .native-body > .topbar, .hud-toolbar) {
+    padding: 6px;
+    min-height: 46px;
+    border-radius: 11px;
+  }
+  :host .studio-tool-label {
+    display: none;
+  }
+  :host :is(.workspace-actions, .topbar, .toolbar, .hud-actions) button {
+    padding-inline: 6px;
+  }
+  :host([data-editor="character"]) .native-body > main {
+    display: flex !important;
+    gap: 0;
+    padding-top: 6px;
+  }
+  :host
+    :is(
+      .left-panel,
+      .right-panel,
+      .hud-layers,
+      .hud-properties,
+      .fl-panel,
+      .center,
+      .hud-center
+    ) {
+    border-radius: 12px;
+  }
+  :host .workflow-hint {
+    padding: 12px;
+  }
+  :host .timeline {
+    min-height: 120px;
+    height: 120px;
+  }
+  :host .workflow-list-tabs {
+    margin-top: 4px;
+  }
+  :host .mobile-editor-nav,
+  :host .hud-mobile-nav {
+    margin-top: 6px;
+    padding: 5px;
+    border: 1px solid var(--ed-line);
+    border-radius: 11px;
+    background: #27282e;
+  }
+  :host .mobile-editor-nav button,
+  :host .hud-mobile-nav button {
+    min-height: 40px;
+  }
+  :host([data-editor="notes"]) .workspace-heading {
+    padding: 10px 4px;
+    min-height: 50px;
+  }
+  :host([data-editor="notes"]) .workspace-heading h1 {
+    font-size: 20px;
+  }
+  :host([data-editor="notes"]) .workspace-heading p {
+    font-size: 11px;
+  }
+  :host([data-editor="notes"]) .edit-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  :host([data-editor="notes"]) .library {
+    flex: 1;
+    min-height: 0;
+  }
+  :host([data-editor="notes"]) .matrix {
+    gap: 3px;
+  }
+  :host([data-editor="notes"]) .matrix-wrap {
+    padding: 5px;
+  }
+  :host([data-editor="notes"]) .rowhead h3 {
+    font-size: 10px;
+  }
+  :host([data-editor="notes"]) .panel-bar {
+    min-height: 36px;
+    padding: 6px;
+  }
+  :host([data-editor="notes"]) .inspector-body {
+    padding: 12px;
+  }
+  :host([data-editor="notes"]) .inspector-preview {
+    height: 150px;
+    max-height: 180px;
+  }
+  :host([data-editor="sprites"]) .toolbar {
+    margin: 6px 0;
+    padding: 6px;
+  }
+  :host([data-editor="sprites"]) .app {
+    gap: 0;
+  }
+  :host([data-editor="sprites"]) .left,
+  :host([data-editor="sprites"]) .right {
+    width: 100% !important;
+  }
+  :host .hud-workspace {
+    gap: 0;
+    padding-top: 6px;
+  }
+  :host .hud-toolbar {
+    gap: 6px;
+  }
+  :host .hud-toolbar strong {
+    font-size: 18px;
+  }
+  :host .hud-properties,
+  .hud-layers {
+    padding: 12px;
+  }
+  :host #stage-root {
+    padding: 6px 6px 0;
+  }
+  :host #stage-root > .h-full > .relative.min-h-0 {
+    border: 1px solid var(--ed-line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  :host #stage-root .fl-panel {
+    border-radius: 12px;
+  }
+  :host .fl-mobile-tabs {
+    margin-top: 6px;
+    border: 1px solid var(--ed-line);
+    border-radius: 11px;
+    overflow: hidden;
+  }
+}
+:host .studio-layer-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  :host([data-workspace-layout="grouped"]) .studio-layer-actions {
+    position: absolute;
+    inset: 0 3px 0 auto;
+    padding-left: 12px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, transparent, #303139 12px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  :host([data-workspace-layout="grouped"])
+    .fl-layer:hover
+    .studio-layer-actions,
+  :host([data-workspace-layout="grouped"])
+    .fl-layer:focus-within
+    .studio-layer-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Notes: a resource gallery, with mode navigation separate from project actions.
+   Row headings and the four original pieces remain in engine order. */
+:host([data-editor="notes"]) .native-body {
+  display: flex;
+  flex-direction: column;
+}
+:host([data-editor="notes"]) .topbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+:host([data-editor="notes"]) .topbar .actions {
+  margin-left: auto;
+}
+:host([data-editor="notes"]) .topbar .funklab-project-controls {
+  margin-left: 0;
+}
+:host([data-editor="notes"]) .shell {
+  flex: 1;
+  min-height: 0;
+}
+:host .studio-notes-modes {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 22px;
+  padding: 10px 4px 0;
+}
+:host .studio-notes-modes > strong {
+  color: var(--ed-muted);
+  font-size: 13px;
+}
+:host .studio-notes-modes .view-nav {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid var(--ed-line);
+  border-radius: 11px;
+  background: #27282e;
+}
+:host .studio-notes-modes .view-nav button {
+  min-width: 78px;
+}
+:host([data-editor="notes"]) .workspace-heading {
+  min-height: 58px;
+  padding: 10px 3px;
+}
+:host([data-editor="notes"]) .library {
+  background: var(--ed-panel);
+}
+:host([data-editor="notes"]) .matrix-wrap {
+  padding: 0 16px 16px;
+}
+:host([data-editor="notes"]) .matrix {
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  gap: 8px;
+}
+:host([data-editor="notes"]) .matrix .corner {
+  display: none;
+}
+:host([data-editor="notes"]) .matrix .lanehead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 10px;
+  border: 0;
+  border-top: 3px solid var(--c, #5a5c68);
+  border-radius: 0 0 9px 9px;
+  background: #303139;
+}
+:host([data-editor="notes"]) .matrix .lanehead h3 {
+  justify-content: center;
+  font-size: 14px;
+}
+:host([data-editor="notes"]) .matrix .palette-menu {
+  text-align: center;
+}
+:host([data-editor="notes"]) .matrix .rowhead {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 2px 2px;
+  gap: 10px;
+}
+:host([data-editor="notes"]) .matrix .rowhead h3 {
+  font-size: 14px;
+  color: #e3e3eb;
+}
+:host([data-editor="notes"]) .row-kicker {
+  display: none;
+}
+:host([data-editor="notes"]) .matrix .row-size {
+  margin: 0;
+}
+:host([data-editor="notes"]) .matrix .rowsize {
+  top: 100%;
+  bottom: auto;
+  left: auto;
+  right: 0;
+}
+:host([data-editor="notes"]) .matrix .card {
+  height: 112px;
+  min-height: 112px;
+  grid-template-rows: minmax(0, 1fr) 18px;
+  border-radius: 12px;
+  background:
+    radial-gradient(#41434b 0.7px, transparent 0.7px) 0 0/12px 12px,
+    #292a30;
+}
+:host([data-editor="notes"]) .matrix .card .thumb canvas {
+  width: 72px;
+  height: 72px;
+  max-height: 80px;
+}
+:host([data-editor="notes"]) .matrix .badge-row {
+  background: #222329;
+  padding: 2px 7px;
+  font-size: 9px;
+}
+:host([data-editor="notes"]) .matrix .card[aria-pressed="true"] {
+  border-color: #dce0e8;
+  background-color: #42444e;
+}
+:host([data-editor="notes"]) .inspector {
+  border-top: 3px solid #a4a7b3;
+}
+:host([data-editor="notes"]) .selection-heading {
+  padding-bottom: 6px;
+}
+:host([data-editor="notes"]) .selection-heading h2 {
+  font-family: "Freckle Face", cursive !important;
+  font-size: 24px;
+}
+:host([data-editor="notes"]) .inspector-preview {
+  height: 210px;
+  background: #1e1f24;
+  border: 1px solid var(--ed-line);
+}
+:host([data-editor="notes"]) .slot-controls {
+  border-top: 1px solid var(--ed-line);
+  padding-top: 14px;
+}
+:host([data-editor="notes"]) .slot-controls .dimension-controls {
+  padding: 10px;
+  background: #303139;
+  border-radius: 10px;
+}
+/* Decorative scene ordinals are not project data. Keep real frame/asset counts. */
+:host([data-editor="character"]) .stage-tag > span:last-child {
+  display: none;
+}
+
+/* Stages: project navigation above the desk, dedicated inspector and docked
+   camera/transport strips outside the drawing area (no overlays on desktop). */
+:host .studio-stage-project {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 60px;
+  margin-bottom: 10px;
+  padding: 6px 12px;
+  border: 1px solid var(--ed-line);
+  border-radius: 13px;
+  background: var(--ed-header);
+}
+:host .studio-stage-document {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+:host .studio-stage-document div {
+  min-width: 0;
+}
+:host .studio-stage-document small {
+  display: block;
+  font-size: 9px;
+  color: #999daa;
+  letter-spacing: 1px;
+}
+:host .studio-stage-document strong {
+  display: block;
+  font:
+    20px "Freckle Face",
+    cursive !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:host .studio-stage-project .studio-stage-navigation {
+  padding: 4px;
+  border: 1px solid var(--ed-line);
+  border-radius: 10px;
+  min-height: 40px;
+  gap: 4px;
+}
+:host .studio-stage-navigation .fl-tab {
+  flex: none;
+  padding: 7px 15px;
+}
+:host .studio-panel-heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 14px 10px;
+}
+:host .studio-panel-heading strong {
+  display: block;
+  font:
+    21px "Freckle Face",
+    cursive !important;
+}
+:host .studio-panel-heading span {
+  display: block;
+  font-size: 11px;
+  color: #9fa2af;
+  margin-top: 3px;
+}
+:host .studio-stage-desktop > .flex > aside:last-child > .min-h-0 {
+  padding-inline: 12px;
+}
+:host .studio-stage-desktop .fl-section {
+  border: 1px solid var(--ed-line);
+  border-radius: 12px;
+  margin-top: 10px;
+  background: #222329;
+}
+:host .studio-stage-desktop .fl-section-heading {
+  padding: 12px;
+}
+:host .studio-stage-canvasbar {
+  flex: none;
+  background: #27282e;
+  border-bottom: 1px solid var(--ed-line);
+}
+:host .studio-stage-canvasbar .studio-stage-camera {
+  position: static;
+  padding: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+:host .studio-stage-canvasbar .fl-toolbar {
+  border: 0;
+  background: #27282e;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+:host .studio-stage-canvasbar .studio-stage-hint {
+  position: static;
+  display: block;
+  transform: none;
+  max-width: none;
+  width: 100%;
+  border-radius: 0;
+}
+:host .studio-stage-transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  padding: 6px 10px;
+  background: #27282e;
+  border-top: 1px solid var(--ed-line);
+}
+:host .studio-stage-transport > span {
+  font-size: 12px;
+  color: #d4d6df;
+}
+:host .studio-stage-transport small {
+  display: block;
+  margin-top: 3px;
+  color: #9396a4;
+  font-size: 10px;
+}
+:host .studio-stage-transport .fl-toolbar {
+  position: static;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  :host([data-editor="notes"]) .edit-layout {
+    grid-template-columns: minmax(0, 1fr) 264px;
+  }
+  :host .studio-notes-modes .view-nav button {
+    min-width: 58px;
+  }
+  :host .studio-stage-navigation .fl-tab {
+    padding-inline: 10px;
+  }
+  :host .studio-stage-transport > span {
+    font-size: 11px;
+  }
+  :host .studio-stage-transport small {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  :host([data-editor="notes"]) .topbar .studio-tool-label {
+    display: none;
+  }
+  :host([data-editor="notes"]) .topbar {
+    gap: 6px;
+  }
+  :host .studio-notes-modes {
+    padding: 6px 0 0;
+    gap: 0;
+  }
+  :host .studio-notes-modes > strong {
+    display: none;
+  }
+  :host .studio-notes-modes .view-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 3px;
+  }
+  :host .studio-notes-modes .view-nav button {
+    min-width: 0;
+    padding-inline: 7px;
+    min-height: 36px;
+    font-size: 11px;
+  }
+  :host .studio-notes-modes .workflow-menu > summary {
+    min-height: 36px;
+    padding: 8px 6px;
+  }
+  :host([data-editor="notes"]) .workspace-heading {
+    min-height: 54px;
+  }
+  :host([data-editor="notes"]) .workspace-heading h1 {
+    font-size: 21px;
+  }
+  :host([data-editor="notes"]) .heading-meta {
+    display: none;
+  }
+  :host([data-editor="notes"]) .matrix-wrap {
+    padding: 0 8px 12px;
+  }
+  :host([data-editor="notes"]) .matrix {
+    gap: 5px;
+  }
+  :host([data-editor="notes"]) .matrix .lanehead {
+    padding: 6px 2px;
+  }
+  :host([data-editor="notes"]) .matrix .lanehead h3 {
+    font-size: 10px;
+  }
+  :host([data-editor="notes"]) .matrix .rowhead {
+    padding-top: 8px;
+  }
+  :host([data-editor="notes"]) .matrix .card {
+    min-height: 78px;
+    height: 78px;
+    grid-template-rows: minmax(0, 1fr) 14px;
+  }
+  :host([data-editor="notes"]) .matrix .card .thumb canvas {
+    width: 48px;
+    height: 48px;
+    max-height: 52px;
+  }
+  :host([data-editor="notes"]) .matrix .badge-row {
+    font-size: 7px;
+    padding: 0 3px;
+  }
+  :host([data-editor="notes"]) .inspector-preview {
+    height: 190px;
+    max-height: none;
+  }
+}
+
+@media (max-width: 760px) {
+  :host([data-editor="notes"]) .matrix {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 1023px) {
+  :host .studio-stage-mobile .studio-stage-canvasbar .studio-stage-camera {
+    gap: 4px;
+  }
+  :host .studio-stage-mobile .studio-stage-camera > div:first-child {
+    max-width: 100%;
+  }
+  :host .studio-stage-mobile .studio-stage-camera > div:last-child {
+    width: 100%;
+  }
+  :host .studio-stage-mobile .studio-stage-camera > div:last-child .fl-toolbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+  }
+  :host .studio-stage-mobile .studio-stage-transport {
+    padding: 5px 8px;
+  }
+  :host .studio-stage-mobile .studio-stage-transport small {
+    display: none;
+  }
+  :host .studio-stage-mobile .fl-mobile-tabs {
+    padding: 4px;
+    gap: 3px;
+  }
+  :host .studio-stage-mobile .fl-mobile-tabs > button {
+    height: 48px;
+    border-radius: 9px;
+    background: #27282e;
+  }
+  :host .studio-stage-mobile .fl-mobile-tabs > button[aria-pressed="true"] {
+    background: #454750;
+    color: #f1f2f4;
+  }
+  :host .studio-stage-mobile .fl-mobile-tabs > button > span {
+    background: transparent !important;
+  }
+  :host .studio-stage-mobile .pss-sheet {
+    margin-top: 7px;
+    border: 1px solid var(--ed-line);
+    border-radius: 14px;
+    box-shadow: none;
+  }
+  :host .studio-stage-mobile .pss-sheet > div:first-child {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--ed-line);
+    background: #27282e;
+  }
+  :host
+    .studio-stage-mobile
+    .pss-sheet
+    > div:first-child
+    button
+    > span:first-child:not(:last-child) {
+    display: none;
+  }
+  :host .studio-stage-mobile .pss-sheet .studio-stage-sheet-title {
+    font-family: "Freckle Face", cursive !important;
+    font-size: 20px;
+  }
+  :host .studio-stage-mobile:has(.pss-sheet) .studio-stage-canvasbar {
+    display: none;
+  }
+}

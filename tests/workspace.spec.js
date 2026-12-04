@@ -1,3 +1,4 @@
+import { editorReady, notesView } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -15,6 +16,7 @@ async function open(page, id) {
   await expect(host.locator(selectors[id]).first()).toBeVisible({
     timeout: 30000,
   });
+  await editorReady(page);
   return host;
 }
 
@@ -46,17 +48,27 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 375, height: 667 },
 ]) {
-  test(`Stages card uses the supplied image without overlays at ${viewport.width}px`, async ({ page }) => {
+  test(`Stages card uses the supplied image without overlays at ${viewport.width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
     const preview = page.locator(".stages-preview");
     const image = preview.locator(".stage-card-image");
-    await expect(image).toHaveAttribute("src", "./public/fnf/stages-preview.png");
+    await expect(image).toHaveAttribute(
+      "src",
+      "./public/fnf/stages-preview.png",
+    );
     await expect(image).toBeVisible();
-    await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
     await expect(image).toHaveCSS("object-fit", "cover");
-    await expect(preview.locator(".stage-cast,.stage-lights,.preview-chip")).toHaveCount(0);
-    const bounds = await preview.boundingBox(), box = await image.boundingBox();
+    await expect(
+      preview.locator(".stage-cast,.stage-lights,.preview-chip"),
+    ).toHaveCount(0);
+    const bounds = await preview.boundingBox(),
+      box = await image.boundingBox();
     expect(Math.abs(box.width - bounds.width)).toBeLessThanOrEqual(1);
     expect(box.height).toBeLessThanOrEqual(bounds.height);
   });
@@ -116,7 +128,7 @@ for (const id of ["notes", "sprites", "character"]) {
       /Tiny5 Duo/,
     );
     await page.locator('[data-workspace-tab="home"]').click();
-    await expect(page.locator("h1")).toContainText("laboratorio");
+    await expect(page.locator("h1")).toContainText("espacio de creación");
     await open(page, id);
     expect(await host.evaluate((el) => el.ready)).toBe(true);
     expect(errors).toEqual([]);
@@ -184,15 +196,12 @@ for (const entry of ["index.html", "dist/index.html"]) {
   });
 }
 
-test("Tiny5 Duo covers UI text while display headings and navigation retain Freckle Face", async ({
+test("UI typography is consistent while navigation retains Freckle Face", async ({
   page,
 }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator(".intro h1")).toHaveCSS(
-    "font-family",
-    /Freckle Face/,
-  );
+  await expect(page.locator(".intro h1")).toHaveCSS("font-family", /Tiny5 Duo/);
   await expect(page.locator(".intro p").first()).toHaveCSS(
     "font-family",
     /Tiny5 Duo/,
@@ -267,10 +276,10 @@ test.describe("Android touch layout", () => {
   }) => {
     await page.goto("/");
     const notes = await open(page, "notes");
-    await notes.locator("#matrix .card").first().tap();
+    await notes.locator("#matrix .card:visible").first().tap();
     await expect(notes).toHaveAttribute("data-mobile-panel", "right");
     await expect(notes.locator(".inspector")).toBeVisible();
-    await notes.locator('[data-view="play"]').tap();
+    await notesView(notes, "play");
     await expect(notes.locator(".touch-note-keys button")).toHaveCount(4);
     await notes.locator("#btnPlay").tap();
     await notes.locator(".touch-note-keys button").first().tap();
@@ -290,6 +299,7 @@ test.describe("Android touch layout", () => {
       .setInputFiles(resolve("public/fnf/bf.png"));
     await expect(sprites.locator("#grid .frame")).toHaveCount(1);
     await sprites.locator('[data-panel-target="left"]').tap();
+    await sprites.getByText("Nombres y separación", { exact: true }).tap();
     await sprites.locator("#padding").fill("6");
     await sprites.locator('[data-panel-target="canvas"]').tap();
     await expect(sprites.locator("#grid .frame")).toHaveCount(1);

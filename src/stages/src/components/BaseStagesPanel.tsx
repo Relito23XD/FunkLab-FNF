@@ -32,7 +32,7 @@ const RAW = 'https://raw.githubusercontent.com/ShadowMario/FNF-PsychEngine/5c67c
 const PSLICE_RAW = `https://raw.githubusercontent.com/${PSLICE_REPO}/${PSLICE_PIN}/assets/base_game/week_data/`;
 
 /** Proyectos que vienen por defecto: el ejemplo + los escenarios oficiales de Psych Engine */
-export default function BaseStagesPanel() {
+export default function BaseStagesPanel({ view = 'templates' }: {view?:'templates'|'saved'}) {
   const toast = useEditor((s) => s.toast);
   const current = useEditor((s) => s.project.settings.name);
   const [withChars, setWithChars] = useState(true);
@@ -204,13 +204,15 @@ export default function BaseStagesPanel() {
   };
 
   return (
-    <Section title="Proyectos por defecto · Escenarios de Psych" icon={<Star size={15} />}>
+    <Section title={view === 'saved' ? 'Tus escenarios guardados' : 'Escenarios oficiales'} icon={<Star size={15} />}>
+      {view === 'templates' && <>
       <p className="text-[11px] leading-snug text-white/50">
         Los escenarios oficiales de Psych Engine con sus <b className="text-white/75">mecánicas</b> (tren, ventanas, rayos, tanque, bailarinas…) convertidas en comportamientos que puedes editar
         o copiar a cualquier escenario tuyo. Las imágenes se descargan del repositorio oficial de Psych (una vez).
       </p>
       <Toggle checked={withChars} onChange={setWithChars} label="Cargar también sus personajes" hint="Pico, Mommy, Senpai, Tankman… para verlo como en el juego." />
 
+      </>}
       {busy && (
         <div className="space-y-1.5 rounded-xl border border-fuchsia-400/30 bg-fuchsia-500/10 p-2.5">
           <p className="flex items-center gap-2 text-[12px] font-semibold text-white">
@@ -222,6 +224,7 @@ export default function BaseStagesPanel() {
         </div>
       )}
 
+      {view === 'saved' && <>
       {/* ------------------------- tus escenarios guardados ------------------------- */}
       <div className="space-y-3 rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.05] p-3">
         <div className="flex items-start gap-2.5">
@@ -341,6 +344,7 @@ export default function BaseStagesPanel() {
         </>
       )}
 
+      </>}
       {/* hoja de la categoría: nombre, color libre y descripción */}
       {catOpen && (
         <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 p-4 sm:items-center" onClick={() => setCatOpen(false)}>
@@ -574,6 +578,7 @@ export default function BaseStagesPanel() {
         </div>
       )}
 
+      {view === 'templates' && <>
       <div className="grid grid-cols-2 gap-2">
         <button
           disabled={!!busy}
@@ -701,6 +706,7 @@ export default function BaseStagesPanel() {
         ))}
       </div>
 
+      </>}
       {warns.length > 0 && (
         <div className="space-y-1 rounded-xl bg-amber-500/10 p-2.5 text-[11px] text-amber-100">
           {warns.map((w, i) => (

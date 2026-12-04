@@ -105,10 +105,10 @@ function shell() {
           <button class="active" aria-current="page" data-workspace-tab="home">Inicio</button>
           ${tools.map((t) => `<button data-workspace-tab="${t.id}">${t.navLabel || (t.label === "Spritesheets y atlas" ? "Sprites" : t.label === "Skins de notas" ? "Notas" : "Personajes")}</button>`).join("")}
         </nav>
-        <div class="simple-actions"><button id="open-search" aria-label="Buscar herramientas">${icon("search")}</button><button data-help="guide" aria-label="Ayuda">${icon("help")}</button></div>
+        <div class="simple-actions"><div class="music-dock"><button id="music-toggle" aria-label="Música" aria-expanded="false" aria-controls="music-panel">♫<span> Música</span></button></div><button id="open-search" aria-label="Buscar herramientas">${icon("search")}</button><button data-help="guide" aria-label="Ayuda">${icon("help")}</button></div>
       </div>
       <main id="main"></main>
-      <footer class="main-footer"><button id="music-toggle" aria-expanded="false" aria-controls="music-panel">♫ Música</button><button data-help="local">Tus archivos se quedan aquí ${icon("shield")}</button></footer>
+      <footer class="main-footer"><button data-help="local">Tus archivos se quedan aquí ${icon("shield")}</button></footer>
     </div><dialog id="modal"></dialog><div id="toast" role="status"></div>`;
   document
     .querySelectorAll("[data-workspace-tab]")
@@ -129,19 +129,19 @@ function card(t) {
     ],
     stages: [
       "Crea escenarios con capas, personajes y efectos.",
-      "Importa recursos; guarda .psychstage y exporta JSON, Lua o ZIP.",
+      "Importa recursos; guarda .funklab y exporta JSON, Lua o ZIP.",
     ],
     sprites: [
       "Organiza imágenes y crea tu atlas.",
       "Importa fotogramas o spritesheets; exporta PNG/XML, JSON o FLA.",
     ],
   }[t.id];
-  return `<article class="tool-card ${t.color}"><div class="card-art" role="img" aria-label="Vista del editor ${t.label}">${preview(t)}</div><div class="tool-content"><h3>${t.name}</h3><p>${info[0]}</p><p class="tool-detail">${info[1]}</p></div></article>`;
+  return `<article class="tool-card ${t.color}"><div class="card-art" role="img" aria-label="Vista del editor ${t.label}">${preview(t)}</div><div class="tool-content"><span class="studio-card-category">${t.tag}</span><h3>${t.name}</h3><p>${info[0]}</p><p class="tool-detail">${info[1]}</p></div></article>`;
 }
 function renderHome() {
   const main = document.querySelector("#main");
-  main.className = "dashboard";
-  main.innerHTML = `<section class="intro"><div class="intro-copy"><h1>Tu laboratorio<br>de FNF.</h1><p>Crea recursos para Friday Night Funkin’.<br>Abre cada editor desde el menú.</p><span class="home-note">Exporta tus archivos antes de cerrar.</span></div><div class="intro-art" aria-hidden="true"><img class="intro-gf" src="./public/fnf/gf.png" alt="" decoding="async"><img class="intro-bf" src="./public/fnf/bf.png" alt="" decoding="async"></div></section><section class="tools-section" aria-label="Qué puedes hacer en FunkLab"><div class="tool-grid">${tools.map(card).join("")}</div></section>`;
+  main.className = "dashboard studio-home";
+  main.innerHTML = `<section class="intro"><div class="intro-copy"><span class="studio-eyebrow">FUNKLAB · ESTUDIO CREATIVO</span><h1>Tu espacio de creación.</h1><p>Cuatro editores. Un mismo flujo de trabajo.<br>Importa tus recursos, edita y exporta para tu mod.</p><span class="home-note">Elige un editor arriba. Exporta tus archivos antes de cerrar.</span></div></section><section class="tools-section" aria-label="Qué puedes hacer en FunkLab"><div class="tool-grid">${tools.map(card).join("")}</div></section>`;
 }
 function setActiveTab(id) {
   document
@@ -261,7 +261,7 @@ function showModal(html) {
 }
 function showSearch() {
   const modal = showModal(
-    `<div class="modal-eyebrow">TU CAJA DE HERRAMIENTAS</div><h2>¿Qué vamos a crear?</h2><label class="modal-search">${icon("search")}<input id="search-input" placeholder="Buscar personajes, notas, atlas…" autocomplete="off"></label><div id="search-results"></div><p class="modal-hint">Todo funciona en tu navegador. Sin instalaciones.</p>`,
+    `<div class="modal-eyebrow">TU CAJA DE HERRAMIENTAS</div><h2>¿Qué vamos a crear?</h2><label class="modal-search">${icon("search")}<input id="search-input" placeholder="Buscar personajes, notas, atlas, escenarios…" autocomplete="off"></label><div id="search-results"></div><p class="modal-hint">Todo funciona en tu navegador. Sin instalaciones.</p>`,
   );
   function results() {
     const items = tools.filter((t) =>
@@ -297,10 +297,11 @@ function showSearch() {
 function help(type) {
   const local = type === "local",
     editor = type === "editor";
-  showModal(
-    `<div class="modal-eyebrow">${local ? "HECHO PARA TI" : "BIENVENIDO AL LABORATORIO"}</div><h2>${local ? "Tu espacio es privado." : editor ? "Antes de darle al play." : "Tu laboratorio de creación."}</h2><p class="help-intro">${local ? "No necesitas una cuenta: tus archivos se procesan directamente en este dispositivo." : "FunkLab reúne tus editores de Friday Night Funkin’ en un solo lugar, sin instalaciones ni registros."}</p><div class="help-steps">${tools.map((t, i) => `<div><span class="recent-icon ${t.color}">${icon(t.icon)}</span><section><strong>${t.name}</strong><p>${["Importa tu spritesheet PNG y XML, configura las animaciones y offsets, y exporta el JSON de tu personaje.", "Sube tus imágenes, personaliza notas y splashes, prueba el resultado y exporta tu skin en ZIP.", "Importa imágenes, un spritesheet o un atlas. Ordena tus fotogramas y exporta PNG, XML o FLA.", "Importa un escenario o crea sus capas, ajusta personajes y efectos, y exporta JSON, Lua, ZIP o tu proyecto .psychstage."][i]}</p></section></div>`).join("")}</div><div class="help-notice">${icon("shield")}<p><strong>Recuerda exportar tu trabajo.</strong><br>Las sesiones se conservan al cambiar de pestaña, pero no al cerrar o recargar la web. Exporta tus archivos para guardarlos.</p></div><button class="primary-button modal-done">Entendido ${icon("check")}</button>`,
-  ).querySelector(".modal-done").onclick = () =>
-    document.querySelector("#modal").close();
+  const dialog = showModal(
+    `<div class="modal-eyebrow">${local ? "HECHO PARA TI" : "BIENVENIDO AL LABORATORIO"}</div><h2>${local ? "Tu espacio es privado." : editor ? "Antes de darle al play." : "Tu laboratorio de creación."}</h2><p class="help-intro">${local ? "No necesitas una cuenta: tus archivos se procesan directamente en este dispositivo." : "FunkLab reúne tus editores de Friday Night Funkin’ en un solo lugar, sin instalaciones ni registros."}</p><div class="help-steps">${tools.map((t, i) => `<div><span class="recent-icon ${t.color}">${icon(t.icon)}</span><section><strong>${t.name}</strong><p>${["Importa tu spritesheet PNG y XML, configura las animaciones y offsets, y exporta el JSON de tu personaje.", "Sube tus imágenes, personaliza notas y splashes, prueba el resultado y exporta tu skin en ZIP.", "Importa imágenes, un spritesheet o un atlas. Ordena tus fotogramas y exporta PNG, XML o FLA.", "Importa un escenario o crea sus capas, ajusta personajes y efectos, y exporta JSON, Lua, ZIP o tu proyecto .funklab."][i]}</p></section></div>`).join("")}</div><div class="help-notice">${icon("shield")}<p><strong>Recuerda exportar tu trabajo.</strong><br>Las sesiones se conservan al cambiar de pestaña, pero no al cerrar o recargar la web. Exporta tus archivos para guardarlos.</p></div><button class="secondary-button modal-shortcuts">Atajos de teclado · ?</button><button class="primary-button modal-done">Entendido ${icon("check")}</button>`,
+  );
+  dialog.querySelector(".modal-done").onclick = () => dialog.close();
+  dialog.querySelector(".modal-shortcuts").onclick = () => { dialog.close(); window.FunkLabShortcuts.help(); };
 }
 window.addEventListener("beforeunload", (e) => {
   if (editorSessions.size) {
