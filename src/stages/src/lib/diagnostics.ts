@@ -137,7 +137,7 @@ export function diagnose(p: Project, assets: AssetMeta[]): Diagnostic[] {
       });
       continue;
     }
-    const fades = l.behaviors.some((b) => b.enabled && (b.type === 'fade' || (b.type === 'beatBump' && b.prop === 'alpha')));
+    const fades = l.behaviors.some((b) => b.enabled && (b.type === 'fade' || b.type === 'blink' || (b.type === 'beatBump' && b.prop === 'alpha')));
     if (l.alpha < 1 || fades)
       out.push({
         level: 'warn',

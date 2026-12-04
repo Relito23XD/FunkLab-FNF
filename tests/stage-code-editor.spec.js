@@ -103,6 +103,7 @@ for (const field of ["lua", "glsl"]) {
     await host
       .getByRole("button", { name: "Añadir comportamiento", exact: true })
       .click();
+    await host.getByRole("navigation", {name:"Categorías de comportamientos"}).getByRole("button", {name:"Código",exact:true}).click();
     await host
       .getByRole("button", {
         name:

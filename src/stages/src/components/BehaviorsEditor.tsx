@@ -1,10 +1,11 @@
 import { ExpandCodeButton } from './ExpandedCodeEditor';
-import { useEffect, useState } from 'react';
-import { Loader2, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, ChevronDown, Loader2, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import { useEditor } from '../store';
 import type { Behavior, BehaviorType, BumpProp, Layer } from '../types';
 import { BEHAVIOR_INFO, CHAR_INFO, CHAR_KEYS, FRAG_BASE, FRAG_WAVE_EXAMPLE, newBehavior } from '../lib/defaults';
 import { Btn, Field, NumberInput, Segmented, Select, SliderRow, TextInput, Toggle } from './ui';
+import { BEHAVIOR_GROUPS, SINGLE_BEHAVIORS, withoutDuplicateBehaviors, catalogText } from '../lib/behaviorCatalog';
 import { parseColors } from '../lib/behaviors';
 import { ensureLitChars } from '../lib/charlib';
 import RainPreview from './RainPreview';
@@ -14,34 +15,18 @@ import { cn } from '../utils/cn';
 /** Mecánicas de los escenarios oficiales listas para usar en cualquier capa */
 const MECH_PRESETS: { label: string; desc: string; type: BehaviorType; values: Partial<Behavior> }[] = [
   {
-    label: 'Tren de Philly (week 3)',
-    desc: '30% en el beat 4 de cada 8, audio 4.7 s antes de moverse, 8 vagones y GF se despeina.',
-    type: 'passBy',
-    values: { every: 8, phase: 4, chance: 30, cooldown: 8, speed: 9600, startX: 2000, endX: -2000, loopX: -1150, finishX: -4000, repeats: 8, delay: 4.7, sound: 'train_passes', gfHair: true },
-  },
-  {
     label: 'Coche de Limo (week 4)',
     desc: 'Cruza a toda velocidad de izquierda a derecha (10% por beat).',
     type: 'passBy',
     values: { startX: -12600, finishX: 3000, speed: 35000, repeats: 0, chance: 10, every: 1, phase: 0, cooldown: 0, gfHair: false, delay: 0, sound: '', randomAnim: false },
   },
-  { label: 'Ventanas de Philly (week 3)', desc: 'Color al azar cada 4 beats que se va apagando.', type: 'lightCycle', values: { every: 4 } },
-  { label: 'Tanque rodando (week 7)', desc: 'Vuelta en elipse por detrás del escenario.', type: 'orbit', values: {} },
-  { label: 'Nubes (week 7)', desc: 'Se desplazan despacio y sin parar.', type: 'scroll', values: { speed: 10, range: 0 } },
-  { label: 'Rayo de Spooky (week 2)', desc: 'Animación del rayo + trueno + destello + zoom + sustos.', type: 'lightning', values: { sound: 'thunder' } },
   {
     label: 'Rayo de Spooky Mansion Erect (week 2)',
     desc: 'Enciende esta capa, destello blanco, trueno, zoom 0.015, sustos e ilumina a los personajes 1.5 s (gemelo si son -dark, tinte si no).',
     type: 'lightning',
     values: { anim: '', group: 'trueno', chance: 10, minGap: 8, maxGap: 24, flash: true, zoomBump: 0.015, scare: true, sound: 'thunder', litChars: true },
   },
-  { label: 'Bop en cada beat (week 5 / 7)', desc: 'El público / los tanques bailan en cada beat.', type: 'beatAnim', values: { every: 1 } },
-  {
-    label: 'Lluvia de P-Slice (Spooky Mansion Erect)',
-    desc: 'RainShader sobre la capa: 4 profundidades de gotas que refractan el dibujo y lo tiñen de azul.',
-    type: 'rain',
-    values: { rainScale: 7.2, rainIntensity: 0.4 },
-  },
+
 ];
 
 export default function BehaviorsEditor({ layer }: { layer: Layer }) {
@@ -50,6 +35,11 @@ export default function BehaviorsEditor({ layer }: { layer: Layer }) {
   const toast = useEditor((s) => s.toast);
   const characters = useEditor((s) => s.project.characters);
   const [adding, setAdding] = useState(false);
+  const catalogRef = useRef<HTMLElement>(null);
+  useEffect(()=>{if(adding)catalogRef.current?.scrollIntoView({block:'start'});},[adding]);
+  const [category,setCategory] = useState('motion');
+  const [query,setQuery] = useState('');
+  const [expanded,setExpanded] = useState<string|null>(layer.behaviors[0]?.id??null);
   const [litBusy, setLitBusy] = useState(false);
   const animated = layer.kind === 'animated';
   const animOpts = layer.animations.map((a) => ({ value: a.anim, label: a.anim }));
@@ -81,6 +71,8 @@ export default function BehaviorsEditor({ layer }: { layer: Layer }) {
     }, 'beh:' + id + ':' + Object.keys(patch).join());
 
   const add = (type: BehaviorType, extra: Partial<Behavior> = {}) => {
+    const existing = SINGLE_BEHAVIORS.has(type) ? layer.behaviors.find(b=>b.type===type) : undefined;
+    if(existing){upd(existing.id,{...extra,enabled:true});setExpanded(existing.id);setAdding(false);toast('Este efecto ya existe en la capa; se ha activado.','info');return;}
     const first = layer.animations[0] ? layer.animations[0].anim : '';
     const has = (n: string) => layer.animations.some((a) => a.anim === n);
     const b = newBehavior(type, { ...(type === 'beatAnim' || type === 'lightning' ? { anim: first } : {}), ...extra });
@@ -92,32 +84,52 @@ export default function BehaviorsEditor({ layer }: { layer: Layer }) {
       b.anim2 = has('danceRight') ? 'danceRight' : layer.animations[1] ? layer.animations[1].anim : first;
     }
     mut((l) => l.behaviors.push(b));
-    setAdding(false);
+    setExpanded(b.id);setAdding(false);setQuery('');
     // al poner personajes iluminados ya se descargan sus fantasmas (vale para cualquier puesto)
     if (b.litChars) void loadGhosts();
   };
 
-  const types = (Object.keys(BEHAVIOR_INFO) as BehaviorType[]).filter((t) => animated || !BEHAVIOR_INFO[t].animOnly);
+  const clean = withoutDuplicateBehaviors(layer.behaviors);
+  const duplicateCount = layer.behaviors.length-clean.length;
+  const matches = (text:string) => catalogText(text).includes(catalogText(query.trim()));
+  const presets=MECH_PRESETS.filter(m=>(animated||!BEHAVIOR_INFO[m.type].animOnly)&&matches(m.label+' '+m.desc));
+  const move = (id:string,delta:number) => mut(l=>{
+    const i=l.behaviors.findIndex(b=>b.id===id),target=i+delta;
+    if(i<0||target<0||target>=l.behaviors.length)return;
+    [l.behaviors[i],l.behaviors[target]]=[l.behaviors[target],l.behaviors[i]];
+  });
 
   return (
-    <div className="space-y-3">
-      <p className="text-[11px] leading-snug text-white/40">
-        Efectos que se exportan al .lua y se ven en la vista previa {playing ? '(reproduciendo ahora)' : '(pulsa ▶ arriba)'}. Se pueden combinar varios.
-      </p>
-      {layer.behaviors.map((b) => (
-        <div key={b.id} className={cn('rounded-xl border bg-black/20 p-3', b.enabled ? 'border-emerald-400/25' : 'border-white/10 opacity-60')}>
-          <div className="mb-2 flex items-center gap-2">
-            <button
+    <div className="behavior-workspace space-y-3">
+      <div className="behavior-summary"><span>{layer.behaviors.filter(b=>b.enabled).length} activos · {layer.behaviors.length} en la capa</span><span>{playing?'En reproducción':'▶ para probar'}</span></div>
+      {duplicateCount>0 && <div className="behavior-duplicates"><p>{duplicateCount} efecto(s) de lluvia o shader repetidos. Se conservará el primer efecto activo de cada tipo (o el primero si todos están apagados).</p><Btn onClick={()=>mut(l=>{l.behaviors=withoutDuplicateBehaviors(l.behaviors);})}>Quitar duplicados</Btn></div>}
+      {layer.behaviors.length===0 && !adding && <p className="behavior-empty">Esta capa todavía no tiene comportamientos.</p>}
+      {layer.behaviors.map((b,index) => (
+        <article key={b.id} className={cn('behavior-card rounded-xl border bg-black/20 p-3', b.enabled ? 'border-emerald-400/25' : 'border-white/10 opacity-60')}>
+          <div className="behavior-card-header">
+            <button role="switch" aria-checked={b.enabled} aria-label={`Activar ${BEHAVIOR_INFO[b.type].label}`}
               onClick={() => upd(b.id, { enabled: !b.enabled })}
-              className={cn('h-5 w-5 shrink-0 rounded-md border', b.enabled ? 'border-emerald-300 bg-emerald-400' : 'border-white/30')}
-              title="Activar / desactivar"
-            />
-            <span className="text-[13px] font-semibold text-white">{BEHAVIOR_INFO[b.type].label}</span>
-            <button className="ml-auto flex h-8 w-8 items-center justify-center rounded-lg text-rose-300 active:bg-rose-500/20" onClick={() => mut((l) => (l.behaviors = l.behaviors.filter((x) => x.id !== b.id)))}>
-              <Trash2 size={15} />
-            </button>
+              className={cn('behavior-switch h-5 w-5 shrink-0 rounded-md border', b.enabled ? 'border-emerald-300 bg-emerald-400' : 'border-white/30')} />
+            <button className="behavior-card-title" aria-expanded={expanded===b.id} onClick={()=>setExpanded(expanded===b.id?null:b.id)}>{BEHAVIOR_INFO[b.type].label}<ChevronDown size={14}/></button>
           </div>
-          <div className="space-y-2">
+          <div className="behavior-card-actions">
+            <span>{b.enabled?'Activo':'Desactivado'}</span>
+            <button title="Subir comportamiento" aria-label={`Subir ${BEHAVIOR_INFO[b.type].label}`} disabled={index===0} onClick={()=>move(b.id,-1)}><ArrowUp size={14}/></button>
+            <button title="Bajar comportamiento" aria-label={`Bajar ${BEHAVIOR_INFO[b.type].label}`} disabled={index===layer.behaviors.length-1} onClick={()=>move(b.id,1)}><ArrowDown size={14}/></button>
+            <button className="text-rose-300" aria-label={`Eliminar ${BEHAVIOR_INFO[b.type].label}`} onClick={() => mut((l) => (l.behaviors = l.behaviors.filter((x) => x.id !== b.id)))}><Trash2 size={14} /></button>
+          </div>
+          {expanded===b.id && <div className="behavior-parameters space-y-2">
+            <p className="behavior-description">{BEHAVIOR_INFO[b.type].desc}</p>
+            {['swing','breathe','shake','blink'].includes(b.type) && <>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label={b.type==='swing'?'Ángulo (grados)':b.type==='breathe'?'Amplitud de escala':b.type==='blink'?'Fracción encendida':'Distancia (px)'}>
+                  <NumberInput value={b.amount} onChange={v=>upd(b.id,{amount:v})} min={0} max={b.type==='breathe'?0.95:b.type==='blink'?1:undefined} step={b.type==='breathe'||b.type==='blink'?0.05:1} precision={b.type==='breathe'||b.type==='blink'?2:1}/>
+                </Field>
+                <Field label="Periodo (seg)"><NumberInput value={b.period} onChange={v=>upd(b.id,{period:v})} min={b.type==='blink'?0.25:0.05} step={0.05} precision={2}/></Field>
+              </div>
+              <Field label="Desfase (0-1)"><NumberInput value={b.phase} onChange={v=>upd(b.id,{phase:v})} min={0} max={1} step={0.05} precision={2}/></Field>
+              {b.type==='blink' && <><div className="grid grid-cols-2 gap-2"><Field label="Opacidad apagada"><NumberInput value={b.min} onChange={v=>upd(b.id,{min:v})} min={0} max={1} step={0.05} precision={2}/></Field><Field label="Opacidad encendida"><NumberInput value={b.max} onChange={v=>upd(b.id,{max:v})} min={0} max={1} step={0.05} precision={2}/></Field></div><p className="behavior-description">Evita destellos rápidos o intensos: pueden molestar a personas fotosensibles.</p></>}
+            </>}
             {b.type === 'beatAnim' && (
               <div className="grid grid-cols-2 gap-2">
                 <Field label="Animación">
@@ -401,42 +413,32 @@ export default function BehaviorsEditor({ layer }: { layer: Layer }) {
                 <RainPreview scale={b.rainScale} intensity={b.rainIntensity} />
                 <SliderRow label="Intensidad" value={b.rainIntensity} onChange={(v) => upd(b.id, { rainIntensity: v })} min={0} max={1} step={0.01} />
                 <SliderRow label="Escala de la gota" value={b.rainScale} onChange={(v) => upd(b.id, { rainScale: v })} min={1} max={20} step={0.1} precision={1} />
-                <p className="text-[11px] leading-snug text-white/40">
-                  P-Slice usa <span className="font-mono text-cyan-200/80">scale = FlxG.height / 200 * 2</span> (7.2 a 720p) y{' '}
-                  <span className="font-mono text-cyan-200/80">intensity = 0.4</span> sobre los árboles. La vista previa resuelve{' '}
-                  <span className="font-mono text-white/60">rainDist()</span> del .frag capa a capa: cizalla, refracción, luz y el tinte{' '}
-                  <span className="font-mono text-[#8fa4e8]">#6680cc</span>.
-                </p>
+                <p className="behavior-description">La lluvia afecta solo a esta capa. Se conserva en el proyecto y se exporta con rain.frag.</p>
               </div>
             )}
             {b.type === 'custom' && <CustomBehavior b={b} layerName={layer.name} onChange={(p: Partial<Behavior>) => upd(b.id, p)} />}
             {b.type === 'frag' && <FragBehavior b={b} onChange={(p: Partial<Behavior>) => upd(b.id, p)} />}
-          </div>
-        </div>
+          </div>}
+        </article>
       ))}
       {adding ? (
-        <div className="space-y-1.5 rounded-xl border border-violet-400/30 bg-violet-500/5 p-2">
-          {types.map((t) => (
-            <button key={t} onClick={() => add(t)} className="block w-full rounded-lg px-3 py-2 text-left active:bg-white/10">
-              <span className="block text-[13px] font-semibold text-white">{BEHAVIOR_INFO[t].label}</span>
-              <span className="block text-[11px] text-white/45">{BEHAVIOR_INFO[t].desc}</span>
-            </button>
-          ))}
-          <p className="px-3 pt-2 text-[10px] font-bold uppercase tracking-widest text-violet-200/60">Como en los escenarios de FNF</p>
-          {MECH_PRESETS.filter((m) => animated || !BEHAVIOR_INFO[m.type].animOnly).map((m) => (
-            <button key={m.label} onClick={() => add(m.type, m.values)} className="block w-full rounded-lg px-3 py-2 text-left active:bg-white/10">
-              <span className="block text-[13px] font-semibold text-fuchsia-100">{m.label}</span>
-              <span className="block text-[11px] text-white/45">{m.desc}</span>
-            </button>
-          ))}
-          <Btn className="w-full" onClick={() => setAdding(false)}>
-            Cancelar
-          </Btn>
-        </div>
+        <section ref={catalogRef} className="behavior-catalog" aria-label="Catálogo de comportamientos">
+          <div className="behavior-search"><Search size={15}/><input aria-label="Buscar comportamiento" placeholder="Buscar efecto o mecánica…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+          <nav className="behavior-categories" aria-label="Categorías de comportamientos">
+            {[...BEHAVIOR_GROUPS,{id:'fnf',label:'Presets FNF',types:[]}].map(g=><button key={g.id} aria-pressed={!query&&category===g.id} onClick={()=>{setCategory(g.id);setQuery('');}}>{g.label}</button>)}
+          </nav>
+          <div className="behavior-catalog-results">
+            {BEHAVIOR_GROUPS.filter(g=>query||category===g.id).map(g=>{
+              const types=g.types.filter(t=>(animated||!BEHAVIOR_INFO[t].animOnly)&&matches(BEHAVIOR_INFO[t].label+' '+BEHAVIOR_INFO[t].desc));
+              return types.length>0 && <section key={g.id}><h4>{g.label}</h4>{types.map(t=><button key={t} onClick={()=>add(t)} className="behavior-catalog-item"><span>{BEHAVIOR_INFO[t].label}{SINGLE_BEHAVIORS.has(t)&&layer.behaviors.some(b=>b.type===t)&&<small>Ya añadido</small>}</span><span>{BEHAVIOR_INFO[t].desc}</span></button>)}</section>;
+            })}
+            {(query||category==='fnf') && presets.length>0 && <section><h4>Presets FNF · mecánicas configuradas</h4>{presets.map(m=><button key={m.label} onClick={()=>add(m.type,m.values)} className="behavior-catalog-item"><span>{m.label}</span><span>{m.desc}</span></button>)}</section>}
+            {query && !BEHAVIOR_GROUPS.some(g=>g.types.some(t=>(animated||!BEHAVIOR_INFO[t].animOnly)&&matches(BEHAVIOR_INFO[t].label+' '+BEHAVIOR_INFO[t].desc))) && !MECH_PRESETS.some(m=>matches(m.label+' '+m.desc)) && <p className="behavior-empty">No hay resultados para esta búsqueda.</p>}
+          </div>
+          <Btn className="w-full" onClick={()=>{setAdding(false);setQuery('');}}>Cancelar</Btn>
+        </section>
       ) : (
-        <Btn variant="soft" className="w-full" onClick={() => setAdding(true)}>
-          <Plus size={15} /> Añadir comportamiento
-        </Btn>
+        <Btn variant="soft" className="w-full" onClick={()=>{setExpanded(null);setAdding(true);}}><Plus size={15}/> Añadir comportamiento</Btn>
       )}
       {!animated && (
         <p className="text-[11px] leading-snug text-white/35">

@@ -204,3 +204,18 @@ El portapapeles de objetos es interno por editor y funciona sin permisos, tambi�
 Los campos de texto y el editor de código conservan su selección, portapapeles y deshacer nativos. Los editores ocultos y las ventanas de código no reciben comandos de objetos. Los nuevos acentos de `src/color-accents.css` distinguen herramientas, categorías, foco y selecciones sin teñir los dibujos ni las barras de desplazamiento o deslizadores, que siguen grises.
 
 Implementación: `src/shortcuts.js` (enrutamiento, historial y ayuda), `src/shortcut-adapters.js` (adaptadores dentro de los motores nativos) y `src/stages/src/lib/actions.ts` (portapapeles de capas). Pruebas: `tests/shortcuts-and-tools.spec.js` y `src/stages/tests/layer-clipboard.test.ts`.
+
+
+### Catálogo de comportamientos de Stages
+
+La sección Comportamientos usa un buscador y categorías **Movimiento, Ritmo, Luz y clima, Código y Presets FNF**. Cada efecto básico aparece una sola vez: lluvia, tren, nubes, ventanas, tanque y bop no se repiten como presets idénticos. Se mantienen los presets que cambian de verdad la mecánica (coche de Limo y rayo iluminado de Spooky Mansion Erect).
+
+Nuevos efectos con parámetros editables, vista previa y exportación Lua para Psych 0.6/0.7/1.0:
+- **Balanceo:** oscilación del ángulo.
+- **Respiración:** expansión/contracción suave de escala, independiente del beat.
+- **Vibración:** sacudida de la capa en X/Y, sin mover la cámara ni otras capas.
+- **Intermitencia:** dos opacidades, periodo, desfase y proporción del tiempo encendido; incluye aviso sobre fotosensibilidad.
+
+Los efectos añadidos tienen fichas plegables, interruptores accesibles y controles para subir, bajar y eliminar. Lluvia y shader propio solo admiten una instancia nueva por capa. Los proyectos antiguos no se limpian automáticamente: **Quitar duplicados** conserva el primer efecto activo de cada tipo (o el primero si todos están apagados) y se puede deshacer. Los comportamientos combinables, como flotar en X y en Y, se conservan. Los proyectos `.funklab` guardan el orden y los parámetros.
+
+`src/stages/src/lib/behaviorCatalog.ts` define categorías y limpieza; `src/stages/behaviors.css` solo afecta a esta sección. Las pruebas comparan los valores de la vista previa con el Lua exportado ejecutado en Fengari (con callbacks de propiedades simulados, no un motor Psych completo), además de comprobar catálogo, orden, activación, duplicados, Android y apertura sin servidor.

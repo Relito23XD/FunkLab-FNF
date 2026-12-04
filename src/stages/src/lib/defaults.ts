@@ -111,6 +111,10 @@ export const BEHAVIOR_INFO: Record<BehaviorType, { label: string; desc: string; 
     animOnly: true,
   },
   float: { label: 'Flotar', desc: 'Movimiento senoidal suave en X o Y (nubes, objetos flotantes).' },
+  swing: { label: 'Balanceo', desc: 'Oscila el ángulo de un lado a otro, como un cartel colgante.' },
+  breathe: { label: 'Respiración', desc: 'Expande y contrae suavemente la escala, sin depender del beat.' },
+  shake: { label: 'Vibración', desc: 'Sacude esta capa en X e Y; no mueve la cámara ni las demás capas.' },
+  blink: { label: 'Intermitencia', desc: 'Alterna entre dos opacidades con un tiempo de encendido configurable.' },
   spin: { label: 'Girar', desc: 'Rotación continua en grados por segundo.' },
   scroll: { label: 'Desplazar en bucle', desc: 'Movimiento constante que se repite (nubes, autos, fondos).' },
   beatBump: { label: 'Golpe en beat', desc: 'Pulso de escala, brillo, salto o giro sincronizado con el beat.' },
@@ -286,6 +290,14 @@ export function newBehavior(type: BehaviorType, partial: Partial<Behavior> = {})
       base.amount = 18;
       base.period = 3;
       break;
+    case 'swing':
+      base.amount = 8; base.period = 3; break;
+    case 'breathe':
+      base.amount = 0.06; base.period = 3; break;
+    case 'shake':
+      base.amount = 4; base.period = 0.12; break;
+    case 'blink':
+      base.min = 0; base.max = 1; base.amount = 0.5; base.period = 1.5; break;
     case 'spin':
       base.speed = 45;
       break;

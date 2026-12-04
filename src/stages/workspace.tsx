@@ -4,6 +4,7 @@ import { useEditor } from "./src/store";
 import { setStageHost, STAGE_VISIBILITY } from "./src/workspace-host";
 import "./src/index.css";
 import "./gray.css";
+import "./behaviors.css";
 import "../ui-theme.css";
 import "../color-accents.css";
 

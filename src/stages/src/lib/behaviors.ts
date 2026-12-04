@@ -215,6 +215,23 @@ export function evalLayer(layer: Layer, t: number, beatLen: number, playing: boo
         else dy += off;
         break;
       }
+      case 'swing':
+        da += Math.sin((t / period + b.phase) * Math.PI * 2) * b.amount;
+        break;
+      case 'breathe':
+        scaleAdd += Math.sin((t / period + b.phase) * Math.PI * 2) * clamp(b.amount, 0, 0.95);
+        break;
+      case 'shake': {
+        const wave = (t / period + b.phase) * Math.PI * 2;
+        dx += Math.sin(wave) * b.amount;
+        dy += Math.sin(wave * 1.7) * b.amount * 0.6;
+        break;
+      }
+      case 'blink': {
+        const cycle = ((t / Math.max(0.25, b.period) + b.phase) % 1 + 1) % 1;
+        alphaOverride = clamp(cycle < clamp(b.amount, 0, 1) ? b.max : b.min, 0, 1);
+        break;
+      }
       case 'spin':
         da += b.speed * t;
         break;

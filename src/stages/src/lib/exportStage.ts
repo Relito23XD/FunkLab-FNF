@@ -324,7 +324,7 @@ export function buildStageLua(p: Project): string {
   out.push('end');
   out.push('');
   const beh = layers.filter((l) => enabledBehaviors(l).length);
-  const needsT = beh.some((l) => enabledBehaviors(l).some((b) => ['float', 'spin', 'scroll', 'fade'].includes(b.type)));
+  const needsT = beh.some((l) => enabledBehaviors(l).some((b) => ['float', 'spin', 'scroll', 'fade', 'swing', 'breathe', 'shake', 'blink'].includes(b.type)));
   const bumps: { key: string; b: Behavior; l: Layer }[] = [];
   const dances: { key: string; b: Behavior; l: Layer }[] = [];
   const keyOf = (l: Layer, i: number) => `${sanitizeTag(l.name)}_${i}`;
@@ -900,6 +900,19 @@ export function buildStageLua(p: Project): string {
         switch (b.type) {
           case 'float':
             (b.axis === 'x' ? xs : ys).push(`${sinExpr(b)} * ${num(b.amount)}`);
+            break;
+          case 'swing':
+            as.push(`${sinExpr(b)} * ${num(b.amount)}`);
+            break;
+          case 'breathe':
+            scaleAdd.push(`${sinExpr(b)} * ${num(Math.min(0.95, Math.max(0, b.amount)), 4)}`);
+            break;
+          case 'shake':
+            xs.push(`${sinExpr(b)} * ${num(b.amount)}`);
+            ys.push(`math.sin((t / ${num(Math.max(0.05, b.period))} + ${num(b.phase)}) * 6.283185 * 1.7) * ${num(b.amount * 0.6)}`);
+            break;
+          case 'blink':
+            fade = `(((t / ${num(Math.max(0.25, b.period))} + ${num(b.phase)}) % 1 < ${num(Math.min(1, Math.max(0, b.amount)), 4)}) and ${num(Math.min(1, Math.max(0, b.max)))} or ${num(Math.min(1, Math.max(0, b.min)))})`;
             break;
           case 'spin':
             as.push(`t * ${num(b.speed)}`);
