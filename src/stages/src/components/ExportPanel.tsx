@@ -1,3 +1,4 @@
+import { SectionFilter } from './ui';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Copy, Download, FileDown, FolderOpen, HelpCircle, Info, PackageOpen, Save, Share2, Smartphone, Upload, XCircle } from 'lucide-react';
 import { useEditor } from '../store';
@@ -48,7 +49,9 @@ async function copyText(t: string) {
   useEditor.getState().toast('Copiado al portapapeles');
 }
 
-export default function ExportPanel() {
+export type FileTool = 'export' | 'import' | 'generated' | 'diagnostics' | 'guide';
+const fileTool=(title:string):FileTool=>title==='Diagnóstico'?'diagnostics':title==='Código generado'?'generated':title==='Importar y proyectos'?'import':title==='Exportar para Psych Engine'?'export':'guide';
+export default function ExportPanel({ tool = 'export' }: {tool?:FileTool}) {
   const project = useEditor((s) => s.project);
   const assets = useEditor((s) => s.assets);
   const commit = useEditor((s) => s.commit);
@@ -178,7 +181,7 @@ export default function ExportPanel() {
   };
 
   return (
-    <div className="space-y-3">
+    <SectionFilter.Provider key={tool} value={{accept:title=>fileTool(title)===tool,expand:true}}><div className="space-y-3">
       <Section
         title="Diagnóstico"
         icon={errors ? <XCircle size={15} className="text-rose-400" /> : warns ? <AlertTriangle size={15} className="text-amber-300" /> : <CheckCircle2 size={15} className="text-emerald-300" />}
@@ -401,6 +404,6 @@ export default function ExportPanel() {
           </li>
         </ul>
       </Section>
-    </div>
+    </div></SectionFilter.Provider>
   );
 }

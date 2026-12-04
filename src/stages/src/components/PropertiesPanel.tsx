@@ -1,3 +1,4 @@
+import { SectionFilter } from './ui';
 import { ExpandCodeButton } from './ExpandedCodeEditor';
 import { useEffect, useState } from 'react';
 import {
@@ -49,7 +50,9 @@ import { Btn, ColorInput, Field, FileButton, IconBtn, NumberInput, Pill, Section
 
 const SCROLL_PRESETS = [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1, 1.2, 1.5];
 
-export default function PropertiesPanel() {
+export type PropertyTool = 'props' | 'appearance' | 'animations' | 'behaviors' | 'shaders' | 'character-code' | 'object-camera';
+const propertyTool = (title:string):PropertyTool => /Shader Erect/.test(title) ? 'shaders' : /Comportamiento y shader propio/.test(title) ? 'character-code' : /^Comportamientos/.test(title) ? 'behaviors' : /Animaciones|Alt y notas|Notas compartidas/.test(title) ? 'animations' : /Cámara|Filtros y cámara|Profundidad/.test(title) ? 'object-camera' : /Apariencia|Ajustes en este escenario/.test(title) ? 'appearance' : 'props';
+export default function PropertiesPanel({ tool = 'props' }: {tool?:PropertyTool}) {
   const layer = useEditor(selectedLayerOf);
   if (!layer)
     return (
@@ -61,8 +64,12 @@ export default function PropertiesPanel() {
       </div>
     );
   const slot = characterSlotOf(layer);
-  if (slot) return <CharacterProps key={layer.id} charKey={slot} />;
-  return <LayerProps key={layer.id} layer={layer} />;
+  if((slot && tool==='behaviors') || (!slot && tool==='character-code') || (!slot && layer.kind!=='animated' && tool==='animations'))return <div className="space-y-3 p-3 text-[13px] text-white/70"><p>{slot?'El código y los shaders propios del personaje tienen su herramienta independiente.':tool==='character-code'?'Selecciona un personaje para editar su código.':'Las animaciones necesitan una capa con spritesheet y XML. Importa el atlas desde Recursos.'}</p>{slot&&<Btn onClick={()=>useEditor.setState({panel:'character-code'})}>Código del personaje</Btn>}</div>;
+  return <><div className="studio-selection-tools" aria-label="Herramientas de la selección">
+    {([['props','Transformar'],['appearance','Apariencia'],['object-camera','Profundidad'],['animations','Animaciones'],[slot?'character-code':'behaviors',slot?'Código':'Comportamientos'],['shaders','Shaders']] as const).map(([id,label])=><button key={id} aria-label={`Herramienta: ${label}`} aria-pressed={tool===id} onClick={()=>useEditor.setState({panel:id})}>{label}</button>)}
+  </div><SectionFilter.Provider key={tool} value={{accept:title=>propertyTool(title)===tool,expand:tool!=='props'}}>
+    {slot ? <CharacterProps key={layer.id} charKey={slot} /> : <LayerProps key={layer.id} layer={layer} />}
+  </SectionFilter.Provider></>;
 }
 
 function LayerProps({ layer }: { layer: Layer }) {

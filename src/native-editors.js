@@ -32,6 +32,7 @@
     if (root.host.dataset.editor === "notes") {
       await loadStyle("./src/notes-workspace.css");
       await loadStyle("./src/workspace-polish.css");
+      await loadStyle("./src/color-accents.css");
       await loadStyle("./src/scrollbars.css");
       return;
     }
@@ -65,6 +66,7 @@
     root.append(adobe);
     await finished;
     await loadStyle("./src/workspace-polish.css");
+    await loadStyle("./src/color-accents.css");
     await loadStyle("./src/scrollbars.css");
   }
   const loading = new Map();
@@ -477,6 +479,19 @@
               engineCode.slice(0, at) + bridge + engineCode.slice(at);
           } else engineCode += "\n" + bridge;
         }
+        if (key === "character")
+          engineCode = engineCode.replace(
+            "redoHistory.push({id:ch.id,data:clone(ch.data),name:ch.name})",
+            "redoHistory.push({id:ch.id,data:clone(ch.data),name:ch.name,geometry:clone(ch.engineGeometry||null)})",
+          );
+        const shortcutCode = window.FunkLabShortcutAdapters[key];
+        if (shortcutCode) {
+          if (key === "notes") {
+            const at = engineCode.lastIndexOf("})();");
+            engineCode =
+              engineCode.slice(0, at) + shortcutCode + engineCode.slice(at);
+          } else engineCode += "\n" + shortcutCode;
+        }
         // Keep imported engine names private to the workspace; no IDs or globals leak.
         new Function(
           "document",
@@ -498,6 +513,30 @@
           cancelRaf,
         );
         if (key === "character") await state.FunkLabCharacterReady;
+        if (state.FunkLabShortcutAdapter) {
+          const adapter = state.FunkLabShortcutAdapter;
+          this.shortcutAdapter = {
+            supports: adapter.supports,
+            run: (action) => {
+              const selectors =
+                key === "character"
+                  ? { save: "#save", open: "#fileInput", export: "#export" }
+                  : {
+                      save: "[data-project-save]",
+                      open: "[data-project-input]",
+                      export:
+                        key === "notes"
+                          ? "#btnZip"
+                          : ".toolbar [data-act=gen-zip]",
+                    };
+              if (selectors[action]) {
+                root.querySelector(selectors[action])?.click();
+                return;
+              }
+              return adapter.run(action);
+            },
+          };
+        }
         if (state.FunkLabProjectBridge) {
           const bar = document.createElement("div");
           bar.className = "funklab-project-controls";

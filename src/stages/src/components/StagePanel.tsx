@@ -15,7 +15,7 @@ const TARGET_INFO: Record<TargetVersion, string> = {
   '1.0': 'JSON + Lua compatibles con Psych 1.0 y P-Slice. Las capas se crean en Lua para evitar el fallo del cargador JSON; la web conserva sus datos editables.',
 };
 
-export default function StagePanel({ view = 'stage' }: { view?: 'stage' | 'camera' | 'effects' | 'preview' | 'templates' }) {
+export default function StagePanel({ view = 'stage' }: { view?: 'stage' | 'camera' | 'effects' | 'preview' | 'templates' | 'saved' | 'events' | 'reset' | 'rain' | 'performance' }) {
   const s = useEditor((st) => st.project.settings);
   const commit = useEditor((st) => st.commit);
   const resetToOrigin = useEditor((st) => st.resetToOrigin);
@@ -101,7 +101,7 @@ export default function StagePanel({ view = 'stage' }: { view?: 'stage' | 'camer
         )}
       </Section>)}
 
-      {view === 'stage' && (<Section title='Evento "Change Stage"' defaultOpen={false} icon={<Repeat size={15} />}>
+      {view === 'events' && (<Section title='Evento "Change Stage"' defaultOpen={false} icon={<Repeat size={15} />}>
         <Toggle
           checked={s.changeStageEvent}
           onChange={(v) => set({ changeStageEvent: v })}
@@ -185,7 +185,7 @@ export default function StagePanel({ view = 'stage' }: { view?: 'stage' | 'camer
         <Toggle checked={showHud} onChange={(v) => useEditor.setState({ showHud: v })} label="HUD falso en vista de juego" hint="Flechas, barra de vida y zonas del hitbox móvil." />
       </Section>)}
 
-      {view === 'preview' && (<Section title="Optimización de la web" defaultOpen={false} icon={<Gauge size={15} />}>
+      {view === 'performance' && (<Section title="Optimización de la web" defaultOpen={false} icon={<Gauge size={15} />}>
         <p className="text-[11px] leading-snug text-white/50">
           Por defecto nada se pixela: la web optimiza por dentro sin tocar la calidad visual. Si usas un móvil modesto o un escenario gigante,
           puedes activar uno de los modos opcionales (nunca afectan al ZIP exportado).
@@ -222,7 +222,7 @@ export default function StagePanel({ view = 'stage' }: { view?: 'stage' | 'camer
         </div>
       </Section>)}
 
-      {view === 'effects' && (<Section title="Lluvia del escenario" defaultOpen icon={<CloudRain size={15} />}>
+      {view === 'rain' && (<Section title="Lluvia del escenario" defaultOpen icon={<CloudRain size={15} />}>
         <p className="text-[11px] leading-snug text-white/50">
           El <span className="font-mono">rain.frag</span> del mod <b className="text-white/75">Lluvia</b> (el RainShader de P-Slice): 4 capas de
           gotas a distintas profundidades que refractan el dibujo y lo tiñen de azul. Se pone en las capas del fondo, como hace P-Slice, y se
@@ -244,9 +244,9 @@ export default function StagePanel({ view = 'stage' }: { view?: 'stage' | 'camer
         </div>
       </Section>)}
 
-      {view === 'templates' && <BaseStagesPanel />}
+      {(view === 'templates' || view === 'saved') && <BaseStagesPanel view={view} />}
 
-      {view === 'stage' && (<Section title="Proyecto y restablecer" icon={<Sparkles size={15} />} defaultOpen={false}>
+      {view === 'reset' && (<Section title="Proyecto y restablecer" icon={<Sparkles size={15} />} defaultOpen={false}>
         <p className="text-[11px] text-white/40">Tu proyecto se guarda solo en este navegador. Para pasarlo a otro dispositivo usa "Guardar proyecto" en Exportar.</p>
         <Btn
           variant="danger"

@@ -41,12 +41,7 @@ async function character(host, mobile = false) {
     .filter({ hasText: "Boyfriend (jugador)" });
   if (!mobile) await row.hover();
   await row.getByTitle("Editar propiedades").click();
-  await host
-    .getByRole("button", {
-      name: "Comportamiento y shader propio",
-      exact: true,
-    })
-    .click();
+  await host.getByLabel("Panel de Stages").selectOption("character-code");
 }
 async function edit(page, host, title, code) {
   await host
@@ -69,10 +64,7 @@ async function edit(page, host, title, code) {
   await expect(dialog).toHaveCount(0);
 }
 async function savedProject(page, host) {
-  await host
-    .getByRole("button", { name: "Exportar", exact: true })
-    .first()
-    .click();
+  await host.getByLabel("Panel de Stages").selectOption("import");
   const downloaded = page.waitForEvent("download");
   await host
     .getByRole("button", { name: "Guardar proyecto", exact: true })
@@ -107,7 +99,7 @@ for (const field of ["lua", "glsl"]) {
   }) => {
     const host = await openStages(page);
     await host.getByRole("button", { name: "Rect", exact: true }).click();
-    await host.getByRole("button", { name: /^Comportamientos \(0\)$/ }).click();
+    await host.getByLabel("Panel de Stages").selectOption("behaviors");
     await host
       .getByRole("button", { name: "Añadir comportamiento", exact: true })
       .click();

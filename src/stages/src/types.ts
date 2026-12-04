@@ -47,7 +47,7 @@ export type BehaviorType =
    */
   | 'frag';
 export type BumpProp = 'scale' | 'alpha' | 'y' | 'angle';
-export type PanelId = 'layers' | 'props' | 'stage' | 'assets' | 'export' | 'camera' | 'templates' | 'effects' | 'preview';
+export type PanelId = 'layers' | 'props' | 'stage' | 'assets' | 'export' | 'camera' | 'templates' | 'effects' | 'preview' | 'appearance' | 'animations' | 'behaviors' | 'shaders' | 'character-code' | 'object-camera' | 'saved' | 'events' | 'reset' | 'rain' | 'performance' | 'import' | 'generated' | 'diagnostics' | 'guide';
 /** Modo de optimización de la vista previa web ('nitido' por defecto: sin pixelar nada) */
 export type PerfMode = 'nitido' | 'equilibrado' | 'rendimiento';
 

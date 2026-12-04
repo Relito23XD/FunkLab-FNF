@@ -1,11 +1,13 @@
+import { stageFileName } from './lib/exportStage';
+import { downloadBlob } from './lib/util';
 import { stageIsActive } from './workspace-host';
 import { memo, useEffect, useState, type ComponentType } from 'react';
 import { Camera, Sparkles, Library, Play, ChevronDown, ChevronUp, Clapperboard, Images, Layers, Loader2, PackageOpen, SlidersHorizontal, X } from 'lucide-react';
 import { useEditor } from './store';
 import type { PanelId } from './types';
-import { loadState, saveState } from './lib/assets';
+import { exportProjectFile, importProjectFile, loadState, saveState } from './lib/assets';
 import { loadDemo } from './lib/demo';
-import { deleteLayer, duplicateLayer, nudgeSelected } from './lib/actions';
+import { copyLayer, pasteLayer, deleteLayer, duplicateLayer, nudgeSelected } from './lib/actions';
 import StageCanvas from './components/StageCanvas';
 import LayersPanel from './components/LayersPanel';
 import PropertiesPanel from './components/PropertiesPanel';
@@ -32,23 +34,38 @@ const PANELS: { id: PanelId; label: string; title: string; icon: ComponentType<{
   { id: 'templates', label: 'Biblioteca', title: 'Escenarios y guardados', icon: Library },
   { id: 'effects', label: 'Efectos', title: 'Efectos del escenario', icon: Sparkles },
   { id: 'preview', label: 'Prueba', title: 'Vista previa y rendimiento', icon: Play },
-  { id: 'export', label: 'Exportar', title: 'Exportar / Importar', icon: PackageOpen },
+  { id: 'export', label: 'Exportar', title: 'Exportar para el juego', icon: PackageOpen },
+  { id: 'appearance', label: 'Apariencia', title: 'Apariencia de la capa', icon: Sparkles },
+  { id: 'animations', label: 'Animaciones', title: 'Animaciones y notas', icon: Play },
+  { id: 'behaviors', label: 'Comportamientos', title: 'Comportamientos de la capa', icon: Clapperboard },
+  { id: 'shaders', label: 'Shaders', title: 'Shader Erect de la selección', icon: Sparkles },
+  { id: 'character-code', label: 'Código del personaje', title: 'Lua y shader del personaje', icon: Clapperboard },
+  { id: 'object-camera', label: 'Profundidad', title: 'Profundidad y cámara de la capa', icon: Camera },
+  { id: 'saved', label: 'Guardados', title: 'Tus escenarios guardados', icon: Library },
+  { id: 'events', label: 'Eventos', title: 'Cambio de escenario por evento', icon: Clapperboard },
+  { id: 'reset', label: 'Restablecer', title: 'Restablecer el proyecto', icon: SlidersHorizontal },
+  { id: 'rain', label: 'Lluvia', title: 'Lluvia en los fondos', icon: Sparkles },
+  { id: 'performance', label: 'Rendimiento', title: 'Optimización de vista previa', icon: Play },
+  { id: 'import', label: 'Proyectos', title: 'Abrir y guardar proyectos', icon: PackageOpen },
+  { id: 'generated', label: 'Código generado', title: 'Código generado Lua y JSON', icon: PackageOpen },
+  { id: 'diagnostics', label: 'Diagnóstico', title: 'Diagnóstico de exportación', icon: PackageOpen },
+  { id: 'guide', label: 'Ayuda de exportación', title: 'Instalación y guía de exportación', icon: PackageOpen },
 ];
 
 const PanelContent = memo(function PanelContent({ id }: { id: PanelId }) {
   switch (id) {
     case 'layers':
       return <LayersPanel />;
-    case 'props':
-      return <PropertiesPanel />;
+    case 'props': case 'appearance': case 'animations': case 'behaviors': case 'shaders': case 'character-code': case 'object-camera':
+      return <PropertiesPanel tool={id} />;
     case 'stage':
       return <StagePanel />;
-    case 'camera': case 'templates': case 'effects': case 'preview':
+    case 'camera': case 'templates': case 'effects': case 'preview': case 'saved': case 'events': case 'reset': case 'rain': case 'performance':
       return <StagePanel view={id} />;
     case 'assets':
       return <AssetsPanel />;
-    case 'export':
-      return <ExportPanel />;
+    case 'export': case 'import': case 'generated': case 'diagnostics': case 'guide':
+      return <ExportPanel tool={id} />;
 
   }
 });
@@ -112,9 +129,12 @@ function useAutosave() {
 function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!stageIsActive()) return;
+      if (!stageIsActive() || e.defaultPrevented || e.isComposing || e.altKey) return;
       const t = (e.composedPath()[0] || e.target) as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if(t?.closest('[role="dialog"],dialog'))return;
+      const fileAction=(e.ctrlKey||e.metaKey)&&(['s','o'].includes(e.key.toLowerCase())||e.shiftKey&&e.key.toLowerCase()==='e');
+      if (!fileAction && t?.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),.cm-editor')) return;
+      if(fileAction && e.key.toLowerCase()!=='o')(t?.closest('input,textarea,select') as HTMLElement | null)?.blur();
       const st = useEditor.getState();
       if (st.pickerSlot) {
         if (e.key === 'Escape') useEditor.setState({ pickerSlot: null });
@@ -122,20 +142,17 @@ function useShortcuts() {
       }
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
-      if (mod && k === 'z') {
+      if (mod && ['z','y','c','x','v','d','s','o'].includes(k) || mod && e.shiftKey && k === 'e') {
         e.preventDefault();
-        if (e.shiftKey) st.redo();
-        else st.undo();
-        return;
-      }
-      if (mod && k === 'y') {
-        e.preventDefault();
-        st.redo();
-        return;
-      }
-      if (mod && k === 'd') {
-        e.preventDefault();
-        if (st.selectedId) duplicateLayer(st.selectedId);
+        if(e.repeat)return;
+        if(k==='z')e.shiftKey?st.redo():st.undo();
+        if(k==='y')st.redo();
+        if((k==='c'||k==='x')&&st.selectedId){const copied=copyLayer(st.selectedId);if(copied&&k==='x')deleteLayer(st.selectedId);}
+        if(k==='v')pasteLayer();
+        if(k==='d'&&st.selectedId)duplicateLayer(st.selectedId);
+        if(k==='s')void exportProjectFile().then(blob=>downloadBlob(blob,stageFileName(useEditor.getState().project)+'.funklab')).catch(()=>st.toast('No se pudo guardar el proyecto','err'));
+        if(k==='o')(document.querySelector('funk-editor[data-editor=stages]')?.shadowRoot?.querySelector('[data-shortcut-project]') as HTMLInputElement)?.click();
+        if(k==='e')useEditor.setState({panel:'export',sheetFull:true});
         return;
       }
       if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -214,6 +231,19 @@ function StorageBanner() {
   );
 }
 
+const TOOL_GROUPS = [
+  {label:'Selección',ids:['props','appearance','object-camera','animations','behaviors','shaders','character-code']},
+  {label:'Escenario',ids:['stage','camera','events','effects','rain','preview','performance']},
+  {label:'Biblioteca',ids:['layers','assets','templates','saved']},
+  {label:'Archivos',ids:['import','export','generated','diagnostics','guide','reset']},
+];
+function ToolSelect({value}:{value:PanelId|null}) {
+  return <select className="studio-stage-panel-select studio-tool-select" aria-label="Panel de Stages" value={value??''} onChange={e=>useEditor.setState({panel:(e.target.value||null) as PanelId|null})}>
+    <option value="">Lienzo · Elegir herramienta</option>
+    {TOOL_GROUPS.map(g=><optgroup key={g.label} label={g.label}>{g.ids.map(id=><option key={id} value={id}>{PANELS.find(p=>p.id===id)?.title}</option>)}</optgroup>)}
+  </select>;
+}
+
 function MobileLayout() {
   const panel = useEditor((s) => s.panel);
   const full = useEditor((s) => s.sheetFull);
@@ -222,10 +252,7 @@ function MobileLayout() {
   return (
     <div className="studio-stage-mobile flex h-full flex-col overflow-hidden bg-[#0b0916] text-white">
       <StorageBanner />
-      <select className="studio-stage-panel-select" aria-label="Panel de Stages" value={panel ?? ''} onChange={e => set({ panel: (e.target.value || null) as PanelId | null })}>
-        <option value="">Lienzo</option>
-        {PANELS.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
-      </select>
+      <ToolSelect value={panel} />
       <div className="relative min-h-0 flex-1">
         <StageCanvas docked />
         <LoadingOverlay />
@@ -246,7 +273,7 @@ function MobileLayout() {
             </button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-6 pt-1">
-            <PanelContent id={panel} />
+            <PanelContent key={panel} id={panel} />
           </div>
         </section>
       )}
@@ -292,6 +319,7 @@ function DesktopLayout() {
           <div><small>ESCENARIO</small><strong>{name || 'Sin título'}</strong></div>
         </div>
         <div className="studio-stage-navigation fl-panel-tabs flex gap-1 p-2">
+          <ToolSelect value={right} />
           {(['props', 'stage', 'camera', 'templates', 'effects', 'preview', 'export'] as PanelId[]).map((id) => (
             <button
               key={id}
@@ -332,7 +360,7 @@ function DesktopLayout() {
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-6">
-            <PanelContent id={right} />
+            <PanelContent key={right} id={right} />
           </div>
         </aside>
       </div>
@@ -348,6 +376,13 @@ export default function App() {
   return (
     <>
       {isDesktop ? <DesktopLayout /> : <MobileLayout />}
+      <input data-shortcut-project type="file" accept=".funklab,.psychstage,application/json" hidden onChange={async e=>{
+        const file=e.target.files?.[0];e.target.value='';if(!file)return;
+        const st=useEditor.getState();
+        if(file.size>150000000){st.toast('El proyecto es demasiado grande','err');return;}
+        if(!confirm('¿Abrir este proyecto y reemplazar el escenario actual?'))return;
+        try{await importProjectFile(await file.text());st.toast('Proyecto abierto','ok');}catch(error){st.toast((error as Error).message,'err');}
+      }} />
       <PickerHost />
       <Toasts />
     </>

@@ -162,8 +162,8 @@ test("Stages provides independent camera, library, effects and preview panels", 
   for (const [name, text] of [
     ["Cámara", "Zoom por defecto"],
     ["Biblioteca", "Escenarios"],
-    ["Efectos", "Lluvia del escenario"],
-    ["Prueba", "Optimización de la web"],
+    ["Efectos", "Estilo"],
+    ["Prueba", "Vista previa"],
   ]) {
     await h
       .locator(".studio-stage-navigation")

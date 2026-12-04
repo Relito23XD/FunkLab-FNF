@@ -111,18 +111,15 @@ test("Stages exposes advanced sections without removing basic positioning or sha
 }) => {
   const h = await open(page, "stages");
   await h.getByRole("button", { name: "Rect", exact: true }).click();
+  await h.getByLabel("Panel de Stages").selectOption("object-camera");
   const advanced = h
     .locator(".fl-section")
     .filter({ hasText: "Profundidad (scroll factor)" });
   await expect(advanced.locator("button").first()).toHaveAttribute(
     "aria-expanded",
-    "false",
-  );
-  await advanced.locator("button").first().click();
-  await expect(advanced.locator("button").first()).toHaveAttribute(
-    "aria-expanded",
     "true",
   );
+  await h.getByLabel("Panel de Stages").selectOption("props");
   await expect(
     h.getByRole("button", { name: "Posición y tamaño", exact: true }),
   ).toHaveAttribute("aria-expanded", "true");

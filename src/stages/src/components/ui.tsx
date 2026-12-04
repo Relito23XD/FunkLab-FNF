@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, Minus, Plus } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { normHex } from '../lib/util';
+
+// Task views reuse the native sections and handlers without duplicating editor state.
+export const SectionFilter = createContext<{ accept:(title:string)=>boolean; expand:boolean } | null>(null);
 
 export function Section({
   title,
@@ -18,7 +21,9 @@ export function Section({
   defaultOpen?: boolean;
   className?: string;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const filter = useContext(SectionFilter);
+  const [open, setOpen] = useState(defaultOpen || !!filter?.expand);
+  if (filter && !filter.accept(title)) return null;
   return (
     <div className={cn('fl-section rounded-2xl border border-white/[0.07] bg-white/[0.025]', className)}>
       <div className="fl-section-heading flex items-center gap-2 px-3 py-2.5">

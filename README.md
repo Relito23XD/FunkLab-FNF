@@ -158,7 +158,7 @@ Se verifican: inicio informativo, varias resoluciones sin scroll general, búsqu
 - `src/studio-design.css`: composición Studio de los cuatro espacios y sus adaptaciones táctiles.
 - `src/studio-home.css`: base de la portada informativa.
 - `src/adobe-design.css`: interfaz compacta final compartida, matriz sin scroll y panel de música superior.
-- `src/editor-workflow.js`: agrupación por tareas y cambio entre vista sencilla/completa.
+- `src/editor-workflow.js`: agrupación por tareas y navegación local de los editores.
 - `src/project-file.js`: contenedor `.funklab`, serialización de recursos y validación de editor/versión.
 - `src/project-bridges.js`: adaptadores de proyecto dentro de los motores aislados de Notas y Sprites.
 - `src/editor-mobile.css`: presentación táctil de los tres editores.
@@ -180,3 +180,27 @@ La pantalla de créditos de Stages y el editor HUD se han retirado de la aplicac
 ### Legibilidad y controles
 
 `src/workspace-polish.css` amplía los controles y etiquetas, mejora los estados activos de Personajes y unifica también los deslizadores de rango (volumen, cámara, efectos) en gris. La música conserva el MP3 local y sus controles, con un panel visual renovado. `tests/workspace-refinements.spec.js` cubre el generador configurable, la pista móvil/escritorio, estados de botones, paneles de Stages y ámbito de lluvia en render/Lua.
+
+
+### Herramientas de Stages y atajos
+
+El selector **Panel de Stages** agrupa herramientas independientes de selección, escenario, biblioteca y archivos. Transformar, apariencia, profundidad/cámara, animaciones, comportamientos y shaders ya no comparten un inspector interminable. Eventos, lluvia, reproducción, rendimiento, escenarios oficiales, guardados, proyectos, exportación, código generado, diagnóstico y guía tienen sus propias vistas. Los accesos de la selección y las pestañas principales siguen disponibles; en Android se usa el mismo selector.
+
+Atajos (también con **⌘** en lugar de Ctrl):
+
+| Atajo | Acción |
+| --- | --- |
+| Ctrl+Z | Deshacer |
+| Ctrl+Shift+Z / Ctrl+Y | Rehacer |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copiar / cortar / pegar la selección |
+| Ctrl+D | Duplicar capas (Stages), animaciones (Personajes) o fotogramas (Sprites) |
+| Ctrl+A | Seleccionar todos los fotogramas en Sprites |
+| Ctrl+S / Ctrl+O | Guardar / abrir proyecto `.funklab` |
+| Ctrl+Shift+E | Exportación |
+| ? | Mostrar la guía de atajos (también desde Ayuda) |
+
+El portapapeles de objetos es interno por editor y funciona sin permisos, también en `file://`: offsets en Personajes, pieza seleccionada en Notas, fotogramas en Sprites y capas en Stages. Los personajes base de Stages no se cortan ni duplican; sí los extras. Cortar conserva una copia independiente, por lo que pegar sigue funcionando después de eliminar el original. Notas y Sprites incorporan historial limitado a 25 estados con referencias a imágenes, sin volver a codificar todos los PNG en cada pulsación. Abrir un proyecto reinicia estos historiales.
+
+Los campos de texto y el editor de código conservan su selección, portapapeles y deshacer nativos. Los editores ocultos y las ventanas de código no reciben comandos de objetos. Los nuevos acentos de `src/color-accents.css` distinguen herramientas, categorías, foco y selecciones sin teñir los dibujos ni las barras de desplazamiento o deslizadores, que siguen grises.
+
+Implementación: `src/shortcuts.js` (enrutamiento, historial y ayuda), `src/shortcut-adapters.js` (adaptadores dentro de los motores nativos) y `src/stages/src/lib/actions.ts` (portapapeles de capas). Pruebas: `tests/shortcuts-and-tools.spec.js` y `src/stages/tests/layer-clipboard.test.ts`.
