@@ -41,7 +41,7 @@ for (const viewport of [
         );
         const bar = await h.locator(".topbar").boundingBox(),
           project = await h.locator(".funklab-project-controls").boundingBox(),
-          heading = await h.locator(".workspace-heading:visible").boundingBox();
+          heading = await h.locator(".notes-modebar").boundingBox();
         expect(project.y + project.height).toBeLessThanOrEqual(
           bar.y + bar.height + 1,
         );

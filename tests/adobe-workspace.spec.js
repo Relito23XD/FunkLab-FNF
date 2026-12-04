@@ -9,6 +9,7 @@ async function open(page, key) {
 }
 for (const [width, height] of [
   [1366, 768],
+  [844, 390],
   [375, 667],
   [390, 844],
 ])

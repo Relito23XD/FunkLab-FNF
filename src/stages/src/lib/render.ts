@@ -1,4 +1,4 @@
-import type { AssetMeta, Behavior, CharacterSlot, CharKey, CustomChar, Layer, PerfMode, Project, ShaderFx, SparrowFrame } from '../types';
+import type { AssetMeta, CharacterSlot, CharKey, CustomChar, Layer, PerfMode, Project, ShaderFx, SparrowFrame } from '../types';
 import { BLEND_OPTIONS, CHAR_INFO, GAME_H, GAME_W } from './defaults';
 import { alphaAt, getRuntime, getTinted, type RuntimeAsset } from './runtime';
 import { resolveAnim } from './sparrow';
@@ -129,7 +129,6 @@ interface SceneIndex {
   scary: Layer[];
   lit: Layer[];
   pass: Layer[];
-  rain: Behavior | undefined;
   customIds: Set<string>;
 }
 const sceneIndexes = new WeakMap<Project, SceneIndex>();
@@ -137,12 +136,11 @@ let activeSceneIndex: SceneIndex | undefined;
 function sceneIndex(project: Project): SceneIndex {
   let index = sceneIndexes.get(project);
   if (!index) {
-    index = { scary: [], lit: [], pass: [], rain: undefined, customIds: new Set() };
+    index = { scary: [], lit: [], pass: [], customIds: new Set() };
     for (const layer of project.layers) {
       if (layer.behaviors.some((b) => b.enabled && b.type === 'lightning' && b.scare)) index.scary.push(layer);
       if (layer.behaviors.some((b) => b.enabled && b.type === 'lightning' && b.litChars)) index.lit.push(layer);
       if (layer.behaviors.some((b) => b.enabled && b.type === 'passBy' && b.gfHair)) index.pass.push(layer);
-      index.rain ??= layer.behaviors.find((b) => b.enabled && b.type === 'rain');
       for (const behavior of layer.behaviors) if (behavior.type === 'custom' && behavior.enabled) index.customIds.add(behavior.id);
     }
     for (const slot of characterSlots(project)) if (characterSetup(project, slot)?.customCode?.trim()) index.customIds.add('char_' + slot);
@@ -160,7 +158,6 @@ interface SceneEffects {
   litOn: boolean;
   scare: number | null;
   pass: ReturnType<typeof passByGfAnim>;
-  rain: SceneIndex['rain'];
 }
 
 const assetIndexes = new WeakMap<AssetMeta[], { length: number; layers: Map<string, AssetMeta>; masks: Map<string, AssetMeta> }>();
@@ -512,17 +509,7 @@ function charDrawable(layer: Layer, o: SceneOpts, beatLen: number, effects: Scen
   }
   // shader propio (.frag) sobre el personaje (se salta en lowQuality y si hay shader Erect)
   if (!ghost && setup.customFrag && setup.customFrag.trim() && !o.lowQuality) base.frag = { code: setup.customFrag, time: o.playing ? Math.max(0, o.time) : 0 };
-  // lluvia del escenario: si el rain.frag está activo en alguna capa, también llueve sobre los
-  // personajes (BF, GF y oponente) para que el efecto quede por encima de todo, como el de Lluvia
-  if (!ghost) {
-    const rb = effects.rain;
-    if (rb)
-      base.rain = {
-        scale: Math.max(0.001, rb.rainScale),
-        intensity: Math.max(0, Math.min(1, rb.rainIntensity)),
-        time: o.playing ? 1 + Math.max(0, o.time) : 1,
-      };
-  }
+  // Rain belongs to its owning layer; never inherit it from the scene.
   base.fx = ghost ? null : setup.shader ?? null;
   base.shadeTint = ghost ? null : normTint(tintHex);
   const mp = base.fx && base.fx.useMask ? base.fx.maskPath : '';
@@ -574,7 +561,6 @@ export function buildDrawables(o: SceneOpts): Drawable[] {
     lit: o.playing && !o.lowQuality && index.lit.length ? litFlash({ ...o.project, layers: index.lit }, o.time, beatLen) : null,
     scare: o.playing && index.scary.length ? lastScare(index.scary, o.time, beatLen) : null,
     pass: o.playing && index.pass.length ? passByGfAnim({ ...o.project, layers: index.pass }, o.time, beatLen) : null,
-    rain: index.rain,
   };
   for (const layer of o.project.layers) {
     if (layer.hidden) continue;

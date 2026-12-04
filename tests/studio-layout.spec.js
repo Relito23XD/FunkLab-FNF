@@ -54,7 +54,7 @@ test("new editor composition separates the project strip, list, canvas and inspe
   const n = await editor(page, "notes");
   const lib = await n.locator(".library").boundingBox(),
     props = await n.locator(".inspector").boundingBox();
-  expect(props.x - (lib.x + lib.width)).toBeGreaterThanOrEqual(8);
+  expect(props.x - (lib.x + lib.width)).toBeGreaterThanOrEqual(6);
   await expect(n.locator(".library")).toHaveCSS("border-radius", "5px");
 });
 test("Stages layer names use the recovered label width; actions remain keyboard reachable", async ({

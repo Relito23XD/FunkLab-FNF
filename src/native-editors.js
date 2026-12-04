@@ -31,6 +31,7 @@
     };
     if (root.host.dataset.editor === "notes") {
       await loadStyle("./src/notes-workspace.css");
+      await loadStyle("./src/workspace-polish.css");
       await loadStyle("./src/scrollbars.css");
       return;
     }
@@ -63,6 +64,7 @@
     });
     root.append(adobe);
     await finished;
+    await loadStyle("./src/workspace-polish.css");
     await loadStyle("./src/scrollbars.css");
   }
   const loading = new Map();
@@ -304,7 +306,9 @@
             ])
               button.addEventListener(type, () => dispatch("keyup"));
           });
-          root.querySelector(".play-controls")?.after(touchKeys);
+          root
+            .querySelector("[data-panel=play] .panel-content")
+            ?.append(touchKeys);
         }
         if (key === "sprites") {
           const empty = root.querySelector("#gridEmpty");

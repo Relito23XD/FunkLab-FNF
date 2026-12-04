@@ -1292,3 +1292,882 @@ th:first-child {
     display: block;
   }
 }
+
+/* Viewer-first desk: one real preview, a compact filmstrip, no duplicate viewer. */
+:host {
+  font-size: 14px;
+}
+.native-body {
+  gap: 6px;
+}
+.notes-modebar {
+  min-height: 34px;
+}
+.notes-state-rail {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 6px;
+  gap: 6px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  border: 0;
+  background: transparent;
+}
+.notes-state-rail > h2 {
+  display: none;
+}
+.notes-state-list {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  gap: 4px;
+}
+.notes-state-button {
+  flex: 1;
+  min-height: 36px;
+  text-align: center;
+  padding: 5px;
+  font-size: 12px;
+}
+.notes-state-button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px #dce0e8;
+}
+.notes-row-tools {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 112px;
+}
+.rowhead h3 {
+  display: none;
+}
+.row-size summary {
+  font-size: 12px;
+}
+.rowsize {
+  top: 100%;
+  bottom: auto;
+  left: auto;
+  right: 0;
+}
+.edit-layout {
+  grid-template-columns: minmax(0, 1fr) 285px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px;
+}
+.library {
+  grid-column: 1;
+  grid-row: 2;
+  overflow: hidden;
+}
+.inspector {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.panel-title {
+  font-size: 14px;
+}
+.notes-canvas-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px;
+  gap: 6px;
+}
+.notes-preview-label {
+  flex: none;
+  font-size: 12px;
+}
+.notes-preview-background {
+  font-size: 12px;
+}
+.inspector-preview {
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+}
+.inspector-preview-footer {
+  min-height: 26px;
+  font-size: 12px;
+}
+#previewSplash {
+  font-size: 12px;
+}
+.matrix-wrap {
+  flex: none;
+  height: 134px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+.matrix {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 6px;
+}
+.lanehead {
+  padding: 4px 6px;
+  min-height: 26px;
+}
+.lanehead h3 {
+  font-size: 12px;
+}
+.palette-menu summary {
+  font-size: 11px;
+}
+.palette {
+  top: auto;
+  bottom: 100%;
+}
+.thumb {
+  padding: 3px;
+}
+.thumb canvas {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+}
+.badge-row {
+  display: none;
+}
+.inspector-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+.selection-label {
+  font-size: 12px;
+}
+.selection-heading h2 {
+  font-size: 21px;
+}
+.slot-controls {
+  gap: 12px;
+}
+.slot-controls label,
+.slot-controls .prop-label {
+  font-size: 13px;
+}
+.slot-controls input,
+.slot-controls select,
+.slot-controls button {
+  font-size: 13px;
+  min-height: 34px;
+}
+.ingame {
+  font-size: 12px;
+}
+.inspector-hint {
+  display: none;
+}
+.statusbar {
+  display: none;
+}
+.splash-frame {
+  height: 56px;
+}
+.notes-timeline-dock {
+  flex: none;
+}
+[data-panel="play"] .panel-content {
+  display: grid;
+  grid-template-columns: 215px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 8px;
+}
+.notes-test-config {
+  grid-column: 1;
+  grid-row: 1/-1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 10px;
+  background: #24252a;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  min-height: 0;
+}
+.notes-test-config h2 {
+  font-size: 18px;
+}
+.notes-test-config fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.notes-test-config legend {
+  color: #b5b9c3;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.notes-test-config fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+.notes-test-config .notes-test-lanes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.notes-test-lanes label {
+  position: relative;
+}
+.notes-test-lanes input {
+  position: absolute;
+  opacity: 0;
+}
+.notes-test-lanes span {
+  width: 100%;
+  text-align: center;
+  border: 1px solid #535761;
+  border-radius: 4px;
+  padding: 7px;
+  font: 20px sans-serif;
+  color: #8a8f9b;
+}
+.notes-test-lanes input:checked + span {
+  background: #d7dae0;
+  color: #202126;
+  border-color: #e5e7ec;
+}
+.notes-test-lanes input:focus-visible + span {
+  outline: 2px solid #ddd;
+}
+.notes-test-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+}
+.notes-test-config .play-controls {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+#score {
+  grid-column: 2;
+  justify-self: end;
+  font-size: 12px;
+}
+.play-surface {
+  grid-column: 2;
+  grid-row: 2;
+  background: #1b1c20;
+  min-height: 0;
+}
+.touch-note-keys {
+  grid-column: 2;
+  grid-row: 3;
+}
+@media (max-width: 1100px) {
+  .edit-layout {
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+  .notes-state-button {
+    font-size: 11px;
+  }
+  .notes-row-tools {
+    width: 90px;
+  }
+}
+@media (max-width: 760px) {
+  .notes-modebar {
+    min-height: 32px;
+  }
+  .edit-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .notes-state-rail {
+    grid-column: 1;
+    grid-row: 1;
+    display: block;
+    padding: 0;
+  }
+  .notes-state-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .notes-state-button {
+    font-size: 12px;
+    min-height: 30px;
+  }
+  .notes-row-tools {
+    width: auto;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .row-size summary {
+    font-size: 11px;
+  }
+  .library {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .panel-bar {
+    min-height: 30px;
+    padding: 4px 6px;
+  }
+  .panel-title {
+    font-size: 12px;
+  }
+  .matrix-settings summary {
+    font-size: 10px;
+  }
+  .notes-canvas-stage {
+    padding: 6px;
+    gap: 4px;
+  }
+  .matrix-wrap {
+    height: 94px;
+    padding: 5px;
+  }
+  .lanehead {
+    min-height: 24px;
+    padding: 2px 4px;
+  }
+  .lanehead h3 {
+    font-size: 11px;
+  }
+  .lanehead h3 i {
+    display: none;
+  }
+  .palette-menu summary {
+    font-size: 0;
+  }
+  .palette-menu summary::after {
+    content: "RGB";
+    font-size: 9px;
+  }
+  .notes-preview-label {
+    font-size: 11px;
+  }
+  .notes-preview-background {
+    font-size: 11px;
+  }
+  .inspector {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .inspector-body {
+    display: flex;
+    padding: 8px;
+    gap: 8px;
+  }
+  .selection-heading h2 {
+    font-size: 18px;
+  }
+  .slot-controls {
+    gap: 7px;
+  }
+  .slot-controls input,
+  .slot-controls select,
+  .slot-controls button {
+    min-height: 30px;
+  }
+  :host([data-mobile-panel="right"]) .edit-layout {
+    grid-template-columns: 100px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  :host([data-mobile-panel="right"]) .library {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  :host([data-mobile-panel="right"]) .library > .panel-bar,
+  :host([data-mobile-panel="right"]) .matrix-wrap,
+  :host([data-mobile-panel="right"]) .notes-timeline-dock {
+    display: none;
+  }
+  :host([data-mobile-panel="right"]) .notes-preview-label {
+    font-size: 0;
+  }
+  :host([data-mobile-panel="right"]) .notes-preview-background {
+    padding: 2px;
+    font-size: 10px;
+  }
+  :host([data-mobile-panel="right"]) .inspector {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  :host([data-mobile-panel="right"]) .inspector .tag {
+    display: none;
+  }
+  .inspector-preview-footer {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #previewSplash {
+    font-size: 10px;
+  }
+  .notes-timeline-toggle {
+    min-height: 28px;
+    margin: 3px;
+  }
+  [data-panel="play"] .panel-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 5px;
+    padding: 5px;
+  }
+  .notes-test-config {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 8px;
+    padding: 6px;
+  }
+  .notes-test-config h2 {
+    display: none;
+  }
+  .notes-test-config legend {
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+  .notes-test-config fieldset {
+    gap: 3px;
+  }
+  .notes-test-config fieldset label {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .notes-test-config .notes-test-lanes {
+    align-content: start;
+    gap: 3px;
+  }
+  .notes-test-lanes span {
+    padding: 4px;
+    font-size: 16px;
+  }
+  .notes-test-config .play-controls {
+    grid-column: 1/-1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+  }
+  .notes-test-config .play-controls button {
+    min-height: 28px;
+    font-size: 11px;
+  }
+  .notes-test-config .check {
+    font-size: 11px;
+  }
+  .notes-test-slider {
+    font-size: 11px;
+    gap: 0;
+  }
+  .notes-test-slider input {
+    padding: 0;
+    min-height: 20px;
+    width: 100%;
+  }
+  .play-surface {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  #score {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    z-index: 2;
+    font-size: 10px;
+  }
+  [data-panel="play"] .panel-content {
+    position: relative;
+  }
+  .touch-note-keys {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+@media (max-width: 760px) and (max-height: 710px) {
+  .inspector-body {
+    gap: 5px;
+    padding: 6px;
+  }
+  .slot-controls {
+    gap: 5px;
+  }
+  .slot-controls label,
+  .slot-controls .prop-label {
+    font-size: 11px;
+  }
+  .slot-controls .btns {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .slot-controls .btns button {
+    flex-basis: auto;
+  }
+  .selection-label {
+    font-size: 10px;
+  }
+  .selection-heading h2 {
+    font-size: 16px;
+  }
+  .ingame {
+    font-size: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .lanehead h3 {
+    font-size: 0 !important;
+  }
+  .lanehead h3 i {
+    display: inline;
+    font-size: 17px !important;
+  }
+  .palette-menu summary {
+    font-size: 0 !important;
+    list-style: none;
+  }
+  .palette-menu summary::marker,
+  .palette-menu summary::-webkit-details-marker {
+    display: none;
+    content: "";
+  }
+  .palette-menu summary::after {
+    font-size: 10px;
+  }
+}
+.notes-play-transport {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.notes-test-toggle {
+  display: none;
+}
+#score {
+  grid-column: 2;
+  grid-row: 1;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  [data-panel="play"] .panel-content {
+    grid-template-rows: 34px minmax(0, 1fr) 36px;
+  }
+  .notes-play-transport {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: flex-end;
+    padding-left: 142px;
+  }
+  .notes-play-transport button {
+    font-size: 11px !important;
+    padding: 4px 6px;
+    min-height: 30px;
+  }
+  .notes-test-toggle {
+    display: block;
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    z-index: 4;
+    min-height: 30px;
+    padding: 4px 6px;
+    font-size: 11px !important;
+  }
+  .notes-test-config {
+    display: none;
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    top: 42px;
+    z-index: 5;
+    background: #30323b;
+    border-color: #737884;
+    box-shadow: 0 8px 24px #0008;
+    padding: 10px;
+  }
+  .notes-test-config.is-open {
+    display: grid;
+  }
+  #score {
+    display: none;
+  }
+  .touch-note-keys button {
+    min-height: 34px;
+  }
+}
+/* Short laptop/landscape windows keep both the viewer and the real controls. */
+@media (min-width: 761px) and (max-height: 500px) {
+  .notes-brand,
+  .notes-state-rail h2 {
+    display: none;
+  }
+  .edit-layout {
+    grid-template-columns: minmax(0, 1fr) 370px;
+    gap: 5px;
+  }
+  .notes-state-rail {
+    grid-column: 1/-1;
+    padding: 0;
+  }
+  .notes-state-button {
+    min-height: 28px;
+    font-size: 10px !important;
+  }
+  .inspector {
+    grid-row: 2;
+  }
+  .notes-row-tools {
+    width: 100px;
+  }
+  .matrix-wrap {
+    height: 72px;
+    padding: 4px;
+  }
+  .lanehead {
+    min-height: 22px;
+    padding: 2px 4px;
+  }
+  .lanehead h3 {
+    font-size: 0 !important;
+  }
+  .lanehead h3 i {
+    font-size: 14px !important;
+  }
+  .palette-menu summary {
+    font-size: 10px !important;
+  }
+  .notes-canvas-stage {
+    padding: 4px;
+    gap: 3px;
+  }
+  .notes-preview-label {
+    font-size: 0;
+    height: 23px;
+  }
+  .notes-preview-background {
+    font-size: 10px !important;
+    min-height: 22px;
+  }
+  .inspector-preview-footer {
+    min-height: 18px;
+    font-size: 10px;
+  }
+  .panel-bar {
+    min-height: 28px;
+    padding: 4px 6px;
+  }
+  .inspector-body {
+    padding: 6px;
+    gap: 5px;
+  }
+  .selection-heading h2 {
+    font-size: 16px;
+  }
+  .selection-label {
+    font-size: 10px;
+  }
+  .slot-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .slot-controls .upload {
+    grid-column: 1/-1;
+  }
+  .slot-controls .dimension-controls {
+    grid-column: 1;
+    grid-row: 2/4;
+    padding: 4px;
+  }
+  .slot-controls .mode {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .slot-controls .btns {
+    grid-column: 2;
+    grid-row: 3;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .slot-controls label,
+  .slot-controls .prop-label,
+  .slot-controls .ingame {
+    font-size: 10px;
+  }
+  .slot-controls :is(input, select, button) {
+    min-height: 25px;
+    font-size: 11px !important;
+    padding: 3px;
+  }
+  [data-panel="play"] .panel-content {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 30px minmax(0, 1fr);
+    gap: 4px;
+    padding: 5px;
+  }
+  .notes-play-transport {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: flex-end;
+    padding-right: 180px;
+  }
+  .notes-play-transport button {
+    min-height: 27px;
+    font-size: 12px !important;
+    padding: 3px 8px;
+  }
+  .notes-test-toggle {
+    display: block;
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    z-index: 4;
+    min-height: 27px;
+    font-size: 12px !important;
+    padding: 3px 8px;
+  }
+  .notes-test-config {
+    display: none;
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    top: 39px;
+    z-index: 5;
+    background: #30323b;
+    box-shadow: 0 8px 24px #0008;
+    padding: 8px;
+    gap: 8px;
+  }
+  .notes-test-config.is-open {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .notes-test-config h2 {
+    display: none;
+  }
+  .notes-test-config .play-controls {
+    grid-column: 1/-1;
+    flex-direction: row;
+  }
+  .notes-test-config legend,
+  .notes-test-config fieldset label {
+    font-size: 12px;
+  }
+  .notes-test-slider input {
+    width: 100%;
+  }
+  #score {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .play-surface {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+@media (min-width: 761px) and (max-height: 500px) {
+  .selection-heading {
+    display: none;
+  }
+  .slot-controls .ingame {
+    display: none;
+  }
+  .slot-controls .dimension-controls {
+    align-self: start;
+  }
+}
+@media (min-width: 761px) and (max-height: 500px) {
+  .notes-timeline-toggle {
+    display: block;
+    width: calc(100% - 6px);
+    margin: 3px;
+    min-height: 23px;
+    padding: 2px 4px;
+    font-size: 10px !important;
+  }
+  .notes-timeline-dock > .splash-timeline {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    border: 1px solid #636773;
+    background: #30323a;
+    border-radius: 5px;
+  }
+  .notes-timeline-dock.is-open > .splash-timeline {
+    display: block;
+  }
+}
+@media (min-width: 761px) and (max-height: 500px) {
+  .workpanel > .panel-bar {
+    display: none;
+  }
+  .workspace-heading {
+    min-height: 30px;
+  }
+  .workspace-heading h1 {
+    font-size: 16px;
+  }
+  .atlas-tools :is(button, select) {
+    font-size: 11px !important;
+    min-height: 26px;
+    padding: 3px 5px;
+  }
+  .panel-content {
+    padding: 5px;
+    gap: 3px;
+  }
+  th,
+  td {
+    padding: 1px 3px;
+    font-size: 10px;
+  }
+  .notes-pages button {
+    min-height: 22px;
+    padding: 2px 5px;
+    font-size: 11px !important;
+  }
+  .coordinates summary {
+    padding: 2px;
+  }
+  .guide li {
+    padding: 2px;
+    font-size: 13px;
+  }
+  .guide li p {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+}
+@media (max-width: 760px) {
+  #score {
+    display: block;
+    left: 12px;
+    right: auto;
+    top: auto;
+    bottom: 55px;
+    font-size: 10px;
+    background: #202126d9;
+  }
+}
+@media (max-width: 760px) {
+  #score {
+    grid-area: auto;
+    max-width: calc(100% - 24px);
+  }
+}

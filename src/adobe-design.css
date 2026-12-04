@@ -875,10 +875,10 @@
   color: #ededf1;
 }
 .music-dock #music-volume {
-  accent-color: #82ace8;
+  accent-color: #b8bbc2;
 }
 .music-dock #music-volume::-webkit-slider-thumb {
-  background: #82ace8 !important;
+  background: #d8dae0 !important;
 }
 :host :is(.workflow-hint strong, #gridEmpty strong) {
   font-family: "Tiny5 Duo", sans-serif !important;

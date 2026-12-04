@@ -38,7 +38,7 @@
     rail.setAttribute("aria-label", "Estados de las notas");
     rail.append(
       node("h2", "", "Piezas"),
-      node("p", "notes-muted", "Elige el estado que quieres editar."),
+
       node("div", "notes-state-list"),
       node("div", "notes-row-tools"),
     );
@@ -50,8 +50,8 @@
       "aria-label",
       "Cuatro direcciones de la pieza seleccionada",
     );
-    $(".matrix-footer").textContent =
-      "Selecciona una dirección para editar su imagen, tamaño y color.";
+    $(".matrix-footer").hidden = true;
+    $(".workspace-heading").hidden = true;
     $(".inspector .panel-title").textContent = "Propiedades de la pieza";
     const previewLabel = node("div", "notes-preview-label", "Vista previa");
     const background = node(
@@ -69,7 +69,44 @@
       background.setAttribute("aria-pressed", String(light));
     };
     previewLabel.append(background);
-    $(".inspector-preview").before(previewLabel);
+    const viewer = node("div", "notes-canvas-stage");
+    viewer.append(previewLabel, $(".inspector-preview"));
+    $(".library .panel-bar").after(viewer);
+    const config = node("aside", "notes-test-config");
+    config.setAttribute("aria-label", "Notas de prueba");
+    config.innerHTML = `<h2>Probar notas</h2><fieldset class="notes-test-lanes"><legend>Direcciones</legend>${["←", "↓", "↑", "→"].map((d, i) => `<label><input id="testLane${i}" type="checkbox" checked><span>${d}</span></label>`).join("")}</fieldset><fieldset><legend>Piezas</legend><label><input id="testTaps" type="checkbox" checked> Notas</label><label><input id="testHolds" type="checkbox" checked> Notas largas</label><label><input id="testSplashes" type="checkbox" checked> Splash</label></fieldset><label class="notes-test-slider"><span>Recorrido <output id="testTravelValue">2.5 s</output></span><input id="testTravel" aria-label="Duración del recorrido" type="range" min="1" max="5" step="0.25" value="2.5"></label><label class="notes-test-slider"><span>Separación <output id="testSpacingValue">0.55 s</output></span><input id="testSpacing" aria-label="Separación entre notas" type="range" min="0.2" max="1.5" step="0.05" value="0.55"></label>`;
+    for (const key of ["testTravel", "testSpacing"])
+      config.querySelector("#" + key).addEventListener("input", (event) => {
+        config.querySelector("#" + key + "Value").textContent =
+          Number(event.target.value) + " s";
+      });
+    config.append($(".play-controls"));
+    const transport = node("div", "notes-play-transport");
+    transport.append(
+      config.querySelector("#btnPlay"),
+      config.querySelector("#btnRestart"),
+    );
+    const settingsToggle = node(
+      "button",
+      "notes-test-toggle",
+      "Ajustes de prueba",
+    );
+    settingsToggle.type = "button";
+    settingsToggle.setAttribute("aria-expanded", "false");
+    settingsToggle.onclick = () =>
+      settingsToggle.setAttribute(
+        "aria-expanded",
+        String(config.classList.toggle("is-open")),
+      );
+    $("[data-panel=play] .panel-content").prepend(settingsToggle, transport);
+
+    $("[data-panel=play] .panel-content").prepend(config);
+    $("[data-panel=play] .workspace-heading").hidden = true;
+    $("[data-panel=play] .panel-bar").hidden = true;
+    const score = $("#score");
+    $(".play-surface").before(score);
+    $(".notes-mode-label").hidden = true;
+    $(".matrix-wrap").removeAttribute("tabindex");
   }
   function enhance(host, pages) {
     const root = host.shadowRoot,

@@ -1,6 +1,6 @@
 import { stageIsActive } from './workspace-host';
 import { memo, useEffect, useState, type ComponentType } from 'react';
-import { ChevronDown, ChevronUp, Clapperboard, Images, Layers, Loader2, PackageOpen, SlidersHorizontal, X } from 'lucide-react';
+import { Camera, Sparkles, Library, Play, ChevronDown, ChevronUp, Clapperboard, Images, Layers, Loader2, PackageOpen, SlidersHorizontal, X } from 'lucide-react';
 import { useEditor } from './store';
 import type { PanelId } from './types';
 import { loadState, saveState } from './lib/assets';
@@ -28,6 +28,10 @@ const PANELS: { id: PanelId; label: string; title: string; icon: ComponentType<{
   { id: 'props', label: 'Editar', title: 'Propiedades', icon: SlidersHorizontal },
   { id: 'stage', label: 'Escenario', title: 'Ajustes del escenario', icon: Clapperboard },
   { id: 'assets', label: 'Recursos', title: 'Imágenes y spritesheets', icon: Images },
+  { id: 'camera', label: 'Cámara', title: 'Cámara', icon: Camera },
+  { id: 'templates', label: 'Biblioteca', title: 'Escenarios y guardados', icon: Library },
+  { id: 'effects', label: 'Efectos', title: 'Efectos del escenario', icon: Sparkles },
+  { id: 'preview', label: 'Prueba', title: 'Vista previa y rendimiento', icon: Play },
   { id: 'export', label: 'Exportar', title: 'Exportar / Importar', icon: PackageOpen },
 ];
 
@@ -39,6 +43,8 @@ const PanelContent = memo(function PanelContent({ id }: { id: PanelId }) {
       return <PropertiesPanel />;
     case 'stage':
       return <StagePanel />;
+    case 'camera': case 'templates': case 'effects': case 'preview':
+      return <StagePanel view={id} />;
     case 'assets':
       return <AssetsPanel />;
     case 'export':
@@ -216,13 +222,17 @@ function MobileLayout() {
   return (
     <div className="studio-stage-mobile flex h-full flex-col overflow-hidden bg-[#0b0916] text-white">
       <StorageBanner />
+      <select className="studio-stage-panel-select" aria-label="Panel de Stages" value={panel ?? ''} onChange={e => set({ panel: (e.target.value || null) as PanelId | null })}>
+        <option value="">Lienzo</option>
+        {PANELS.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
+      </select>
       <div className="relative min-h-0 flex-1">
         <StageCanvas docked />
         <LoadingOverlay />
       </div>
       {/* los créditos no van en la hoja inferior: se abren a pantalla completa */}
       {panel && info && (
-        <section className={cn('pss-sheet fl-panel flex shrink-0 flex-col rounded-t-3xl border-t border-white/10 bg-[#110d22] shadow-[0_-12px_40px_rgba(0,0,0,0.5)]', full ? 'h-[76%]' : 'h-[47%]')}>
+        <section className={cn('pss-sheet fl-panel flex shrink-0 flex-col rounded-t-3xl border-t border-white/10 bg-[#110d22] shadow-[0_-12px_40px_rgba(0,0,0,0.5)]', full ? 'h-[68%]' : 'h-[47%]')}>
           <div className="flex items-center gap-2 px-3 pb-1 pt-1.5">
             <button className="flex flex-1 flex-col items-center" onClick={() => set({ sheetFull: !full })} aria-label="Expandir panel">
               <span className="mb-1 h-1 w-10 rounded-full bg-white/20" />
@@ -241,7 +251,7 @@ function MobileLayout() {
         </section>
       )}
       <nav className="fl-mobile-tabs flex shrink-0 border-t border-white/[0.07] bg-[#0f0c1e] pb-[env(safe-area-inset-bottom)]">
-        {PANELS.map((p) => {
+        {PANELS.filter(p => ['layers','props','stage','assets','export'].includes(p.id)).map((p) => {
           const Icon = p.icon;
           const active = panel === p.id;
           return (
@@ -267,7 +277,7 @@ function DesktopLayout() {
   const panel = useEditor((s) => s.panel);
   const name = useEditor((s) => s.project.settings.name);
   const [left, setLeft] = useState<'layers' | 'assets'>('layers');
-  const right: PanelId = panel === 'stage' || panel === 'export' || panel === 'props' ? panel : 'props';
+  const right: PanelId = panel && !['layers','assets'].includes(panel) ? panel : 'props';
   useEffect(() => {
     if (panel === 'layers' || panel === 'assets') setLeft(panel);
   }, [panel]);
@@ -282,13 +292,13 @@ function DesktopLayout() {
           <div><small>ESCENARIO</small><strong>{name || 'Sin título'}</strong></div>
         </div>
         <div className="studio-stage-navigation fl-panel-tabs flex gap-1 p-2">
-          {(['props', 'stage', 'export'] as PanelId[]).map((id) => (
+          {(['props', 'stage', 'camera', 'templates', 'effects', 'preview', 'export'] as PanelId[]).map((id) => (
             <button
               key={id}
               className={tabBtn(panel === id || right === id)}
               onClick={() => useEditor.setState({ panel: id })}
             >
-              {id === 'props' ? 'Propiedades' : id === 'stage' ? 'Escenario' : 'Exportar'}
+              {PANELS.find(p => p.id === id)?.label}
             </button>
           ))}
         </div>
@@ -318,7 +328,7 @@ function DesktopLayout() {
             <SlidersHorizontal size={18} />
             <div>
               <strong>Inspector</strong>
-              <span>{right === 'props' ? 'Tu selección' : right === 'stage' ? 'Configuración del escenario' : 'Archivos del proyecto'}</span>
+              <span>{right === 'props' ? 'Tu selección' : PANELS.find(p => p.id === right)?.title}</span>
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-6">

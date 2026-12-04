@@ -64,8 +64,8 @@ Hay un solo diseño por editor, sin selector sencilla/completa. Los grupos se ab
 
 - **Personajes:** listas separadas de Animaciones y Personajes. Elegir un personaje vuelve a sus animaciones. Cámara, ajustes de motor y referencia fantasma se consultan cuando hacen falta. Ctrl/Cmd+K enfoca la búsqueda del catálogo.
 - **Sprites:** Nombres/separación, interpretación Adobe e iconos son grupos plegables. Seleccionar, clonar y nombrar animaciones están en Organizar selección; FLA y Estructura XML están en Más herramientas. La exportación principal conserva el ZIP de PNG + XML.
-- **Notas:** interfaz reconstruida: selector de estado, cuatro tarjetas grandes (una por dirección) y propiedades con vista previa ampliada/fondo claro u oscuro. Los siete modos están a la vista en escritorio y en un desplegable móvil. Conserva dimensiones de pieza/fila, paletas RGB, carga de imágenes, fotogramas de splash, simulador táctil, atlas, guía y exportaciones. Los estados sustituyen la matriz apretada sin eliminar ninguna pieza; los listados largos se paginan, sin scroll interno.
-- **Stages:** posición/tamaño primero; scroll factor, cámara, apariencia, comportamientos vacíos, código y ajustes secundarios se despliegan desde sus títulos.
+- **Notas:** interfaz reconstruida: visor principal grande, tira inferior con las cuatro direcciones y propiedades separadas. El fondo del visor se puede cambiar entre claro y oscuro. Los siete modos están a la vista en escritorio y en un desplegable móvil. Conserva dimensiones de pieza/fila, paletas RGB, carga de imágenes, fotogramas de splash, simulador táctil, atlas, guía y exportaciones. Los estados sustituyen la matriz apretada sin eliminar ninguna pieza; los listados largos se paginan, sin scroll interno. Prueba tiene un recorrido más largo, selección de direcciones y filtros de notas/notas largas/splash, con recorrido y separación ajustables. En móvil los ajustes se despliegan sobre la pista para no restarle altura.
+- **Stages:** paneles independientes de edición, escenario, cámara, biblioteca de escenarios y guardados, efectos, vista previa/rendimiento y exportación. En móvil se eligen con el selector de paneles. La lluvia de una imagen no se propaga a los personajes; el Lua exportado conserva el mismo ámbito.
 
 `src/editor-workflow.js` y `src/notes-workspace.js` mueven los nodos originales, sin clonar controles ni reemplazar modelos. Los menús admiten Escape y cierre al pulsar fuera. Las pruebas usan los mismos desplegables que el usuario. `src/scrollbars.css` se carga al final de la página y de cada Shadow DOM, con grises también al pasar el puntero o arrastrar.
 
@@ -176,3 +176,7 @@ Licencias de fuentes: `public/fonts/`. Avisos de terceros conservados en los mot
 El botón Música está en la esquina superior derecha, tanto en Inicio como en los editores. Abre un panel con reproducir/pausar y volumen persistente. Solo usa `EditorMusic.mp3`, sin subir audio ni servicios externos. La pista se solicita únicamente al pulsar reproducir y continúa al cambiar de editor.
 
 La pantalla de créditos de Stages y el editor HUD se han retirado de la aplicación, del Inicio y del proceso de compilación. Se conservan los avisos de licencia y atribución de los recursos.
+
+### Legibilidad y controles
+
+`src/workspace-polish.css` amplía los controles y etiquetas, mejora los estados activos de Personajes y unifica también los deslizadores de rango (volumen, cámara, efectos) en gris. La música conserva el MP3 local y sus controles, con un panel visual renovado. `tests/workspace-refinements.spec.js` cubre el generador configurable, la pista móvil/escritorio, estados de botones, paneles de Stages y ámbito de lluvia en render/Lua.

@@ -21,7 +21,7 @@
       panel.className = "music-panel";
       panel.hidden = true;
       panel.setAttribute("aria-label", "Controles de música");
-      panel.innerHTML = `<button id="music-play" aria-label="Reproducir música" aria-pressed="false">${PLAY}</button><input id="music-volume" aria-label="Volumen de música" type="range" min="0" max="100" step="1" value="${initialVolume}"><output id="music-level" for="music-volume">${initialVolume}%</output><p id="music-status" role="status" hidden></p>`;
+      panel.innerHTML = `<div class="music-heading"><span class="music-disc" aria-hidden="true">♪</span><div class="music-track"><strong>Editor Music</strong><small>FunkLab · En bucle</small></div></div><button id="music-play" aria-label="Reproducir música" aria-pressed="false">${PLAY}</button><input id="music-volume" aria-label="Volumen de música" type="range" min="0" max="100" step="1" value="${initialVolume}"><output id="music-level" for="music-volume">${initialVolume}%</output><p id="music-status" role="status" hidden></p>`;
       const audio = document.createElement("audio");
       audio.id = "background-music";
       audio.loop = true;

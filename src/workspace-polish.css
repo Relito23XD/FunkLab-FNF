@@ -1,0 +1,217 @@
+/* Shared readability and control states; artwork and code syntax stay untouched. */
+:root,
+:host {
+  font-variation-settings:
+    "wdth" 90,
+    "wght" 350,
+    "BLED" 0,
+    "JITT" 0,
+    "ROND" 0;
+}
+:where(button, input, select, summary, textarea) {
+  font-size: 13px !important;
+}
+:where(
+  .prop-label,
+  .panel-heading,
+  .panel-head,
+  .right-head,
+  .fl-field-label,
+  .field > label
+) {
+  font-size: 12px !important;
+  line-height: 1.4;
+}
+[class*="text-[10px]"],
+[class*="text-[11px]"],
+[class*="text-[10.5px]"] {
+  font-size: 12px !important;
+}
+[class*="text-[12px]"] {
+  font-size: 13px !important;
+}
+:host([data-editor="character"]) button[aria-pressed="true"],
+:host([data-editor="character"])
+  button.active:not([aria-pressed="false"]):not(.character):not(.animation) {
+  background: #d0d3db !important;
+  color: #202126 !important;
+  border-color: #f0f1f5 !important;
+  box-shadow: inset 0 -3px #707785 !important;
+}
+:host([data-editor="character"]) button[aria-pressed="false"] {
+  border-color: #565963;
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: #b8bbc2 !important;
+}
+input[type="range"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 !important;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px !important;
+  background: #5e6169 !important;
+  border: 0 !important;
+  border-radius: 8px;
+  box-shadow: none !important;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 15px !important;
+  height: 15px !important;
+  margin-top: -5px !important;
+  border-radius: 50% !important;
+  background: #d8dae0 !important;
+  border: 2px solid #292b30 !important;
+  box-shadow: 0 1px 4px #0006 !important;
+}
+input[type="range"]::-moz-range-track {
+  height: 5px !important;
+  background: #5e6169 !important;
+  border: 0 !important;
+  border-radius: 8px;
+}
+input[type="range"]::-moz-range-progress {
+  background: #a6aab3 !important;
+  height: 5px;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #292b30 !important;
+  border-radius: 50%;
+  background: #d8dae0 !important;
+}
+input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"]:active::-webkit-slider-thumb {
+  background: #fff !important;
+}
+input[type="range"]:focus-visible {
+  outline: 2px solid #b8bbc2 !important;
+  outline-offset: 3px;
+}
+.studio-stage-navigation {
+  flex-wrap: wrap;
+}
+.studio-stage-navigation .fl-tab {
+  min-width: 70px;
+  padding: 6px 9px;
+}
+.studio-stage-project {
+  min-height: 54px;
+}
+.studio-stage-panel-select {
+  margin: 5px 8px;
+  min-height: 34px;
+  background: #2b2d34;
+  border: 1px solid #51545e;
+  border-radius: 5px;
+  padding: 5px 8px;
+}
+.fl-section {
+  border-radius: 6px !important;
+}
+.fl-section-heading {
+  background: #2a2c32;
+  border-bottom: 1px solid #40434c;
+  border-radius: 6px 6px 0 0;
+}
+.fl-section-heading > button {
+  min-height: 30px;
+}
+.music-dock .music-panel {
+  width: 286px;
+  padding: 15px;
+  gap: 13px;
+  background: linear-gradient(145deg, #34363e, #24262c);
+  border: 1px solid #60636e;
+  border-radius: 12px;
+  box-shadow:
+    0 16px 40px #0008,
+    inset 0 1px #ffffff0d;
+}
+.music-heading {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 11px;
+}
+.music-disc {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #676b76;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #363841 0 3px, #23252b 4px 5px);
+  font: 20px sans-serif;
+  color: #d9dbe3;
+}
+.music-track {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.music-track strong {
+  font-size: 16px;
+  color: #eff0f5;
+  font-weight: 400;
+}
+.music-track small {
+  font-size: 12px;
+  color: #aeb3c1;
+}
+#music-play {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+  border: 1px solid #a5a9b5;
+  border-radius: 50%;
+  background: #d6d9e1;
+  color: #24262c;
+}
+#music-play[aria-pressed="true"] {
+  background: #fff;
+}
+#music-toggle[data-playing="true"]::after {
+  background: #d2d6df;
+}
+#music-level {
+  font-size: 13px;
+  color: #d0d4df;
+}
+@media (max-width: 760px) {
+  .music-dock .music-panel {
+    right: -74px;
+  }
+  :where(button, input, select, summary, textarea) {
+    font-size: 12px !important;
+  }
+  .notes-state-button,
+  .notes-test-config label {
+    font-size: 12px !important;
+  }
+  .notes-test-lanes span {
+    font-size: 17px;
+  }
+}
+.simple-links button {
+  font-size: 14px !important;
+}
+.studio-home .tool-content p {
+  font-size: 13px !important;
+}
+:host([data-editor]:not([data-editor="notes"]))
+  :is(button, input, select, textarea, summary) {
+  font-size: 13px !important;
+}

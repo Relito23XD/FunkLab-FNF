@@ -111,6 +111,38 @@
       header.prepend(title);
     }
     if (key === "character") {
+      const toggles = [
+        "grid",
+        "bounds",
+        "cameraGuide",
+        "repeat",
+        "ghost",
+        "selectTool",
+        "handTool",
+      ];
+      const syncToggles = () => {
+        for (const id of toggles) {
+          const button = $("#" + id);
+          if (!button) continue;
+          const on =
+            id === "grid"
+              ? !$(".stage").classList.contains("no-grid")
+              : button.classList.contains("active");
+          button.setAttribute("aria-pressed", String(on));
+          const label = (button.dataset.stateLabel ||=
+            button.title ||
+            button.getAttribute("aria-label") ||
+            button.textContent.trim());
+          button.title = label + (on ? " · Activado" : " · Desactivado");
+        }
+      };
+      new MutationObserver(syncToggles).observe(r, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+      syncToggles();
       const left = $(".left-panel");
       host.dataset.characterList = "animations";
       for (const n of left.querySelectorAll(

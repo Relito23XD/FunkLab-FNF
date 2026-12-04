@@ -41,7 +41,7 @@ for (const url of ["/", "index.html", "dist/index.html"])
       const button = h.locator(buttonSelectors[key]).first();
       await expect(button).toHaveCSS("background-color", "rgb(52, 53, 60)");
       await expect(button).toHaveCSS("border-radius", "5px");
-      await expect(button).toHaveCSS("font-size", "12px");
+      await expect(button).toHaveCSS("font-size", "13px");
       await expect(button).toHaveCSS("font-family", /Tiny5 Duo/);
       await expect(h.locator(headers[key]).first()).toHaveCSS(
         "background-color",
@@ -66,11 +66,11 @@ test("active tabs and selected layers have the same neutral highlight", async ({
     const h = await open(page, key);
     await expect(h.locator(selector).first()).toHaveCSS(
       "background-color",
-      "rgb(59, 62, 71)",
+      key === "character" ? "rgb(208, 211, 219)" : "rgb(59, 62, 71)",
     );
     await expect(h.locator(selector).first()).toHaveCSS(
       "color",
-      "rgb(241, 242, 244)",
+      key === "character" ? "rgb(32, 33, 38)" : "rgb(241, 242, 244)",
     );
   }
 });

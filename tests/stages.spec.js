@@ -111,7 +111,7 @@ test("Erect badges stay light blue while the rest of Stages stays neutral", asyn
 }) => {
   await page.goto("/");
   const host = await openStages(page);
-  await host.getByRole("button", { name: "Escenario", exact: true }).click();
+  await host.getByRole("button", { name: "Biblioteca", exact: true }).click();
   const badges = host.locator(".pss-erect-badge");
   await expect(badges.first()).toBeAttached();
   const colors = await badges.evaluateAll((nodes) =>
