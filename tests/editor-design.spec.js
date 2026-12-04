@@ -40,17 +40,17 @@ for (const url of ["/", "index.html", "dist/index.html"])
         h.locator('link[href="./src/editor-theme.css"]'),
       ).toHaveCount(1);
       const button = h.locator(buttonSelectors[key]).first();
-      await expect(button).toHaveCSS("background-color", "rgb(53, 54, 59)");
-      await expect(button).toHaveCSS("border-radius", "7px");
+      await expect(button).toHaveCSS("background-color", "rgb(52, 53, 60)");
+      await expect(button).toHaveCSS("border-radius", "9px");
       await expect(button).toHaveCSS("font-size", "12px");
       await expect(button).toHaveCSS("font-family", /Tiny5 Duo/);
       await expect(h.locator(headers[key]).first()).toHaveCSS(
         "background-color",
-        "rgb(45, 46, 50)",
+        "rgb(36, 37, 42)",
       );
       await expect(h.locator(panels[key]).first()).toHaveCSS(
         "background-color",
-        "rgb(41, 42, 46)",
+        "rgb(39, 40, 46)",
       );
       expect((await h.boundingBox()).width).toBe(1440);
     }
@@ -68,11 +68,11 @@ test("active tabs and selected layers have the same neutral highlight", async ({
     const h = await open(page, key);
     await expect(h.locator(selector).first()).toHaveCSS(
       "background-color",
-      "rgb(68, 71, 78)",
+      "rgb(59, 62, 71)",
     );
     await expect(h.locator(selector).first()).toHaveCSS(
-      "border-color",
-      "rgb(114, 118, 128)",
+      "color",
+      key === "hud" ? "rgb(231, 231, 237)" : "rgb(241, 242, 244)",
     );
   }
 });
@@ -125,6 +125,6 @@ test("a failed shared stylesheet can be retried without leaving the editor blank
   await expect.poll(() => h.evaluate((e) => e.ready)).toBe(true);
   await expect(h.locator("[data-project-save]")).toHaveCSS(
     "border-radius",
-    "7px",
+    "9px",
   );
 });

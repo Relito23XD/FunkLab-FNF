@@ -36,7 +36,9 @@ for (const viewport of [
       ).toBe(true);
       if (key === "notes") {
         const main = await h.locator(".shell > main").boundingBox();
-        expect(main.width).toBeGreaterThan(viewport.width - 24);
+        expect(main.width).toBeGreaterThan(
+          viewport.width - (viewport.width <= 760 ? 14 : 26),
+        );
         const bar = await h.locator(".topbar").boundingBox(),
           project = await h.locator(".funklab-project-controls").boundingBox(),
           heading = await h.locator(".workspace-heading:visible").boundingBox();

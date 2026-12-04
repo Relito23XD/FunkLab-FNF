@@ -135,6 +135,14 @@ Los timelines con cambios de transformación o varias instancias se renderizan c
 
 Las pruebas incluyen el atlas PNG de DJ proporcionado por el usuario, sus 19 regiones y una reproducción compacta de su timeline de 14 fotogramas a 24 FPS. Se verifican ambos modos, la regeneración reversible, los tamaños de píxel, las matrices y el origen común de la exportación Sparrow. Un atlas sintético permite comprobar también el color y la transparencia de píxeles concretos. La elección del modo prerenderizado no sustituye la comparación con una reproducción de referencia del proyecto Animate original.
 
+## Diseño Studio
+
+Inicio utiliza una cabecera editorial y una galería asimétrica: Personajes ocupa la tarjeta principal y los otros cuatro editores se presentan con imagen y explicación. Sigue siendo informativo; la navegación superior abre los editores. Se conservan las ilustraciones originales.
+
+Los cinco espacios comparten una composición de tarjetas independientes: barra de proyecto, biblioteca o capas, lienzo amplio e inspector. Las superficies grises, listas, campos, pestañas y acciones principales usan la misma jerarquía visual. Las herramientas se mantienen en sus motores nativos, sin iframes ni filtros sobre los dibujos. La vista sencilla/completa sigue disponible sin descartar cambios.
+
+En pantallas estrechas los paneles se alternan mediante pestañas táctiles; el documento no se desplaza y las listas largas tienen scroll interno. Los estilos Studio se cargan también al abrir `index.html` o `dist/index.html` directamente. En Personajes, la entrada espera al atlas inicial para impedir que la carga sobrescriba una edición temprana.
+
 ## Desarrollo y publicación
 
 ```bash
@@ -167,7 +175,9 @@ Se verifican: inicio informativo, varias resoluciones sin scroll general, búsqu
 
 - `src/main.js`: inicio y navegación.
 - `src/native-editors.js`: contexto DOM, fuentes, recursos diferidos y sesiones.
-- `src/editor-theme.css`: diseño compartido de controles y paneles de los cinco editores.
+- `src/editor-theme.css`: base compartida de controles y paneles de los cinco editores.
+- `src/studio-design.css`: composición Studio de los cinco espacios y sus adaptaciones táctiles.
+- `src/studio-home.css`: cabecera y galería informativa de Inicio.
 - `src/editor-workflow.js`: agrupación por tareas y cambio entre vista sencilla/completa.
 - `src/project-file.js`: contenedor `.funklab`, serialización de recursos y validación de editor/versión.
 - `src/project-bridges.js`: adaptadores de proyecto dentro de los motores aislados de Notas y Sprites.

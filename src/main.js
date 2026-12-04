@@ -164,12 +164,12 @@ function card(t) {
       "Importa fotogramas o spritesheets; exporta PNG/XML, JSON o FLA.",
     ],
   }[t.id];
-  return `<article class="tool-card ${t.color}"><div class="card-art" role="img" aria-label="Vista del editor ${t.label}">${preview(t)}</div><div class="tool-content"><h3>${t.name}</h3><p>${info[0]}</p><p class="tool-detail">${info[1]}</p></div></article>`;
+  return `<article class="tool-card ${t.color}"><div class="card-art" role="img" aria-label="Vista del editor ${t.label}">${preview(t)}</div><div class="tool-content"><span class="studio-card-category">${t.tag}</span><h3>${t.name}</h3><p>${info[0]}</p><p class="tool-detail">${info[1]}</p></div></article>`;
 }
 function renderHome() {
   const main = document.querySelector("#main");
-  main.className = "dashboard";
-  main.innerHTML = `<section class="intro"><div class="intro-copy"><h1>Tu laboratorio<br>de FNF.</h1><p>Crea recursos para Friday Night Funkin’.<br>Abre cada editor desde el menú.</p><span class="home-note">Exporta tus archivos antes de cerrar.</span></div><div class="intro-art" aria-hidden="true"><img class="intro-gf" src="./public/fnf/gf.png" alt="" decoding="async"><img class="intro-bf" src="./public/fnf/bf.png" alt="" decoding="async"></div></section><section class="tools-section" aria-label="Qué puedes hacer en FunkLab"><div class="tool-grid">${tools.map(card).join("")}</div></section>`;
+  main.className = "dashboard studio-home";
+  main.innerHTML = `<section class="intro"><div class="intro-copy"><span class="studio-eyebrow">FUNKLAB · ESTUDIO CREATIVO</span><h1>De una idea<br>a tu próximo mod.</h1><p>Personajes, notas, escenarios y HUD.<br>Un mismo espacio para darles forma.</p><span class="home-note">Elige un editor arriba. Exporta tus archivos antes de cerrar.</span></div><div class="intro-art" aria-hidden="true"><img class="intro-gf" src="./public/fnf/gf.png" alt="" decoding="async"><img class="intro-bf" src="./public/fnf/bf.png" alt="" decoding="async"></div></section><section class="tools-section" aria-label="Qué puedes hacer en FunkLab"><div class="tool-grid">${tools.map(card).join("")}</div></section>`;
 }
 function setActiveTab(id) {
   document

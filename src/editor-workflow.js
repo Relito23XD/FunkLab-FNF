@@ -114,6 +114,13 @@
     const r = host.shadowRoot,
       $ = (s) => r.querySelector(s),
       key = host.dataset.editor;
+    if (["character", "sprites"].includes(key)) {
+      const header = $(key === "character" ? ".workspace-bar" : ".topbar");
+      const title = document.createElement("span");
+      title.className = "studio-tool-label";
+      title.textContent = key === "character" ? "Personajes" : "Sprites";
+      header.prepend(title);
+    }
     if (key === "character") {
       const left = $(".left-panel");
       host.dataset.characterList = "animations";

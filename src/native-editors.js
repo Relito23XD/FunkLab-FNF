@@ -27,6 +27,16 @@
     });
     root.append(link);
     await loaded;
+    const studio = document.createElement("link");
+    studio.rel = "stylesheet";
+    studio.href = "./src/studio-design.css";
+    const designed = new Promise((resolve, reject) => {
+      studio.onload = resolve;
+      studio.onerror = () =>
+        reject(new Error("No se pudo cargar el diseño del estudio."));
+    });
+    root.append(studio);
+    await designed;
   }
   const loading = new Map();
   function script(src) {
@@ -401,6 +411,10 @@
         let engineCode = spec.code;
         if (key === "character") {
           engineCode = engineCode
+            // The engine starts asynchronously. Keep the entry overlay in place
+            // until its first character is ready, rather than allowing edits
+            // that the initial syncProperties() would silently overwrite.
+            .replace("init();", "window.FunkLabCharacterReady=init();")
             .replace(
               "download(ch.id+'.slice',JSON.stringify(p))",
               "window.FunkLabProject.download('character',p,ch.id)",
@@ -444,6 +458,7 @@
           raf,
           cancelRaf,
         );
+        if (key === "character") await state.FunkLabCharacterReady;
         if (state.FunkLabProjectBridge) {
           const bar = document.createElement("div");
           bar.className = "funklab-project-controls";

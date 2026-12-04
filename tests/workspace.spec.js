@@ -128,7 +128,7 @@ for (const id of ["notes", "sprites", "character"]) {
       /Tiny5 Duo/,
     );
     await page.locator('[data-workspace-tab="home"]').click();
-    await expect(page.locator("h1")).toContainText("laboratorio");
+    await expect(page.locator("h1")).toContainText("próximo mod");
     await open(page, id);
     expect(await host.evaluate((el) => el.ready)).toBe(true);
     expect(errors).toEqual([]);

@@ -155,6 +155,7 @@ const LayerRow = memo(function LayerRow({ layer: l, di, n, zone, drag, setDrag }
                   )}
                 </div>
               </div>
+              <div className="studio-layer-actions">
               <button
                 className="flex h-9 w-8 items-center justify-center text-white/50 active:text-white"
                 title={l.hidden ? 'Mostrar en editor' : 'Ocultar en editor'}
@@ -186,6 +187,7 @@ const LayerRow = memo(function LayerRow({ layer: l, di, n, zone, drag, setDrag }
               >
                 <Pencil size={15} />
               </button>
+              </div>
             </div>
   );
 });
