@@ -233,7 +233,7 @@ function MobileLayout() {
       </div>
       {/* los créditos no van en la hoja inferior: se abren a pantalla completa */}
       {panel && info && panel !== 'credits' && (
-        <section className={cn('pss-sheet flex shrink-0 flex-col rounded-t-3xl border-t border-white/10 bg-[#110d22] shadow-[0_-12px_40px_rgba(0,0,0,0.5)]', full ? 'h-[76%]' : 'h-[47%]')}>
+        <section className={cn('pss-sheet fl-panel flex shrink-0 flex-col rounded-t-3xl border-t border-white/10 bg-[#110d22] shadow-[0_-12px_40px_rgba(0,0,0,0.5)]', full ? 'h-[76%]' : 'h-[47%]')}>
           <div className="flex items-center gap-2 px-3 pb-1 pt-1.5">
             <button className="flex flex-1 flex-col items-center" onClick={() => set({ sheetFull: !full })} aria-label="Expandir panel">
               <span className="mb-1 h-1 w-10 rounded-full bg-white/20" />
@@ -251,13 +251,14 @@ function MobileLayout() {
           </div>
         </section>
       )}
-      <nav className="flex shrink-0 border-t border-white/[0.07] bg-[#0f0c1e] pb-[env(safe-area-inset-bottom)]">
+      <nav className="fl-mobile-tabs flex shrink-0 border-t border-white/[0.07] bg-[#0f0c1e] pb-[env(safe-area-inset-bottom)]">
         {PANELS.map((p) => {
           const Icon = p.icon;
           const active = panel === p.id;
           return (
             <button
               key={p.id}
+              aria-pressed={active}
               onClick={() => set({ panel: active ? null : p.id })}
               className={cn('flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition', active ? 'text-fuchsia-300' : 'text-white/50')}
             >
@@ -281,13 +282,13 @@ function DesktopLayout() {
     if (panel === 'layers' || panel === 'assets') setLeft(panel);
   }, [panel]);
   const tabBtn = (active: boolean) =>
-    cn('flex-1 rounded-xl py-2 text-[12px] font-bold transition', active ? 'bg-violet-500/25 text-white' : 'text-white/50 hover:text-white/80');
+    cn('fl-tab flex-1 rounded-xl py-2 text-[12px] font-bold transition', active ? 'fl-selected bg-violet-500/25 text-white' : 'text-white/50 hover:text-white/80');
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[#0b0916] text-white">
       <StorageBanner />
       <div className="flex min-h-0 flex-1">
-        <aside className="flex w-[310px] shrink-0 flex-col border-r border-white/[0.07] bg-[#100c20]">
-          <div className="flex gap-1 p-2">
+        <aside className="fl-panel flex w-[310px] shrink-0 flex-col border-r border-white/[0.07] bg-[#100c20]">
+          <div className="fl-panel-tabs flex gap-1 p-2">
             <button className={tabBtn(left === 'layers')} onClick={() => setLeft('layers')}>
               Capas
             </button>
@@ -301,8 +302,8 @@ function DesktopLayout() {
           <StageCanvas />
           <LoadingOverlay />
         </main>
-        <aside className="flex w-[360px] shrink-0 flex-col border-l border-white/[0.07] bg-[#100c20]">
-          <div className="flex gap-1 p-2">
+        <aside className="fl-panel flex w-[360px] shrink-0 flex-col border-l border-white/[0.07] bg-[#100c20]">
+          <div className="fl-panel-tabs flex gap-1 p-2">
             {(['props', 'stage', 'export', 'credits'] as PanelId[]).map((id) => (
               <button
                 key={id}

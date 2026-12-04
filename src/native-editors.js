@@ -15,6 +15,19 @@
       return match;
     });
   }
+  // One final, chrome-only skin for all engines, including their Shadow DOMs.
+  async function editorTheme(root) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "./src/editor-theme.css";
+    const loaded = new Promise((resolve, reject) => {
+      link.onload = resolve;
+      link.onerror = () =>
+        reject(new Error("No se pudo cargar el diseño del editor."));
+    });
+    root.append(link);
+    await loaded;
+  }
   const loading = new Map();
   function script(src) {
     if (!loading.has(src))
@@ -101,6 +114,7 @@
           await (
             key === "stages" ? window.FunkLabStages : window.FunkLabHUD
           ).mount(this);
+          await editorTheme(root);
           this.ready = true;
           this.dispatchEvent(
             new CustomEvent("editor-ready", { bubbles: true }),
@@ -163,6 +177,7 @@
         theme.rel = "stylesheet";
         theme.href = "./src/ui-theme.css";
         root.replaceChildren(style, mobileStyle, theme, body);
+        await editorTheme(root);
         this.dataset.mobilePanel = "canvas";
         const mobileNav = document.createElement("nav");
         mobileNav.className = "mobile-editor-nav";

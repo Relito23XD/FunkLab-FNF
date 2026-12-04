@@ -837,7 +837,7 @@ function CanvasToolbar({ onFit }: { onFit: () => void }) {
   return (
     <>
       <div className="pointer-events-none absolute left-2 right-2 top-2 flex items-start justify-between gap-2">
-        <div className="pointer-events-auto flex max-w-[calc(100%-52px)] items-center gap-0.5 overflow-x-auto rounded-2xl border border-white/10 bg-[#120e24]/85 p-1 shadow-xl backdrop-blur">
+        <div className="fl-toolbar pointer-events-auto flex max-w-[calc(100%-52px)] items-center gap-0.5 overflow-x-auto rounded-2xl border border-white/10 bg-[#120e24]/85 p-1 shadow-xl backdrop-blur">
           <span className="hidden px-2 text-[10px] font-bold uppercase tracking-widest text-white/40 sm:block">Cámara</span>
           {opts.map((o) => (
             <button
@@ -854,7 +854,7 @@ function CanvasToolbar({ onFit }: { onFit: () => void }) {
           ))}
         </div>
         <div className="pointer-events-auto flex flex-col items-end gap-1.5">
-          <div className="flex flex-col gap-0.5 rounded-2xl border border-white/10 bg-[#120e24]/85 p-1 shadow-xl backdrop-blur sm:flex-row">
+          <div className="fl-toolbar flex flex-col gap-0.5 rounded-2xl border border-white/10 bg-[#120e24]/85 p-1 shadow-xl backdrop-blur sm:flex-row">
             {!gameView && (
               <>
                 <button title="Alejar" onClick={() => zoomBy(1 / 1.25)} className="flex h-8 w-8 items-center justify-center rounded-xl text-white/70 active:bg-white/10">

@@ -20,8 +20,8 @@ export function Section({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className={cn('rounded-2xl border border-white/[0.07] bg-white/[0.025]', className)}>
-      <div className="flex items-center gap-2 px-3 py-2.5">
+    <div className={cn('fl-section rounded-2xl border border-white/[0.07] bg-white/[0.025]', className)}>
+      <div className="fl-section-heading flex items-center gap-2 px-3 py-2.5">
         <button onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
           {icon && <span className="text-violet-300">{icon}</span>}
           <span className="truncate text-[13px] font-semibold tracking-wide text-white/90">{title}</span>
@@ -36,7 +36,7 @@ export function Section({
 
 export function Field({ label, children, hint, className }: { label?: ReactNode; children: ReactNode; hint?: ReactNode; className?: string }) {
   return (
-    <div className={cn('block', className)}>
+    <div className={cn('fl-field block', className)}>
       {label && <span className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-violet-200/60">{label}</span>}
       {children}
       {hint && <span className="mt-1 block text-[11px] leading-snug text-white/40">{hint}</span>}
@@ -90,7 +90,7 @@ export function NumberInput({
     else setText(fmt(value, precision));
   };
   return (
-    <div className={cn('flex h-10 items-stretch overflow-hidden rounded-xl border border-white/10 bg-black/30 focus-within:border-violet-400/60', className)}>
+    <div className={cn('fl-number flex h-10 items-stretch overflow-hidden rounded-xl border border-white/10 bg-black/30 focus-within:border-violet-400/60', className)}>
       {label && (
         <span
           className="flex cursor-ew-resize touch-none select-none items-center pl-2.5 pr-1 text-[11px] font-bold text-violet-300/80"
@@ -260,14 +260,15 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cn('flex rounded-xl border border-white/10 bg-black/30 p-0.5', className)}>
+    <div className={cn('fl-segmented flex rounded-xl border border-white/10 bg-black/30 p-0.5', className)}>
       {options.map((o) => (
         <button
           key={o.value}
+          aria-pressed={value === o.value}
           type="button"
           onClick={() => onChange(o.value)}
           className={cn(
-            'min-h-[34px] flex-1 rounded-[10px] px-2 text-[12px] font-semibold transition-colors',
+            'fl-tab min-h-[34px] flex-1 rounded-[10px] px-2 text-[12px] font-semibold transition-colors',
             value === o.value ? 'bg-violet-500/90 text-white shadow' : 'text-white/55 active:bg-white/10',
           )}
         >
@@ -338,7 +339,7 @@ export function TextInput({
 export function ColorInput({ value, onChange }: { value: string; onChange: (hex: string) => void }) {
   const hex = normHex(value);
   return (
-    <div className="flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-black/30 pl-1.5 pr-2">
+    <div className="fl-color flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-black/30 pl-1.5 pr-2">
       <span className="relative h-7 w-9 shrink-0 overflow-hidden rounded-lg border border-white/20" style={{ background: '#' + hex }}>
         <input type="color" value={'#' + hex} onChange={(e) => onChange(normHex(e.target.value))} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
       </span>
@@ -370,7 +371,8 @@ export function Btn({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold transition active:scale-[0.97] disabled:opacity-40',
+        'fl-button inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold transition active:scale-[0.97] disabled:opacity-40',
+        'fl-variant-' + variant,
         variant === 'primary' && 'bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-fuchsia-500/20',
         variant === 'ghost' && 'border border-white/10 bg-white/[0.04] text-white/85 active:bg-white/10',
         variant === 'soft' && 'bg-violet-500/15 text-violet-200 active:bg-violet-500/25',
@@ -403,10 +405,11 @@ export function IconBtn({
       type="button"
       title={title}
       aria-label={title}
+      aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition active:scale-95 disabled:opacity-30',
+        'fl-button fl-icon-button inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition active:scale-95 disabled:opacity-30',
         active ? 'bg-violet-500 text-white' : 'text-white/70 hover:bg-white/10 active:bg-white/15',
         className,
       )}

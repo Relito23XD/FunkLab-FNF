@@ -1,0 +1,339 @@
+/* Shared editor chrome. Never target canvas, artwork, swatches or code syntax.
+   Loaded last in every engine's Shadow DOM by native-editors.js. */
+:host {
+  --ed-base: #222326;
+  --ed-panel: #292a2e;
+  --ed-header: #2d2e32;
+  --ed-control: #35363b;
+  --ed-hover: #414248;
+  --ed-selected: #44474e;
+  --ed-line: #45464d;
+  --ed-text: #dedfe3;
+  --ed-muted: #a3a5af;
+  --ed-field: #222326;
+  --ed-radius: 5px;
+  --ed-control-height: 32px;
+  --ed-control-font: 12px;
+  --base: var(--ed-base);
+  --bg: var(--ed-base);
+  --bg2: var(--ed-panel);
+  --bg3: var(--ed-header);
+  --panel: var(--ed-panel);
+  --chrome: var(--ed-header);
+  --border: var(--ed-line);
+  --line: var(--ed-line);
+  --muted: var(--ed-muted);
+  --text: var(--ed-text);
+  color: var(--ed-text);
+  font-family: "Tiny5 Duo", sans-serif;
+}
+:host :is(.native-body, .hud-app) {
+  color: var(--ed-text);
+  background: var(--ed-base);
+  font-size: 12px;
+}
+/* Flat panel surfaces and the same separator treatment across the five engines. */
+:host
+  :is(
+    .left-panel,
+    .right-panel,
+    .left,
+    .right,
+    .panel,
+    .hud-layers,
+    .hud-properties,
+    .fl-panel,
+    .fl-section
+  ) {
+  background: var(--ed-panel);
+  border-color: var(--ed-line);
+  box-shadow: none;
+}
+:host :is(.panel, .fl-section) {
+  border-radius: var(--ed-radius);
+}
+:host
+  :is(
+    .workspace-bar,
+    .native-body > .topbar,
+    .toolbar,
+    .canvas-toolbar,
+    .panel-heading,
+    .panel-head,
+    .right-head,
+    .panel-bar,
+    .hud-toolbar,
+    .hud-canvas-tools,
+    .fl-panel-tabs,
+    .fl-toolbar
+  ) {
+  background: var(--ed-header);
+  color: var(--ed-text);
+  border-color: var(--ed-line);
+  box-shadow: none;
+}
+:host
+  :is(.panel-heading, .panel-head, .right-head, .panel-bar, .fl-panel-tabs) {
+  min-height: 36px;
+}
+:host
+  :is(
+    .panel-title,
+    .panel-heading,
+    .panel-head,
+    .right-head,
+    .fl-section-heading
+  ) {
+  font-size: 12px !important;
+  color: var(--ed-text);
+}
+:host .hud-toolbar {
+  min-height: 46px;
+  padding: 6px 10px;
+  gap: 10px;
+}
+:host .hud-toolbar strong {
+  font-size: 19px;
+}
+:host :is(.hud-layers h2, .hud-properties h2) {
+  font-size: 16px;
+}
+:host :is(.hud-properties h3, .props h3, .fl-section-heading) {
+  border-color: var(--ed-line);
+  color: var(--ed-muted);
+}
+:host :is(.statusbar, .hud-bottom, .native-body > footer) {
+  background: var(--ed-base);
+  border-color: var(--ed-line);
+  color: var(--ed-muted);
+  font-size: 10px;
+}
+/* Named control scopes exclude note cards, sprite frames, image layers and color swatches. */
+:host
+  :is(
+    .workspace-actions,
+    .topbar,
+    .toolbar,
+    .canvas-toolbar,
+    .funklab-project-controls,
+    .hud-actions,
+    .hud-canvas-tools,
+    .hud-groups,
+    .layer-tools,
+    .hud-reset-lines,
+    .hud-properties
+  )
+  button,
+:host :is(.btn, .full-button, .fl-button) {
+  background: var(--ed-control) !important;
+  border: 1px solid var(--ed-line) !important;
+  border-radius: var(--ed-radius) !important;
+  color: var(--ed-text) !important;
+  min-height: var(--ed-control-height);
+  padding: 5px 8px;
+  font-family: "Tiny5 Duo", sans-serif !important;
+  font-size: var(--ed-control-font) !important;
+  font-weight: 400;
+  box-shadow: none !important;
+  background-image: none !important;
+  transition:
+    background-color 120ms,
+    border-color 120ms;
+}
+:host
+  :is(
+    .workspace-actions,
+    .topbar,
+    .toolbar,
+    .canvas-toolbar,
+    .funklab-project-controls,
+    .hud-actions,
+    .hud-canvas-tools,
+    .hud-groups,
+    .layer-tools,
+    .hud-reset-lines,
+    .hud-properties
+  )
+  button:hover:not(:disabled),
+:host :is(.btn, .full-button, .fl-button):hover:not(:disabled) {
+  background: var(--ed-hover) !important;
+  border-color: #6c6f79 !important;
+}
+/* Export is consistently light gray. Apply code/shader keeps its intentional blue accent. */
+:host
+  :is(
+    .workspace-actions #export,
+    .actions .primary,
+    .toolbar .primary,
+    .fl-button.fl-variant-primary,
+    .hud-actions [data-action="zip"]
+  ) {
+  background: #cbd0d8 !important;
+  color: #22252b !important;
+  border-color: #d8dce3 !important;
+}
+:host :is(.danger, .fl-variant-danger, .hud-actions [data-action="reset-hud"]) {
+  color: #e1adb0 !important;
+}
+/* A single treatment for active tabs, list selections and mobile panel selection. */
+:host
+  :is(
+    .view-nav button,
+    .property-tabs button,
+    .fl-tab,
+    .mobile-editor-nav button,
+    .hud-mobile-nav button
+  ) {
+  background: var(--ed-panel) !important;
+  color: var(--ed-muted) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--ed-radius) !important;
+  font-family: "Tiny5 Duo", sans-serif !important;
+  font-size: var(--ed-control-font) !important;
+  box-shadow: none;
+}
+:host
+  :is(
+    .view-nav button[aria-current="page"],
+    .property-tabs button.active,
+    .fl-tab.fl-selected,
+    .fl-tab[aria-pressed="true"],
+    .mobile-editor-nav button[aria-pressed="true"],
+    .hud-mobile-nav button[aria-pressed="true"],
+    .fl-icon-button[aria-pressed="true"]
+  ) {
+  background: var(--ed-selected) !important;
+  color: #f1f2f4 !important;
+  border-color: #727680 !important;
+}
+:host :is(.character.selected, .anim-row.selected, .hud-layer.selected) {
+  background: var(--ed-selected);
+  color: var(--ed-text);
+  border-color: #727680;
+}
+:host .hud-layer {
+  border-radius: var(--ed-radius);
+  font-size: 12px;
+}
+:host
+  :is(
+    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(
+        [type="color"]
+      ):not([type="file"]):not([hidden]),
+    select
+  ):not(.cm-textfield) {
+  background: var(--ed-field) !important;
+  color: var(--ed-text) !important;
+  border: 1px solid var(--ed-line) !important;
+  border-radius: var(--ed-radius) !important;
+  font-size: var(--ed-control-font) !important;
+  min-height: var(--ed-control-height);
+}
+:host .fl-number,
+:host .fl-color,
+:host .fl-segmented {
+  background: var(--ed-field);
+  border-color: var(--ed-line);
+  border-radius: var(--ed-radius);
+}
+:host .fl-number {
+  height: var(--ed-control-height);
+}
+:host .fl-number input,
+:host .fl-color input:not([type="color"]) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  min-height: 0;
+}
+:host :is(.fl-number, .fl-color):focus-within {
+  outline: 1px solid var(--fl-accent);
+}
+:host .fl-section-heading {
+  padding: 8px 10px;
+}
+:host .fl-field > span:first-child {
+  color: var(--ed-muted);
+}
+:host .fl-toolbar {
+  border-radius: var(--ed-radius);
+}
+:host .fl-button {
+  min-height: var(--ed-control-height);
+}
+:host .fl-icon-button {
+  width: var(--ed-control-height);
+  height: var(--ed-control-height);
+  padding: 5px;
+}
+:host .fl-color {
+  border-radius: var(--ed-radius);
+}
+:host .fl-color > span:first-child {
+  border-radius: 3px;
+}
+/* Keep HUD/Stages code dialogs, syntax colors, Erect badges and canvas pixels untouched. */
+@media (max-width: 1100px) and (min-width: 761px) {
+  :host .topbar {
+    --ed-control-font: 10px;
+  }
+  :host .topbar button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 760px) {
+  :host {
+    --ed-control-height: 38px;
+    --ed-control-font: 13px;
+  }
+  :host :is(.view-nav button, .property-tabs button) {
+    font-size: 11px !important;
+  }
+  :host .hud-toolbar {
+    flex-wrap: wrap;
+  }
+  :host .fl-mobile-tabs {
+    background: var(--ed-header);
+  }
+  :host .fl-mobile-tabs > button {
+    color: var(--ed-muted);
+  }
+  :host .fl-mobile-tabs > button[aria-pressed="true"] {
+    color: var(--ed-text);
+    background: var(--ed-selected);
+  }
+  :host .fl-mobile-tabs > button[aria-pressed="true"] > span {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host button {
+    transition: none !important;
+  }
+}
+/* Compound fields receive one border, not a second box around their inner input. */
+:host :is(.search, .input-icon, .input-suffix, .number-field, .color-field) {
+  background: var(--ed-field);
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius);
+  min-height: var(--ed-control-height);
+}
+:host :is(.search, .input-icon, .input-suffix, .number-field) input {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  min-height: 0;
+}
+:host :is(.search, .input-icon, .input-suffix, .number-field):focus-within {
+  outline: 1px solid var(--fl-accent);
+}
+:host .fl-layer {
+  border-radius: var(--ed-radius);
+}
+:host .fl-layer.fl-selected {
+  background: var(--ed-selected);
+  border-color: #727680;
+}
+:host .fl-toolbar button {
+  border-radius: var(--ed-radius);
+}

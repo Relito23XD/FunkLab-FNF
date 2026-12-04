@@ -57,3 +57,7 @@ El motor CodeMirror vive en `lib/codeEditorRuntime.ts`, se compila por separado 
 ## Formato de proyecto unificado
 
 Guardar proyecto y descargar escenarios archivados usan ahora `.funklab`, con cabecera, versión y editor `stages` del contenedor común. El payload conserva los mismos datos, assets, biblioteca de personajes y categorías; se siguen leyendo `.psychstage` y JSON anteriores. Las exportaciones para el motor (JSON/Lua/ZIP) no se envuelven ni renombran.
+
+## Diseño compartido de FunkLab
+
+El host aplica `src/editor-theme.css` después del montaje, igual que en Personajes, Notas, Sprites y HUD. Las clases `fl-*` de componentes UI, paneles, listas y toolbars son puntos de estilo estables: no cambian callbacks, estado, orden de capas, dimensiones del proyecto ni exportación. Se unifican superficies, radios y controles manteniendo las muestras de color, el arte del lienzo y la excepción de badges Erect.

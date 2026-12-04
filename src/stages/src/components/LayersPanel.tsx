@@ -100,8 +100,8 @@ const LayerRow = memo(function LayerRow({ layer: l, di, n, zone, drag, setDrag }
             <div
               key={l.id}
               className={cn(
-                'absolute left-0 right-0 flex items-center gap-2 rounded-xl border px-1.5 transition-colors',
-                selected ? 'border-violet-400/60 bg-violet-500/15' : 'border-transparent bg-white/[0.03]',
+                'fl-layer absolute left-0 right-0 flex items-center gap-2 rounded-xl border px-1.5 transition-colors',
+                selected ? 'fl-selected border-violet-400/60 bg-violet-500/15' : 'border-transparent bg-white/[0.03]',
                 dragging && 'z-30 border-fuchsia-400/70 bg-[#2a1f4d] shadow-2xl',
                 (l.hidden || hiddenGf) && 'opacity-50',
               )}
