@@ -54,14 +54,6 @@
   outline: 2px solid var(--tool-accent) !important;
   outline-offset: 2px;
 }
-.studio-stage-navigation .studio-tool-select {
-  display: block !important;
-  width: 180px;
-  min-width: 140px;
-  margin: 0 !important;
-  flex-shrink: 1;
-  border-color: #627184 !important;
-}
 .studio-stage-navigation > button {
   padding-inline: 8px;
 }
@@ -126,13 +118,13 @@
   color: #bfc0c7;
   line-height: 1.5;
 }
-.studio-selection-tools {
+.studio-panel-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   margin-bottom: 12px;
 }
-.studio-selection-tools button {
+.studio-panel-options button {
   min-width: 0;
   padding: 7px 3px;
   border: 1px solid #45464b;
@@ -143,7 +135,7 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.studio-selection-tools button[aria-pressed="true"] {
+.studio-panel-options button[aria-pressed="true"] {
   color: #eef4ff;
   background: var(--tool-tint);
   border-color: #8fa9c9;
@@ -165,4 +157,25 @@
 }
 .tool-card .tool-content {
   border-top: 2px solid var(--card-accent, #c7a8e8) !important;
+}
+
+/* Center the main tools on the workspace, not against its right edge. */
+:host .studio-stage-project {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:12px;
+}
+:host .studio-stage-project .studio-stage-navigation {
+  grid-column:2;
+  justify-self:center;
+  justify-content:center;
+  flex-wrap:nowrap;
+}
+:host .studio-stage-document { overflow:hidden; }
+:host .studio-stage-navigation .fl-tab { min-width:0; padding-inline:11px; }
+.studio-panel-options { padding:4px 0 8px; border-bottom:1px solid #45464b; }
+.studio-panel-options button { min-height:34px; }
+@media(min-width:1024px) and (max-width:1199px) {
+  :host .studio-stage-navigation .fl-tab { padding-inline:7px; }
+  :host .studio-stage-project { gap:8px; }
 }

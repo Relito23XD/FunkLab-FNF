@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-import { decodeProject, notesView } from "./project-helpers.js";
+import { stageTool, decodeProject, notesView } from "./project-helpers.js";
 async function open(page, key, url = "/") {
   await page.goto(url);
   await page.locator(`[data-workspace-tab=${key}]`).click();
@@ -111,7 +111,7 @@ test("Stages exposes advanced sections without removing basic positioning or sha
 }) => {
   const h = await open(page, "stages");
   await h.getByRole("button", { name: "Rect", exact: true }).click();
-  await h.getByLabel("Panel de Stages").selectOption("object-camera");
+  await stageTool(h, "object-camera");
   const advanced = h
     .locator(".fl-section")
     .filter({ hasText: "Profundidad (scroll factor)" });
@@ -119,7 +119,7 @@ test("Stages exposes advanced sections without removing basic positioning or sha
     "aria-expanded",
     "true",
   );
-  await h.getByLabel("Panel de Stages").selectOption("props");
+  await stageTool(h, "props");
   await expect(
     h.getByRole("button", { name: "Posición y tamaño", exact: true }),
   ).toHaveAttribute("aria-expanded", "true");

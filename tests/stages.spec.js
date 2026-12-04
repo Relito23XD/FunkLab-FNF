@@ -1,4 +1,4 @@
-import { decodeProject, editorReady } from "./project-helpers.js";
+import { stageTool, decodeProject, editorReady } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -153,7 +153,7 @@ test("original stage editing, undo, project save/open and Psych ZIP export work 
     .getByRole("button", { name: "Exportar", exact: true })
     .first()
     .click();
-  await host.getByLabel("Panel de Stages").selectOption("import");
+  await stageTool(host, "import");
   const saveEvent = page.waitForEvent("download");
   await host
     .getByRole("button", { name: "Guardar proyecto", exact: true })
@@ -165,7 +165,7 @@ test("original stage editing, undo, project save/open and Psych ZIP export work 
   expect(project.format).toBe("psych-stage-studio");
   expect(project.project.settings.name).toBe("gray_stage");
   expect(project.project.layers.some((l) => l.kind === "square")).toBe(true);
-  await host.getByLabel("Panel de Stages").selectOption("export");
+  await stageTool(host, "export");
   const zipEvent = page.waitForEvent("download");
   await host
     .getByRole("button", { name: "Descargar ZIP (gray_stage)", exact: true })
@@ -186,7 +186,7 @@ test("original stage editing, undo, project save/open and Psych ZIP export work 
     .getByRole("button", { name: "Exportar", exact: true })
     .first()
     .click();
-  await host.getByLabel("Panel de Stages").selectOption("import");
+  await stageTool(host, "import");
   await host
     .locator('input[type=file][accept=".funklab,.json"]')
     .setInputFiles({
@@ -287,7 +287,7 @@ test.describe("Stages on Android-sized touch screens", () => {
         host.getByRole("button", { name: "Cerrar", exact: true }),
       ).toBeVisible();
     }
-    await host.getByLabel("Panel de Stages").selectOption("import");
+    await stageTool(host, "import");
     await expect(
       host.getByRole("button", { name: "Guardar proyecto", exact: true }),
     ).toBeAttached();
@@ -396,7 +396,7 @@ test.describe("HiDPI interaction", () => {
         .getByRole("button", { name: "Exportar", exact: true })
         .first()
         .click();
-      await host.getByLabel("Panel de Stages").selectOption("import");
+      await stageTool(host, "import");
       const event = page.waitForEvent("download");
       await host
         .getByRole("button", { name: "Guardar proyecto", exact: true })

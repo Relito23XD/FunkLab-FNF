@@ -52,7 +52,7 @@ const PANELS: { id: PanelId; label: string; title: string; icon: ComponentType<{
   { id: 'guide', label: 'Ayuda de exportación', title: 'Instalación y guía de exportación', icon: PackageOpen },
 ];
 
-const PanelContent = memo(function PanelContent({ id }: { id: PanelId }) {
+const ToolContent = memo(function ToolContent({ id }: { id: PanelId }) {
   switch (id) {
     case 'layers':
       return <LayersPanel />;
@@ -231,16 +231,33 @@ function StorageBanner() {
   );
 }
 
-const TOOL_GROUPS = [
-  {label:'Selección',ids:['props','appearance','object-camera','animations','behaviors','shaders','character-code']},
-  {label:'Escenario',ids:['stage','camera','events','effects','rain','preview','performance']},
-  {label:'Biblioteca',ids:['layers','assets','templates','saved']},
-  {label:'Archivos',ids:['import','export','generated','diagnostics','guide','reset']},
-];
-function ToolSelect({value}:{value:PanelId|null}) {
-  return <select className="studio-stage-panel-select studio-tool-select" aria-label="Panel de Stages" value={value??''} onChange={e=>useEditor.setState({panel:(e.target.value||null) as PanelId|null})}>
-    <option value="">Lienzo · Elegir herramienta</option>
-    {TOOL_GROUPS.map(g=><optgroup key={g.label} label={g.label}>{g.ids.map(id=><option key={id} value={id}>{PANELS.find(p=>p.id===id)?.title}</option>)}</optgroup>)}
+// Main panels stay stable; each exposes only its own options inside the inspector.
+const PANEL_OPTIONS: Partial<Record<PanelId, PanelId[]>> = {
+  props: ['props','appearance','object-camera','animations','behaviors','shaders','character-code'],
+  stage: ['stage','events','reset'],
+  camera: ['camera'],
+  templates: ['templates','saved'],
+  effects: ['effects','rain'],
+  preview: ['preview','performance'],
+  export: ['export','import','generated','diagnostics','guide'],
+};
+const MAIN_PANELS: PanelId[] = ['props','stage','camera','templates','effects','preview','export'];
+const panelOf = (id:PanelId):PanelId => MAIN_PANELS.find(parent=>PANEL_OPTIONS[parent]?.includes(id)) ?? id;
+const optionLabel = (id:PanelId) => ({props:'Transformar',stage:'Ajustes',templates:'Oficiales',effects:'Estilo',preview:'Reproducción',export:'Para el juego'} as Partial<Record<PanelId,string>>)[id] ?? PANELS.find(p=>p.id===id)?.label;
+function PanelContent({id}:{id:PanelId}) {
+  const parent=panelOf(id);
+  const options=PANEL_OPTIONS[parent]??[];
+  return <>
+    {options.length>1 && <nav className="studio-panel-options" aria-label="Opciones del panel">
+      {options.map(tool=><button key={tool} data-stage-tool={tool} aria-label={`Opción: ${optionLabel(tool)}`} aria-pressed={id===tool} onClick={()=>useEditor.setState({panel:tool})}>{optionLabel(tool)}</button>)}
+    </nav>}
+    <ToolContent key={id} id={id}/>
+  </>;
+}
+function PanelSelect({value}:{value:PanelId|null}) {
+  return <select className="studio-stage-panel-select" aria-label="Panel de Stages" value={value?panelOf(value):''} onChange={e=>useEditor.setState({panel:(e.target.value||null) as PanelId|null})}>
+    <option value="">Lienzo</option>
+    {PANELS.filter(p=>['layers','assets',...MAIN_PANELS].includes(p.id)).map(p=><option key={p.id} value={p.id}>{p.label}</option>)}
   </select>;
 }
 
@@ -252,7 +269,7 @@ function MobileLayout() {
   return (
     <div className="studio-stage-mobile flex h-full flex-col overflow-hidden bg-[#0b0916] text-white">
       <StorageBanner />
-      <ToolSelect value={panel} />
+      <PanelSelect value={panel} />
       <div className="relative min-h-0 flex-1">
         <StageCanvas docked />
         <LoadingOverlay />
@@ -280,7 +297,7 @@ function MobileLayout() {
       <nav className="fl-mobile-tabs flex shrink-0 border-t border-white/[0.07] bg-[#0f0c1e] pb-[env(safe-area-inset-bottom)]">
         {PANELS.filter(p => ['layers','props','stage','assets','export'].includes(p.id)).map((p) => {
           const Icon = p.icon;
-          const active = panel === p.id;
+          const active = panel != null && panelOf(panel) === p.id;
           return (
             <button
               key={p.id}
@@ -319,11 +336,11 @@ function DesktopLayout() {
           <div><small>ESCENARIO</small><strong>{name || 'Sin título'}</strong></div>
         </div>
         <div className="studio-stage-navigation fl-panel-tabs flex gap-1 p-2">
-          <ToolSelect value={right} />
-          {(['props', 'stage', 'camera', 'templates', 'effects', 'preview', 'export'] as PanelId[]).map((id) => (
+          {MAIN_PANELS.map((id) => (
             <button
               key={id}
-              className={tabBtn(panel === id || right === id)}
+              aria-pressed={panelOf(right) === id}
+              className={tabBtn(panelOf(right) === id)}
               onClick={() => useEditor.setState({ panel: id })}
             >
               {PANELS.find(p => p.id === id)?.label}

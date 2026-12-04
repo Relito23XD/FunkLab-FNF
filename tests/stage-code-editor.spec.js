@@ -1,4 +1,4 @@
-import { decodeProject, editorReady } from "./project-helpers.js";
+import { stageTool, decodeProject, editorReady } from "./project-helpers.js";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -41,7 +41,7 @@ async function character(host, mobile = false) {
     .filter({ hasText: "Boyfriend (jugador)" });
   if (!mobile) await row.hover();
   await row.getByTitle("Editar propiedades").click();
-  await host.getByLabel("Panel de Stages").selectOption("character-code");
+  await stageTool(host, "character-code");
 }
 async function edit(page, host, title, code) {
   await host
@@ -64,7 +64,7 @@ async function edit(page, host, title, code) {
   await expect(dialog).toHaveCount(0);
 }
 async function savedProject(page, host) {
-  await host.getByLabel("Panel de Stages").selectOption("import");
+  await stageTool(host, "import");
   const downloaded = page.waitForEvent("download");
   await host
     .getByRole("button", { name: "Guardar proyecto", exact: true })
@@ -99,7 +99,7 @@ for (const field of ["lua", "glsl"]) {
   }) => {
     const host = await openStages(page);
     await host.getByRole("button", { name: "Rect", exact: true }).click();
-    await host.getByLabel("Panel de Stages").selectOption("behaviors");
+    await stageTool(host, "behaviors");
     await host
       .getByRole("button", { name: "Añadir comportamiento", exact: true })
       .click();

@@ -184,7 +184,7 @@ La pantalla de créditos de Stages y el editor HUD se han retirado de la aplicac
 
 ### Herramientas de Stages y atajos
 
-El selector **Panel de Stages** agrupa herramientas independientes de selección, escenario, biblioteca y archivos. Transformar, apariencia, profundidad/cámara, animaciones, comportamientos y shaders ya no comparten un inspector interminable. Eventos, lluvia, reproducción, rendimiento, escenarios oficiales, guardados, proyectos, exportación, código generado, diagnóstico y guía tienen sus propias vistas. Los accesos de la selección y las pestañas principales siguen disponibles; en Android se usa el mismo selector.
+Las pestañas principales de Stages están centradas: **Editar, Escenario, Cámara, Biblioteca, Efectos, Prueba y Exportar**. Las opciones de cada una aparecen dentro de su propio panel, sin un selector global de herramientas. Transformar, apariencia, profundidad/cámara, animaciones, comportamientos y shaders ya no comparten un inspector interminable. Eventos, lluvia, reproducción, rendimiento, escenarios oficiales, guardados, proyectos, exportación, código generado, diagnóstico y guía tienen sus propias vistas. En Android, el selector solo cambia entre los paneles principales; sus opciones se muestran dentro del panel, igual que en escritorio.
 
 Atajos (también con **⌘** en lugar de Ctrl):
 

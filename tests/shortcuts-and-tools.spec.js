@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-import { decodeProject, notesView } from "./project-helpers.js";
+import { stageTool, decodeProject, notesView } from "./project-helpers.js";
 
 test.setTimeout(60000);
 async function open(page, key, entry = "/") {
@@ -146,7 +146,7 @@ test("Stages: independent layer clipboard survives cut, uses fresh ids and respe
   expect((await save(page, h)).project.layers).toHaveLength(baseline);
   await chord(page, h, "Control+y");
   expect((await save(page, h)).project.layers).toHaveLength(baseline + 1);
-  await h.getByLabel("Panel de Stages").selectOption("stage");
+  await stageTool(h, "stage");
   const name = h
     .locator("input:not([type]),input[type=text]")
     .filter({ visible: true })
@@ -168,7 +168,6 @@ for (const width of [1440, 390])
     if (width < 1024)
       await h.getByRole("button", { name: "Capas", exact: true }).click();
     await h.getByRole("button", { name: "Rect", exact: true }).click();
-    const tools = h.getByLabel("Panel de Stages");
     for (const [id, heading] of [
       ["props", "Posición y tamaño"],
       ["appearance", "Apariencia"],
@@ -183,7 +182,7 @@ for (const width of [1440, 390])
       ["generated", "Código generado"],
       ["diagnostics", "Diagnóstico"],
     ]) {
-      await tools.selectOption(id);
+      await stageTool(h, id);
       await expect(
         h.getByRole("button", { name: heading, exact: true }),
       ).toBeVisible();
@@ -267,7 +266,7 @@ test("Ctrl+S commits a focused Stage name before exporting the project", async (
   page,
 }) => {
   const h = await open(page, "stages");
-  await h.getByLabel("Panel de Stages").selectOption("stage");
+  await stageTool(h, "stage");
   const name = h
     .locator(".fl-section")
     .filter({ hasText: "Archivo y versión" })
