@@ -219,3 +219,10 @@ Nuevos efectos con parámetros editables, vista previa y exportación Lua para P
 Los efectos añadidos tienen fichas plegables, interruptores accesibles y controles para subir, bajar y eliminar. Lluvia y shader propio solo admiten una instancia nueva por capa. Los proyectos antiguos no se limpian automáticamente: **Quitar duplicados** conserva el primer efecto activo de cada tipo (o el primero si todos están apagados) y se puede deshacer. Los comportamientos combinables, como flotar en X y en Y, se conservan. Los proyectos `.funklab` guardan el orden y los parámetros.
 
 `src/stages/src/lib/behaviorCatalog.ts` define categorías y limpieza; `src/stages/behaviors.css` solo afecta a esta sección. Las pruebas comparan los valores de la vista previa con el Lua exportado ejecutado en Fengari (con callbacks de propiedades simulados, no un motor Psych completo), además de comprobar catálogo, orden, activación, duplicados, Android y apertura sin servidor.
+
+
+### Cursor FNF
+
+`public/cursors/fnf-arrow.png` es el recorte transparente de la flecha blanca de la imagen proporcionada por el usuario. `fnf-arrow-32.png` es la versión de 32 × 32 para el navegador, con punto activo en (2, 2). Se usa en Inicio y en los cuatro editores mediante `src/fnf-cursor.css`, también al abrir `index.html` sin servidor. Los campos de texto, arrastre, redimensionado y controles desactivados conservan sus cursores funcionales. No modifica los controles táctiles.
+
+`scripts/extract-cursor.py <imagen-original.png>` permite regenerar ambos PNG con Pillow a partir de la hoja original de 256 × 256. La hoja completa no se incluye en el cursor.

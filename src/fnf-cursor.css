@@ -1,0 +1,57 @@
+/* The user's extracted FNF arrow. Relative URL works over HTTP and file://,
+   including when this sheet is loaded in each native editor's Shadow DOM. */
+@media (any-pointer: fine) {
+  :root,
+  :host {
+    --fnf-arrow-cursor: url("../public/cursors/fnf-arrow-32.png") 2 2;
+  }
+  :host,
+  html,
+  body,
+  * {
+    cursor: var(--fnf-arrow-cursor), auto !important;
+  }
+  /* Keep functional editing/dragging affordances, not the old default/hand. */
+  input:not([type]),
+  input:is(
+    [type="text"],
+    [type="search"],
+    [type="number"],
+    [type="email"],
+    [type="url"],
+    [type="password"]
+  ),
+  textarea,
+  [contenteditable]:not([contenteditable="false"]),
+  [contenteditable]:not([contenteditable="false"]) *,
+  .cm-content,
+  .cm-content * {
+    cursor: text !important;
+  }
+  .cursor-grab,
+  [style*="cursor: grab"],
+  :is(.cursor-grab, [style*="cursor: grab"]) * {
+    cursor: grab !important;
+  }
+  .cursor-grabbing,
+  [style*="cursor: grabbing"],
+  :is(.cursor-grabbing, [style*="cursor: grabbing"]) * {
+    cursor: grabbing !important;
+  }
+  .cursor-ew-resize,
+  [style*="cursor: ew-resize"],
+  :is(.cursor-ew-resize, [style*="cursor: ew-resize"]) * {
+    cursor: ew-resize !important;
+  }
+  .cursor-ns-resize,
+  [style*="cursor: ns-resize"],
+  :is(.cursor-ns-resize, [style*="cursor: ns-resize"]) * {
+    cursor: ns-resize !important;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  button:disabled *,
+  [aria-disabled="true"] * {
+    cursor: not-allowed !important;
+  }
+}
