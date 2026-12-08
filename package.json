@@ -20,7 +20,9 @@
     "desktop:source": "node scripts/package-desktop-source.mjs",
     "pretest": "npm run desktop:prepare",
     "test:desktop": "node --test tests-unit/desktop-protocol.test.cjs",
-    "desktop:smoke": "node scripts/test-electron.mjs"
+    "desktop:smoke": "node scripts/test-electron.mjs",
+    "desktop:generator": "npm run desktop:prepare && node scripts/package-windows-generator.mjs",
+    "test:generator": "node --test tests-unit/windows-generator.test.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.0",

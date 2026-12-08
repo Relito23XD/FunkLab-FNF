@@ -14,7 +14,7 @@ La pestaña **Funkfiles** reúne 27 MIDIs y 22 archivos FLA del catálogo inclui
 
 La edición de escritorio actual es una **aplicación Electron independiente**, con Node y Chromium integrados: no abre Edge/Chrome ni un servidor local y conserva la misma interfaz. El lanzador Node + Edge del ZIP anterior se ha retirado y queda obsoleto.
 
-Ver [DESKTOP.md](DESKTOP.md) para construirla con `npm run desktop:build`, requisitos y pruebas. **El nuevo ZIP independiente no se ha generado en este entorno**, porque la red bloquea la descarga del runtime Electron. Los visores del paquete Windows ahora permiten las miniaturas oficiales y los recursos de canvas/blob sin desactivar la seguridad.
+**Para obtener el EXE en Windows:** extrae `FunkLab-Generador-EXE-Windows.zip`, abre `CREAR-FUNKLAB.cmd` y espera a que cree `FunkLab/FunkLab.exe` y `FunkLab.zip`. El generador incluye Node y la interfaz compilada; solo descarga el motor oficial, sin instalar herramientas. **No contiene FunkLab.exe ya terminado.** Se genera con `npm run desktop:generator`. Ver [DESKTOP.md](DESKTOP.md) para requisitos, límites y construcción tradicional con `npm run desktop:build`. **El nuevo ZIP independiente no se ha generado en este entorno**, porque la red bloquea la descarga del runtime Electron. Los visores del paquete Windows ahora permiten las miniaturas oficiales y los recursos de canvas/blob sin desactivar la seguridad.
 
 ## Inicio e interfaz
 

@@ -1,0 +1,54 @@
+FUNKLAB — OBTENER EL PROGRAMA .EXE EN WINDOWS
+===========================================
+
+ESTE ZIP ES UN GENERADOR. NO CONTIENE FUNKLAB.EXE YA TERMINADO.
+Incluye Node para generar el programa y toda la interfaz ya compilada.
+Descarga el motor oficial Electron la primera vez: necesitas Internet.
+No tienes que instalar Node, npm, Electron ni herramientas de programacion.
+
+PASOS
+1. Extrae TODO este ZIP a una carpeta normal, por ejemplo en el Escritorio.
+   No ejecutes los archivos desde dentro del ZIP.
+2. Abre CREAR-FUNKLAB.cmd con doble clic.
+3. Espera a que descargue y verifique el motor (unos 160 MB) y termine.
+4. Se abre la carpeta FunkLab. Ejecuta FunkLab.exe.
+   Tambien se crea FunkLab.zip, que ya contiene el programa terminado.
+
+El resultado es una aplicacion independiente con Node y Chromium incluidos,
+no un lanzador de Edge/Chrome ni una web remota. Mantiene el mismo estilo,
+los cuatro editores, Funkfiles y las correcciones de las vistas de Stages.
+No se instala un servidor. No necesita Edge/Chrome ni Node instalado.
+
+REQUISITOS
+Windows 10/11 x64, PowerShell de Windows disponible y unos 2 GB libres.
+No necesita permisos de administrador ni cuentas. No se modifica el PATH,
+no se instala software en el sistema y no se desactivan certificados TLS.
+No uses esta herramienta en Windows ARM o de 32 bits.
+
+SI FALLA LA DESCARGA
+El motor se descarga desde la distribucion oficial de Electron en GitHub.
+Si tu red la bloquea, puedes descargar en otra conexion este archivo exacto:
+https://github.com/electron/electron/releases/download/v45.6.1/electron-v45.6.1-win32-x64.zip
+Colocalo, SIN EXTRAER, en la carpeta motor y vuelve a abrir CREAR-FUNKLAB.cmd.
+El SHA-256 se comprueba antes de extraerlo. Un archivo distinto se rechaza.
+No se deben descargar versiones antiguas ni desactivar el antivirus.
+
+Si ya habia una carpeta FunkLab, no se borra ni sobrescribe: se usa FunkLab-2,
+FunkLab-3, etc. Si se corta la descarga, vuelve a ejecutar el CMD.
+La carpeta aplicacion es necesaria para crear el programa: no la borres.
+Conserva despues TODO el contenido de FunkLab junto a FunkLab.exe.
+
+IMPORTANTE
+El programa no tiene firma digital; Windows puede mostrar SmartScreen.
+Exporta tus proyectos .funklab antes de cerrar. Los escenarios opcionales,
+las descargas de Funkfiles y la escucha de MIDIs remotos necesitan Internet.
+La interfaz integrada y los recursos incluidos funcionan sin conexion.
+
+Validacion: interfaz/CSP y generador probados automaticamente en Linux.
+NO se ha ejecutado manualmente este generador ni el EXE final en Windows.
+En el entorno de desarrollo la red bloquea la descarga del motor: por eso
+se entrega este generador y no se afirma que contenga un EXE ya compilado.
+
+Codigo: https://github.com/Relito23XD/FunkLab-FNF
+Node para construir: herramientas/NODE-LICENSE.txt y NODE-SOURCE.txt.
+El motor descargado conserva sus propias licencias Electron/Chromium/Node.

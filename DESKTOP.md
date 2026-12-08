@@ -4,6 +4,23 @@ La edición de escritorio actual usa **Electron con Node.js y Chromium incluidos
 
 **El ZIP anterior `FunkLab-Node-Windows-x64.zip` queda obsoleto:** era un lanzador de Edge/Chrome y no corresponde a esta edición. Se retiraron ese lanzador y su script de construcción del código actual. No debe presentarse ese ZIP como la aplicación independiente corregida.
 
+## ZIP para obtener el EXE sin instalar herramientas
+
+`FunkLab-Generador-EXE-Windows.zip` es el entregable actual. **Es un generador, no contiene `FunkLab.exe` ya terminado.** Incluye un Node Windows x64 verificado, toda la interfaz ya compilada y un CMD de doble clic. En Windows:
+
+1. Extrae todo el ZIP en una carpeta normal.
+2. Abre **`CREAR-FUNKLAB.cmd`**.
+3. Espera a que descargue el Electron oficial, compruebe SHA-256 y prepare el programa.
+4. Abre **`FunkLab/FunkLab.exe`**. También se crea **`FunkLab.zip`** portable.
+
+No hace falta instalar Node, npm ni herramientas de desarrollo. La primera ejecución necesita Internet para descargar unos 160 MB y unos 2 GB libres. Usa PowerShell de Windows solo para extraer/comprimir; no cambia políticas de ejecución, PATH ni configuraciones del sistema. No necesita administrador. Si ya hay una carpeta/ZIP FunkLab, crea FunkLab-2, FunkLab-3, etc., sin borrar proyectos.
+
+El resultado usa su propio Electron/Chromium/Node, **no Edge o Chrome**, y no abre un servidor local. La carpeta `aplicacion` incluye los cuatro editores, Funkfiles y las correcciones de miniaturas, canvas/blob y tipografía. Los archivos de la interfaz se verifican contra su manifiesto SHA-256 antes de generar el programa.
+
+Si la red de Windows también bloquea la descarga, descarga por otra conexión el archivo oficial `electron-v45.6.1-win32-x64.zip` y colócalo sin extraer en `motor/`. Siempre se verifica su SHA-256 fijado. El generador rechaza archivos distintos y no desactiva TLS.
+
+Para reproducir el ZIP generador en desarrollo: `npm run desktop:generator`. Pruebas: `npm run test:generator`. El código del generador y su descarga/ensamblado se han probado automáticamente con fixtures desde Linux; **no se ha ejecutado manualmente en Windows ni se ha probado el arranque del EXE final**. El icono del archivo EXE conserva el del runtime; la ventana usa el icono y estilo de FunkLab. Esta ruta distribuye la aplicación local en `resources/app`, sin ASAR ni edición de los recursos del EXE, para no necesitar compiladores ni herramientas de firma.
+
 ## Estado de entrega
 
 El código y el empaquetado Electron están preparados. **En este entorno no se ha generado todavía el nuevo EXE/ZIP independiente**: la conexión a los hosts que sirven los binarios de Electron se interrumpe antes de completar TLS. No se ha desactivado la validación de certificados ni sustituido Electron por un runtime antiguo.
