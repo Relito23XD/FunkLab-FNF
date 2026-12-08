@@ -427,14 +427,22 @@
   border: 1px solid #555;
   border-radius: 7px;
 }
-@media (max-width: 640px) {
+[data-workspace-tab="funkfiles"] {
+  --tab-color: #9cd5f5;
+}
+@media (max-width: 760px) {
   .simple-links {
-    flex-wrap: wrap;
-    justify-content: center;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.4fr) minmax(
+        0,
+        0.8fr
+      ) minmax(0, 0.9fr) minmax(0, 0.85fr) minmax(0, 1.2fr);
   }
-  .simple-links button {
-    padding-inline: 8px;
+  .simple-links button,
+  .app-body:has(.editor-main) .simple-links button {
+    padding-inline: 2px;
   }
+}
+@media (max-width: 640px) {
   .ff-page {
     padding: 12px 0 8px;
     gap: 10px;

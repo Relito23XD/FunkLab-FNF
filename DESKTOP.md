@@ -1,8 +1,22 @@
 # FunkLab para Windows
 
-Aplicación con interfaz nativa de ventana y los cuatro editores integrados, más Funkfiles. Electron incluye Node.js en el proceso principal y Chromium para la interfaz; el usuario final **no instala Node ni abre un servidor**.
+Los cuatro editores integrados y Funkfiles se entregan en dos configuraciones distintas. **El ZIP generado en esta sesión es la edición Node + Edge, no el runtime Electron.**
 
-## Usar el ZIP portable
+## ZIP entregado: Node + Edge
+
+`FunkLab-Node-Windows-x64.zip` contiene un **FunkLab.exe Windows x64 real**, con Node.js 22.22.3 integrado mediante SEA y la carpeta `web`. Extrae todo y abre el EXE. **No necesita instalar Node ni ejecutar comandos**, pero sí Microsoft Edge o Google Chrome instalado. Abre una ventana en modo aplicación, sin pestañas ni barra de direcciones. No incluye Chromium ni los menús nativos de Electron.
+
+La interfaz se sirve solo en `127.0.0.1`, puerto aleatorio y ruta privada por sesión. Se comprueban Host, método, rutas reales y enlaces simbólicos. Al cerrar la ventana se detiene el servidor. El perfil del navegador es temporal y separado del habitual: **exporta tus proyectos antes de cerrar; no se recuperan sesiones ni ajustes al reabrir**. No se expone ninguna API de Node a los editores.
+
+Windows 10/11 x64. No está firmado, por lo que SmartScreen puede advertir. No requiere administrador. El empaquetado PE x64, subsistema GUI y recurso SEA se verificaron desde Linux; **no se ha hecho una prueba manual en Windows**. Las pruebas del lanzador validan su servidor y la interfaz en Chromium, no el arranque de Edge en Windows.
+
+Reconstrucción: instala **Node 22.22.3** exactamente, ejecuta `npm ci` y `npm run desktop:node`. El script verifica SHA-512 del paquete `node-win-x64@22.22.3`, genera un blob SEA sin snapshot ni code cache (necesario para cross-compilar), inyecta con postject y genera ZIP + SHA-256 en `deliverables`. No conserva una firma inválida del runtime original. Procedencia y licencias en `desktop/NODE-SOURCE.txt` y `desktop/NODE-LICENSE.txt`.
+
+## Alternativa autocontenida con Electron
+
+Electron incluye Node.js en el proceso principal y Chromium para la interfaz, por lo que no necesita Edge/Chrome. **No se ha podido generar ese ZIP aquí:** su descarga binaria está bloqueada por la red y faltan permisos para ejecutar el workflow de Windows. Su configuración sí está lista en el repositorio.
+
+## Alternativa Electron: ZIP portable
 
 Windows 10/11 x64. Extrae **todo** `FunkLab-1.1.0-Windows-x64.zip` y abre `FunkLab.exe`. No ejecutes dentro del ZIP ni separes el EXE de sus DLL, `locales` y `resources`.
 
@@ -10,7 +24,7 @@ El binario no está firmado: SmartScreen puede advertir que el editor es descono
 
 Los recursos y editores se cargan del disco. El catálogo de Funkfiles se incluye en la aplicación; sus descargas, su actualización desde GitHub y la reproducción de MIDIs remotos requieren Internet. **No se incluyen los 92 MB de archivos FLA**. La escucha MIDI es sintetizada, no reproduce las voces/instrumentos originales de FNF. Al empezar una escucha MIDI se pausa la música del editor para que no se mezclen.
 
-## Construir desde el código
+## Construir la alternativa Electron desde el código
 
 Instala Node.js 22 x64. Abre `CONSTRUIR-WINDOWS.cmd` o ejecuta:
 

@@ -8,6 +8,14 @@ Descarga y descomprime **todo el proyecto** y abre `index.html`. Mantén `src/` 
 
 Las páginas de `Editores Web FNF/` son las fuentes históricas: no se cargan dentro de la aplicación. Los editores utilizan componentes DOM con estilos aislados, no iframes. Los motores se cargan localmente. Stages conserva los catálogos opcionales de su versión original, que pueden descargar recursos de Internet al solicitarlos.
 
+## Funkfiles y Windows
+
+La pestaña **Funkfiles** reúne 27 MIDIs y 22 archivos FLA del catálogo incluido: búsqueda por nombre/semana, descargas, actualización manual desde GitHub y vista previa MIDI sintetizada con pausa, posición, volumen y silenciamiento de pistas. No sustituye a los cuatro editores. Sus descargas y escucha requieren Internet; el catálogo se puede consultar sin conexión.
+
+La edición portable **Node + Edge** contiene `FunkLab.exe` Windows x64 y `web/`. Extrae todo el ZIP y abre el EXE: incluye Node y abre la interfaz en una ventana de Microsoft Edge o Google Chrome instalado, sin pestañas. El perfil es temporal: **exporta tus proyectos antes de cerrar**. No está firmado. No se ha probado manualmente en Windows; se han validado el formato del EXE, el servidor local y la interfaz mediante pruebas automatizadas.
+
+Ver [DESKTOP.md](DESKTOP.md) para requisitos, construcción, límites y la alternativa Electron. `npm run desktop:node` genera el ZIP Node con Node 22.22.3; `npm run desktop:build` construye Electron cuando se pueden descargar sus binarios. Son dos configuraciones diferentes.
+
 ## Inicio e interfaz
 
 - Inicio exclusivamente informativo: presenta la función y los formatos de cada editor y conserva sus ilustraciones de FNF. No tiene favoritos, filtros, historial ni botones de selección de herramientas.

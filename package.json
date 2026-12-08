@@ -17,7 +17,9 @@
     "desktop:prepare": "npm run build && node scripts/prepare-desktop.mjs",
     "desktop:dev": "npm run desktop:prepare && electron desktop",
     "desktop:build": "npm run desktop:prepare && electron-builder --win zip --x64",
-    "desktop:source": "node scripts/package-desktop-source.mjs"
+    "desktop:source": "node scripts/package-desktop-source.mjs",
+    "desktop:node": "npm run desktop:prepare && node scripts/build-node-windows.mjs",
+    "pretest": "npm run desktop:prepare"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.0",
@@ -29,6 +31,7 @@
     "electron-builder": "26.18.0",
     "fengari": "^0.1.5",
     "postcss": "8.5.34",
+    "postject": "1.0.0-alpha.6",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vite": "^6.1.0"
