@@ -1,10 +1,18 @@
 // Ship a ready-to-click Windows build kit, NOT a precompiled FunkLab.exe.
 // Only the official runtime must be downloaded on the user's Windows machine.
 import JSZip from "jszip";
-import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
+import {
+  readFile,
+  writeFile,
+  mkdir,
+  readdir,
+  rename,
+  rm,
+} from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
+import { createWindowsZip } from "./lib/windows-zip.mjs";
 const root = resolve(import.meta.dirname, "..");
 const kit = new JSZip(),
   cache = join(root, ".cache", "windows-generator");
@@ -117,21 +125,21 @@ const config = JSON.parse(
 if (config.sha256 !== checksums[config.file])
   throw new Error("El SHA de Electron no coincide con la dependencia fijada");
 await mkdir(join(root, "deliverables"), { recursive: true });
-const target = join(root, "deliverables", "FunkLab-Generador-EXE-Windows.zip");
-await writeFile(
-  target,
-  await kit.generateAsync({
-    type: "nodebuffer",
-    compression: "DEFLATE",
-    compressionOptions: { level: 6 },
-  }),
-);
-const result = await readFile(target);
+const target = join(root, "deliverables", "FunkLab-Windows-Generador-v2.zip");
+const result = await createWindowsZip(kit);
+// Only expose the final filename after the complete archive is CRC-checked.
+const temporary = target + ".part";
+try {
+  await writeFile(temporary, result);
+  await rename(temporary, target);
+} finally {
+  await rm(temporary, { force: true });
+}
 const checksum = createHash("sha256").update(result).digest("hex");
 await writeFile(
   target + ".sha256",
-  checksum + "  FunkLab-Generador-EXE-Windows.zip\n",
+  checksum + "  FunkLab-Windows-Generador-v2.zip\n",
 );
 console.log(
-  `Generador Windows creado (NO contiene FunkLab.exe ya compilado): ${target}\n${(result.length / 1048576).toFixed(1)} MiB, ${Object.keys(manifest).length} archivos de aplicacion\nSHA256 ${checksum}`,
+  `Generador Windows creado (NO contiene FunkLab.exe ya compilado): ${target}\n${(result.length / 1048576).toFixed(1)} MiB (${result.length} bytes), ${Object.keys(manifest).length} archivos de aplicacion\nSHA256 ${checksum}`,
 );

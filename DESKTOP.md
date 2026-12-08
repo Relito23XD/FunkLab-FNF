@@ -6,7 +6,7 @@ La edición de escritorio actual usa **Electron con Node.js y Chromium incluidos
 
 ## ZIP para obtener el EXE sin instalar herramientas
 
-`FunkLab-Generador-EXE-Windows.zip` es el entregable actual. **Es un generador, no contiene `FunkLab.exe` ya terminado.** Incluye un Node Windows x64 verificado, toda la interfaz ya compilada y un CMD de doble clic. En Windows:
+`FunkLab-Windows-Generador-v2.zip` es el entregable actual. **Es un generador, no contiene `FunkLab.exe` ya terminado.** Incluye un Node Windows x64 verificado, toda la interfaz ya compilada y un CMD de doble clic. En Windows:
 
 1. Extrae todo el ZIP en una carpeta normal.
 2. Abre **`CREAR-FUNKLAB.cmd`**.
@@ -20,6 +20,12 @@ El resultado usa su propio Electron/Chromium/Node, **no Edge o Chrome**, y no ab
 Si la red de Windows también bloquea la descarga, descarga por otra conexión el archivo oficial `electron-v45.6.1-win32-x64.zip` y colócalo sin extraer en `motor/`. Siempre se verifica su SHA-256 fijado. El generador rechaza archivos distintos y no desactiva TLS.
 
 Para reproducir el ZIP generador en desarrollo: `npm run desktop:generator`. Pruebas: `npm run test:generator`. El código del generador y su descarga/ensamblado se han probado automáticamente con fixtures desde Linux; **no se ha ejecutado manualmente en Windows ni se ha probado el arranque del EXE final**. El icono del archivo EXE conserva el del runtime; la ventana usa el icono y estilo de FunkLab. Esta ruta distribuye la aplicación local en `resources/app`, sin ASAR ni edición de los recursos del EXE, para no necesitar compiladores ni herramientas de firma.
+
+### Si Windows indica que el ZIP está dañado
+
+La revisión v2 usa ZIP clásico 2.0 con cabeceras DOS explícitas, sin ZIP64, cifrado ni volúmenes separados. El empaquetado comprueba todos los CRC antes de publicar el nombre final (escritura temporal y renombrado). Además se valida la entrega con lectores independientes en el entorno de desarrollo. Esto no demuestra por qué falló la copia descargada por el usuario ni sustituye una prueba del extractor de Windows.
+
+Descarga la revisión v2 completa, comprueba el tamaño indicado en la entrega y usa **Extraer todo** sobre el archivo ZIP, no sobre su SHA256. Si el mensaje aparece antes de abrir CREAR-FUNKLAB.cmd, envía una captura y el tamaño del archivo descargado para distinguir truncamiento, extractor y fallos del generador. No hace falta desactivar el antivirus.
 
 ## Estado de entrega
 
