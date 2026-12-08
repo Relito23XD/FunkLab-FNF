@@ -104,6 +104,7 @@ function shell() {
         <nav class="simple-links" aria-label="Herramientas">
           <button class="active" aria-current="page" data-workspace-tab="home">Inicio</button>
           ${tools.map((t) => `<button data-workspace-tab="${t.id}">${t.navLabel || (t.label === "Spritesheets y atlas" ? "Sprites" : t.label === "Skins de notas" ? "Notas" : "Personajes")}</button>`).join("")}
+          <button data-workspace-tab="funkfiles">Funkfiles</button>
         </nav>
         <div class="simple-actions"><div class="music-dock"><button id="music-toggle" aria-label="Música" aria-expanded="false" aria-controls="music-panel">♫<span> Música</span></button></div><button id="open-search" aria-label="Buscar herramientas">${icon("search")}</button><button data-help="guide" aria-label="Ayuda">${icon("help")}</button></div>
       </div>
@@ -163,6 +164,7 @@ function parkEditors() {
   }
 }
 function navigate(id) {
+  if (current === "funkfiles") window.Funkfiles.unmount();
   if (tools.some((t) => t.id === id)) {
     openTool(id);
     return;
@@ -170,9 +172,11 @@ function navigate(id) {
   parkEditors();
   current = id;
   setActiveTab(id);
-  renderHome();
+  if (id === "funkfiles") window.Funkfiles.mount(document.querySelector("#main"));
+  else renderHome();
 }
 function openTool(id) {
+  if (current === "funkfiles") window.Funkfiles.unmount();
   const t = tools.find((t) => t.id === id);
   if (!t) return;
   parkEditors();

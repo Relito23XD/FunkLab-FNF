@@ -1,0 +1,8 @@
+{
+  "name": "funklab-desktop",
+  "version": "1.1.0",
+  "description": "FunkLab: cuatro editores FNF y Funkfiles",
+  "author": "Relito23XD",
+  "private": true,
+  "main": "main.cjs"
+}

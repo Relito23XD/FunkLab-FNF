@@ -11,7 +11,13 @@
     "build:stages": "npm run build:code-editor && vite build --config vite.stages.config.js",
     "predev": "npm run build:stages",
     "test:stages": "cd src/stages && node --import tsx --test tests/*.test.ts",
-    "build:code-editor": "vite build --config vite.code.config.js"
+    "build:code-editor": "vite build --config vite.code.config.js",
+    "update:funkfiles": "node scripts/update-funkfiles.mjs",
+    "test:midi": "node --test tests-unit/midi-player.test.cjs",
+    "desktop:prepare": "npm run build && node scripts/prepare-desktop.mjs",
+    "desktop:dev": "npm run desktop:prepare && electron desktop",
+    "desktop:build": "npm run desktop:prepare && electron-builder --win zip --x64",
+    "desktop:source": "node scripts/package-desktop-source.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.0",
@@ -19,6 +25,8 @@
     "@types/node": "22.19.17",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
     "fengari": "^0.1.5",
     "postcss": "8.5.34",
     "tsx": "4.23.15",

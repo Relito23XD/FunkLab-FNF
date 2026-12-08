@@ -1,0 +1,44 @@
+name: Windows desktop ZIP
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/1612df10-funklab-fnf]
+    paths:
+      - '.github/workflows/windows-desktop.yml'
+      - 'desktop/**'
+      - 'electron-builder.yml'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run desktop:build
+      - name: Verify the Windows executable and bundled renderer
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem release/FunkLab-*-Windows-x64.zip | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath release/verify
+          if (!(Test-Path release/verify/FunkLab.exe)) { throw 'Falta FunkLab.exe' }
+          if (!(Test-Path release/verify/resources/app.asar)) { throw 'Falta app.asar' }
+          $exe = [System.IO.File]::ReadAllBytes((Resolve-Path release/verify/FunkLab.exe))
+          if ($exe[0] -ne 77 -or $exe[1] -ne 90) { throw 'No es un ejecutable PE' }
+          Get-FileHash $zip.FullName -Algorithm SHA256 | Format-List | Out-File release/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FunkLab-Windows-x64
+          path: |
+            release/FunkLab-*-Windows-x64.zip
+            release/SHA256.txt
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error

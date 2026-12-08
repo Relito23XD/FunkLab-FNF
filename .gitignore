@@ -5,3 +5,8 @@ test-results/
 playwright-report/
 
 .venv/
+
+# Generated desktop/web builds and downloadable packages
+desktop/web/
+release/
+deliverables/
