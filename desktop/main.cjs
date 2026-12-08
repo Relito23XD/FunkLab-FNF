@@ -1,7 +1,29 @@
 /* Electron main process. The web app is local and has no Node privileges. */
-const { app, BrowserWindow, Menu, shell, dialog } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  Menu,
+  shell,
+  dialog,
+  protocol,
+  net,
+} = require("electron");
 const path = require("node:path");
-const { pathToFileURL } = require("node:url");
+const { createLocalHandler } = require("./local-protocol.cjs");
+// Standard secure origin supports fetch, canvas, fonts, IndexedDB and workers.
+// Unlike the old Node launcher, no external browser or HTTP server is started.
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: "funklab",
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true,
+    },
+  },
+]);
 let mainWindow;
 const allowedExternal = (value) => {
   try {
@@ -44,11 +66,15 @@ function createWindow() {
     if (allowedExternal(url)) shell.openExternal(url);
     return { action: "deny" };
   });
-  const entry = path.join(__dirname, "web", "index.html");
-  const startURL = pathToFileURL(entry);
+  const startURL = new URL("funklab://app/index.html");
   wc.on("will-navigate", (event, url) => {
     const u = new URL(url);
-    if (u.protocol === "file:" && u.pathname === startURL.pathname) return;
+    if (
+      u.protocol === startURL.protocol &&
+      u.host === startURL.host &&
+      u.pathname === startURL.pathname
+    )
+      return;
     event.preventDefault();
     if (allowedExternal(url)) shell.openExternal(url);
   });
@@ -78,7 +104,7 @@ function createWindow() {
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
-  mainWindow.loadFile(entry);
+  mainWindow.loadURL(startURL.href);
 }
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
@@ -90,6 +116,12 @@ else {
     }
   });
   app.whenReady().then(() => {
+    protocol.handle(
+      "funklab",
+      createLocalHandler(path.join(__dirname, "web"), (url, method) =>
+        net.fetch(url, { method }),
+      ),
+    );
     Menu.setApplicationMenu(
       Menu.buildFromTemplate([
         {

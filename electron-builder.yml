@@ -10,6 +10,7 @@ directories:
   output: release
 files:
   - main.cjs
+  - local-protocol.cjs
   - package.json
   - icon.png
   - web/**/*

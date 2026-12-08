@@ -1,60 +1,70 @@
-# FunkLab para Windows
+# FunkLab: aplicación independiente para Windows
 
-Los cuatro editores integrados y Funkfiles se entregan en dos configuraciones distintas. **El ZIP generado en esta sesión es la edición Node + Edge, no el runtime Electron.**
+La edición de escritorio actual usa **Electron con Node.js y Chromium incluidos**. Abre una ventana propia con los cuatro editores y Funkfiles, conserva la interfaz gris y las fuentes de FunkLab, y no necesita Edge, Chrome, Node instalado ni un servidor HTTP.
 
-## ZIP entregado: Node + Edge
+**El ZIP anterior `FunkLab-Node-Windows-x64.zip` queda obsoleto:** era un lanzador de Edge/Chrome y no corresponde a esta edición. Se retiraron ese lanzador y su script de construcción del código actual. No debe presentarse ese ZIP como la aplicación independiente corregida.
 
-`FunkLab-Node-Windows-x64.zip` contiene un **FunkLab.exe Windows x64 real**, con Node.js 22.22.3 integrado mediante SEA y la carpeta `web`. Extrae todo y abre el EXE. **No necesita instalar Node ni ejecutar comandos**, pero sí Microsoft Edge o Google Chrome instalado. Abre una ventana en modo aplicación, sin pestañas ni barra de direcciones. No incluye Chromium ni los menús nativos de Electron.
+## Estado de entrega
 
-La interfaz se sirve solo en `127.0.0.1`, puerto aleatorio y ruta privada por sesión. Se comprueban Host, método, rutas reales y enlaces simbólicos. Al cerrar la ventana se detiene el servidor. El perfil del navegador es temporal y separado del habitual: **exporta tus proyectos antes de cerrar; no se recuperan sesiones ni ajustes al reabrir**. No se expone ninguna API de Node a los editores.
+El código y el empaquetado Electron están preparados. **En este entorno no se ha generado todavía el nuevo EXE/ZIP independiente**: la conexión a los hosts que sirven los binarios de Electron se interrumpe antes de completar TLS. No se ha desactivado la validación de certificados ni sustituido Electron por un runtime antiguo.
 
-Windows 10/11 x64. No está firmado, por lo que SmartScreen puede advertir. No requiere administrador. El empaquetado PE x64, subsistema GUI y recurso SEA se verificaron desde Linux; **no se ha hecho una prueba manual en Windows**. Las pruebas del lanzador validan su servidor y la interfaz en Chromium, no el arranque de Edge en Windows.
+La conexión de GitHub tampoco permite crear workflows (`workflows`): por eso la plantilla de Windows está en `desktop/build/windows-desktop.yml`, no activa en `.github/workflows`. Se puede instalar manualmente con una conexión que sí tenga ese permiso.
 
-Reconstrucción: instala **Node 22.22.3** exactamente, ejecuta `npm ci` y `npm run desktop:node`. El script verifica SHA-512 del paquete `node-win-x64@22.22.3`, genera un blob SEA sin snapshot ni code cache (necesario para cross-compilar), inyecta con postject y genera ZIP + SHA-256 en `deliverables`. No conserva una firma inválida del runtime original. Procedencia y licencias en `desktop/NODE-SOURCE.txt` y `desktop/NODE-LICENSE.txt`.
+No se debe confundir una prueba de la interfaz en Chromium con haber ejecutado Electron o Windows. La prueba nativa `desktop:smoke` solo se puede ejecutar cuando hay un runtime Electron real disponible.
 
-## Alternativa autocontenida con Electron
+## Construir el programa
 
-Electron incluye Node.js en el proceso principal y Chromium para la interfaz, por lo que no necesita Edge/Chrome. **No se ha podido generar ese ZIP aquí:** su descarga binaria está bloqueada por la red y faltan permisos para ejecutar el workflow de Windows. Su configuración sí está lista en el repositorio.
+En un equipo Windows 10/11 x64 con acceso a las descargas de Electron y Node.js 22:
 
-## Alternativa Electron: ZIP portable
-
-Windows 10/11 x64. Extrae **todo** `FunkLab-1.1.0-Windows-x64.zip` y abre `FunkLab.exe`. No ejecutes dentro del ZIP ni separes el EXE de sus DLL, `locales` y `resources`.
-
-El binario no está firmado: SmartScreen puede advertir que el editor es desconocido. No necesita administrador. Exporta tus `.funklab` antes de cerrar. Los menús Archivo/Editar/Ver ofrecen salida, portapapeles, zoom y pantalla completa.
-
-Los recursos y editores se cargan del disco. El catálogo de Funkfiles se incluye en la aplicación; sus descargas, su actualización desde GitHub y la reproducción de MIDIs remotos requieren Internet. **No se incluyen los 92 MB de archivos FLA**. La escucha MIDI es sintetizada, no reproduce las voces/instrumentos originales de FNF. Al empezar una escucha MIDI se pausa la música del editor para que no se mezclen.
-
-## Construir la alternativa Electron desde el código
-
-Instala Node.js 22 x64. Abre `CONSTRUIR-WINDOWS.cmd` o ejecuta:
+1. Extrae/descarga el código completo.
+2. Abre `CONSTRUIR-WINDOWS.cmd`, o ejecuta:
 
 ```sh
 npm ci
 npm run desktop:build
 ```
 
-Salida: `release/FunkLab-1.1.0-Windows-x64.zip`. La construcción descarga Electron y las herramientas de empaquetado, por lo que necesita Internet. No contiene certificados de firma ni credenciales. `npm run desktop:dev` abre la versión de desarrollo con la misma interfaz local.
+Salida prevista: `release/FunkLab-1.1.0-Windows-x64.zip`. **Este nombre indica la salida del script, no un binario ya generado en esta sesión.**
 
-`desktop:prepare` genera `dist` y copia solo el runtime necesario a `desktop/web`; excluye fuentes de Stages, tests y los ZIP antiguos del repositorio. `electron-builder.yml` empaqueta `desktop` en ASAR, no los `node_modules` de desarrollo. `npm run desktop:source` crea **un ZIP de fuentes**, `deliverables/FunkLab-fuentes-Windows.zip`; ese archivo no es un binario ni contiene un EXE ya compilado.
+La construcción descarga el runtime y herramientas de empaquetado. No hay credenciales ni certificados de firma incluidos. Para comprobar el EXE generado en PowerShell:
 
-## Compilación en Windows con GitHub Actions
+```powershell
+$env:FUNKLAB_EXE = 'release/win-unpacked/FunkLab.exe'
+npm run desktop:smoke
+```
 
-La plantilla `desktop/build/windows-desktop.yml`, una vez instalada en `.github/workflows/windows-desktop.yml`, construye en `windows-latest` al subir cambios de escritorio a la rama de trabajo o mediante `workflow_dispatch`. La tarea verifica la cabecera PE del EXE y la existencia de `app.asar`, y adjunta el ZIP y su SHA-256 como artefacto durante 30 días. El artefacto de Actions contiene el ZIP portable en su interior.
+`npm run desktop:dev` abre el programa de desarrollo con el mismo motor integrado. `npm run desktop:prepare` construye los editores y copia los recursos necesarios a `desktop/web`, sin ZIP históricos, fuentes de Stages ni tests. `npm run desktop:source` genera un ZIP de fuentes, **no un EXE**.
 
-La conexión actual de GitHub no tiene permiso `workflows`: por eso la plantilla se entrega fuera de `.github/workflows` y no se ha podido ejecutar en Actions desde esta sesión.
+## Abrir el ZIP una vez construido
 
-La construcción automatizada **no equivale a una prueba manual del ejecutable en un PC Windows**. Si no existe un artefacto de una ejecución correcta, no se debe afirmar que el EXE está compilado.
+Extrae **todo** el ZIP y abre `FunkLab.exe`. No ejecutes desde el ZIP ni separes el EXE de las DLL y carpetas `locales` y `resources`. No se necesita instalar Node, Edge o Chrome, ni permisos de administrador.
 
-## Seguridad
+No está firmado: SmartScreen puede mostrar un aviso de editor desconocido. Exporta tus proyectos `.funklab` antes de salir. Los menús Archivo/Editar/Ver ofrecen portapapeles, zoom, pantalla completa y salida. El perfil y el almacenamiento de la aplicación son propios, no un perfil temporal de Edge.
 
-`nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, `webSecurity: true`; sin preload ni IPC accesible desde páginas. Permisos denegados por defecto. No se cargan páginas externas en la ventana: solo se permite abrir enlaces HTTPS de GitHub/raw en el navegador del sistema. No se permiten webviews. Se mantiene CSP local; los editores heredados necesitan `unsafe-eval` para su código empaquetado, pero no reciben acceso a Node.
+## Visores y seguridad
 
-## Funkfiles
+- Origen privado y estable `funklab://app/`, registrado como estándar y seguro antes de iniciar Electron. La aplicación carga recursos locales directamente, **sin localhost, servidor ni navegador externo**.
+- `local-protocol.cjs` solo sirve archivos dentro de `desktop/web`, comprueba rutas reales/symlinks, origen, métodos GET/HEAD y rutas de Windows. No expone código principal, proyectos del usuario ni acceso genérico a disco.
+- La CSP permite las imágenes oficiales de Stages en `raw.githubusercontent.com` y su espejo `cdn.jsdelivr.net`. Permite `data:` y `blob:` en `connect-src`: son necesarios para generar/cargar recursos de lienzo y vistas previas. Antes se bloqueaban en el paquete Windows.
+- La descarga de recursos opcionales admite la API de GitHub, raw, los ZIP de GitHub y el espejo jsDelivr. **No permite scripts remotos**. El código de los editores sigue siendo local; los heredados necesitan `unsafe-eval`.
+- `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, `webSecurity: true`; sin preload ni IPC accesible desde la interfaz. No hay webviews. Permisos denegados por defecto.
+- No se navega a páginas externas dentro de la aplicación. Solo los enlaces explícitos HTTPS a GitHub/raw se abren en el navegador del sistema; abrir FunkLab y usar sus editores no abre un navegador externo.
 
-- `src/funkfiles-catalog.js`: catálogo incluido para abrir sin consultar la red al entrar. Regeneración: `npm run update:funkfiles`.
-- Botón **Actualizar**: árbol público de ambos repositorios, con protección frente a respuestas truncadas, errores y límite de GitHub. Conserva la lista anterior por repositorio cuando falla y guarda todos los cambios correctos, incluso si cambia un archivo sin variar el número total.
-- Los MIDIs se obtienen por SHA con la API de blobs (no enlaces antiguos a nombres que se han renombrado). FLA: descarga directa desde la rama del repositorio.
-- `src/midi-player.js`: parser acotado de SMF 0/1, cambios de tempo, SMPTE, running status y notas por canal; Web Audio con pausa, búsqueda y silenciamiento de pistas. Rechaza archivos truncados y formato 2. Cancela la carga al cambiar de canción o salir.
-- El reproductor no está activo al cambiar de pestaña. Solo se desplaza la lista interna, no la página completa. Fuentes, cursores FNF y barras de desplazamiento grises compartidos.
+## Funciones y conexión
 
-Pruebas: `npm run test:midi`, `npm test`, `npm run test:stages` y `npm run build`.
+Personajes, Notas, Sprites y Stages conservan sus motores, importaciones y exportaciones. Música, fuentes y recursos integrados se cargan del disco. Los catálogos opcionales de escenarios/personajes descargan sus recursos al solicitarlos; no se afirma que todo el catálogo de Internet esté incluido sin conexión.
+
+Funkfiles mantiene su catálogo incluido de 27 MIDI / 22 FLA, búsqueda, descargas, actualización/cache de GitHub y reproductor MIDI con pausa, posición, volumen y pistas. Descargas y reproducción de MIDIs remotos requieren Internet. No se incluyen los 92 MB de FLA. La vista previa MIDI es sintetizada, no el audio/instrumentos originales de FNF. El título completo «Funkfiles» usa Freckle Face, manteniendo «files» en azul claro.
+
+## Pruebas
+
+```sh
+npm run test:desktop
+npm run test:midi
+npm run test:stages
+npm test
+```
+
+`test:desktop` comprueba el aislamiento del protocolo con Node. `tests/desktop-renderer.spec.js` prueba la interfaz preparada y su CSP en Chromium: miniaturas oficiales, espejo, canvas/data/blob, ZIP remotos y tipografía. Son pruebas con respuestas de imagen simuladas, no una comprobación de disponibilidad de repositorios externos.
+
+`desktop:smoke` abre Electron real y comprueba `funklab://app`, los cuatro editores, miniaturas de Stages, blob/fetch, IndexedDB y ausencia de Node en el renderer. La plantilla de Actions construye en Windows, ejecuta ese smoke test, verifica PE/ASAR y adjunta ZIP + SHA256. No equivale a una prueba manual en un PC del usuario.

@@ -1,9 +1,0 @@
-Node.js 22.22.3 Windows x64
-Runtime packaged by npm node-win-x64@22.22.3 (node-bin distribution).
-Package: https://registry.npmjs.org/node-win-x64/-/node-win-x64-22.22.3.tgz
-SHA512 (tgz, base64): Ld8tHv/A+A+t6WU7yINvd32xQ/5uU8aOWK8qjzaKSSDWQxCVqegCOXjszs5JU/DnJZObDcuMkOE99SwRQbRX0g==
-Source: https://github.com/nodejs/node/tree/v22.22.3
-License: NODE-LICENSE.txt (Node.js and bundled third-party licenses).
-Modifications: SEA launcher injected via nodejs/postject 1.0.0-alpha.6;
-PE subsystem set to Windows GUI and Authenticode directory cleared.
-The resulting FunkLab.exe is NOT signed by the Node.js project.

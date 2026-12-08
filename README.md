@@ -12,9 +12,9 @@ Las páginas de `Editores Web FNF/` son las fuentes históricas: no se cargan de
 
 La pestaña **Funkfiles** reúne 27 MIDIs y 22 archivos FLA del catálogo incluido: búsqueda por nombre/semana, descargas, actualización manual desde GitHub y vista previa MIDI sintetizada con pausa, posición, volumen y silenciamiento de pistas. No sustituye a los cuatro editores. Sus descargas y escucha requieren Internet; el catálogo se puede consultar sin conexión.
 
-La edición portable **Node + Edge** contiene `FunkLab.exe` Windows x64 y `web/`. Extrae todo el ZIP y abre el EXE: incluye Node y abre la interfaz en una ventana de Microsoft Edge o Google Chrome instalado, sin pestañas. El perfil es temporal: **exporta tus proyectos antes de cerrar**. No está firmado. No se ha probado manualmente en Windows; se han validado el formato del EXE, el servidor local y la interfaz mediante pruebas automatizadas.
+La edición de escritorio actual es una **aplicación Electron independiente**, con Node y Chromium integrados: no abre Edge/Chrome ni un servidor local y conserva la misma interfaz. El lanzador Node + Edge del ZIP anterior se ha retirado y queda obsoleto.
 
-Ver [DESKTOP.md](DESKTOP.md) para requisitos, construcción, límites y la alternativa Electron. `npm run desktop:node` genera el ZIP Node con Node 22.22.3; `npm run desktop:build` construye Electron cuando se pueden descargar sus binarios. Son dos configuraciones diferentes.
+Ver [DESKTOP.md](DESKTOP.md) para construirla con `npm run desktop:build`, requisitos y pruebas. **El nuevo ZIP independiente no se ha generado en este entorno**, porque la red bloquea la descarga del runtime Electron. Los visores del paquete Windows ahora permiten las miniaturas oficiales y los recursos de canvas/blob sin desactivar la seguridad.
 
 ## Inicio e interfaz
 
@@ -189,23 +189,22 @@ La pantalla de créditos de Stages y el editor HUD se han retirado de la aplicac
 
 `src/workspace-polish.css` amplía los controles y etiquetas, mejora los estados activos de Personajes y unifica también los deslizadores de rango (volumen, cámara, efectos) en gris. La música conserva el MP3 local y sus controles, con un panel visual renovado. `tests/workspace-refinements.spec.js` cubre el generador configurable, la pista móvil/escritorio, estados de botones, paneles de Stages y ámbito de lluvia en render/Lua.
 
-
 ### Herramientas de Stages y atajos
 
 Las pestañas principales de Stages están centradas: **Editar, Escenario, Cámara, Biblioteca, Efectos, Prueba y Exportar**. Las opciones de cada una aparecen dentro de su propio panel, sin un selector global de herramientas. Transformar, apariencia, profundidad/cámara, animaciones, comportamientos y shaders ya no comparten un inspector interminable. Eventos, lluvia, reproducción, rendimiento, escenarios oficiales, guardados, proyectos, exportación, código generado, diagnóstico y guía tienen sus propias vistas. En Android, el selector solo cambia entre los paneles principales; sus opciones se muestran dentro del panel, igual que en escritorio.
 
 Atajos (también con **⌘** en lugar de Ctrl):
 
-| Atajo | Acción |
-| --- | --- |
-| Ctrl+Z | Deshacer |
-| Ctrl+Shift+Z / Ctrl+Y | Rehacer |
-| Ctrl+C / Ctrl+X / Ctrl+V | Copiar / cortar / pegar la selección |
-| Ctrl+D | Duplicar capas (Stages), animaciones (Personajes) o fotogramas (Sprites) |
-| Ctrl+A | Seleccionar todos los fotogramas en Sprites |
-| Ctrl+S / Ctrl+O | Guardar / abrir proyecto `.funklab` |
-| Ctrl+Shift+E | Exportación |
-| ? | Mostrar la guía de atajos (también desde Ayuda) |
+| Atajo                    | Acción                                                                   |
+| ------------------------ | ------------------------------------------------------------------------ |
+| Ctrl+Z                   | Deshacer                                                                 |
+| Ctrl+Shift+Z / Ctrl+Y    | Rehacer                                                                  |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copiar / cortar / pegar la selección                                     |
+| Ctrl+D                   | Duplicar capas (Stages), animaciones (Personajes) o fotogramas (Sprites) |
+| Ctrl+A                   | Seleccionar todos los fotogramas en Sprites                              |
+| Ctrl+S / Ctrl+O          | Guardar / abrir proyecto `.funklab`                                      |
+| Ctrl+Shift+E             | Exportación                                                              |
+| ?                        | Mostrar la guía de atajos (también desde Ayuda)                          |
 
 El portapapeles de objetos es interno por editor y funciona sin permisos, también en `file://`: offsets en Personajes, pieza seleccionada en Notas, fotogramas en Sprites y capas en Stages. Los personajes base de Stages no se cortan ni duplican; sí los extras. Cortar conserva una copia independiente, por lo que pegar sigue funcionando después de eliminar el original. Notas y Sprites incorporan historial limitado a 25 estados con referencias a imágenes, sin volver a codificar todos los PNG en cada pulsación. Abrir un proyecto reinicia estos historiales.
 
@@ -213,12 +212,12 @@ Los campos de texto y el editor de código conservan su selección, portapapeles
 
 Implementación: `src/shortcuts.js` (enrutamiento, historial y ayuda), `src/shortcut-adapters.js` (adaptadores dentro de los motores nativos) y `src/stages/src/lib/actions.ts` (portapapeles de capas). Pruebas: `tests/shortcuts-and-tools.spec.js` y `src/stages/tests/layer-clipboard.test.ts`.
 
-
 ### Catálogo de comportamientos de Stages
 
 La sección Comportamientos usa un buscador y categorías **Movimiento, Ritmo, Luz y clima, Código y Presets FNF**. Cada efecto básico aparece una sola vez: lluvia, tren, nubes, ventanas, tanque y bop no se repiten como presets idénticos. Se mantienen los presets que cambian de verdad la mecánica (coche de Limo y rayo iluminado de Spooky Mansion Erect).
 
 Nuevos efectos con parámetros editables, vista previa y exportación Lua para Psych 0.6/0.7/1.0:
+
 - **Balanceo:** oscilación del ángulo.
 - **Respiración:** expansión/contracción suave de escala, independiente del beat.
 - **Vibración:** sacudida de la capa en X/Y, sin mover la cámara ni otras capas.
@@ -227,7 +226,6 @@ Nuevos efectos con parámetros editables, vista previa y exportación Lua para P
 Los efectos añadidos tienen fichas plegables, interruptores accesibles y controles para subir, bajar y eliminar. Lluvia y shader propio solo admiten una instancia nueva por capa. Los proyectos antiguos no se limpian automáticamente: **Quitar duplicados** conserva el primer efecto activo de cada tipo (o el primero si todos están apagados) y se puede deshacer. Los comportamientos combinables, como flotar en X y en Y, se conservan. Los proyectos `.funklab` guardan el orden y los parámetros.
 
 `src/stages/src/lib/behaviorCatalog.ts` define categorías y limpieza; `src/stages/behaviors.css` solo afecta a esta sección. Las pruebas comparan los valores de la vista previa con el Lua exportado ejecutado en Fengari (con callbacks de propiedades simulados, no un motor Psych completo), además de comprobar catálogo, orden, activación, duplicados, Android y apertura sin servidor.
-
 
 ### Cursor FNF
 

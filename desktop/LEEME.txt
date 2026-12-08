@@ -2,13 +2,16 @@ FUNKLAB PARA WINDOWS — PORTABLE x64
 =================================
 
 1. Extrae TODO el ZIP en una carpeta (no ejecutes desde el ZIP).
-2. Abre FunkLab.exe. No necesitas instalar Node.js ni ejecutar un servidor.
+2. Abre FunkLab.exe. Usa su propio motor Electron/Chromium integrado.
+   No necesitas instalar Node.js, Edge o Chrome ni ejecutar un servidor.
 3. Guarda tus proyectos .funklab o exportaciones antes de salir.
 
 Incluye Personajes, Notas, Sprites, Stages y el catálogo Funkfiles.
 Los editores y su música funcionan sin conexión. Los MIDIs y archivos FLA
 se descargan desde los repositorios de GitHub: necesitan Internet.
 El reproductor MIDI es una vista previa sintetizada, no el audio original.
+Los escenarios/personajes opcionales de la biblioteca descargan sus recursos
+al solicitarlos: no estan todos incluidos para uso sin conexion.
 
 Se necesita Windows 10/11 de 64 bits. El ejecutable no tiene firma digital;
 Windows SmartScreen puede mostrar un aviso de editor desconocido.

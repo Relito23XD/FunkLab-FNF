@@ -23,6 +23,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run desktop:build
+      - name: Test the real Windows application and Stage previews
+        run: npm run desktop:smoke
+        env:
+          FUNKLAB_EXE: release/win-unpacked/FunkLab.exe
       - name: Verify the Windows executable and bundled renderer
         shell: pwsh
         run: |

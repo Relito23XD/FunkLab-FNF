@@ -23,7 +23,7 @@ await copyRuntime(join(root, "dist", "src"), join(target, "src"));
 let html = await readFile(join(target, "index.html"), "utf8");
 html = html.replace(
   "<head>",
-  `<head>\n<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">`,
+  `<head>\n<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://raw.githubusercontent.com https://cdn.jsdelivr.net; media-src 'self' data: blob:; connect-src 'self' data: blob: https://api.github.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://github.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">`,
 );
 await writeFile(join(target, "index.html"), html);
 console.log("Desktop runtime prepared in desktop/web");
