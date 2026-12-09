@@ -85,6 +85,7 @@
     activePath = "",
     activeName = "",
     loading = false,
+    playRequested = false,
     loadId = 0,
     refreshing = false,
     status = "",
@@ -295,18 +296,22 @@
     if (!host) return;
     host.querySelectorAll("[data-ff-play]").forEach((b) => {
       const on = b.dataset.ffPlay === activePath;
-      b.setAttribute("aria-pressed", String(on && !!player?.playing));
+      const pressed = String(on && playRequested);
+      if (b.getAttribute("aria-pressed") !== pressed) {
+        b.setAttribute("aria-pressed", pressed);
+        b.innerHTML = svg(on && playRequested ? "pause" : "play");
+      }
       b.classList.toggle("on", on);
-      b.innerHTML = svg(on && player?.playing ? "pause" : "play");
     });
     if (!playerBar) return;
     const play = playerBar.querySelector(".ff-p-play");
-    play.disabled = loading;
-    play.setAttribute(
-      "aria-label",
-      player?.playing ? "Pausar MIDI" : "Reproducir MIDI",
-    );
-    play.innerHTML = svg(player?.playing ? "pause" : "play");
+    // Pause remains available while fetching or waiting for AudioContext.resume.
+    play.disabled = !loading && !player?.notes.length;
+    const label = playRequested ? "Pausar MIDI" : "Reproducir MIDI";
+    if (play.getAttribute("aria-label") !== label) {
+      play.setAttribute("aria-label", label);
+      play.innerHTML = svg(playRequested ? "pause" : "play");
+    }
     const seek = playerBar.querySelector(".ff-seek");
     seek.disabled = loading;
     seek.max = String(player?.duration || 1);
@@ -326,28 +331,40 @@
       : `No se pudo reproducir: ${error.message}. Prueba a actualizar el catálogo.`;
   }
   async function togglePlay() {
+    const engine = player;
+    if (!engine) return;
     try {
-      if (player.playing) player.pause();
-      else {
+      if (playRequested || engine.playing) {
+        playRequested = false;
+        engine.pause();
+      } else {
+        playRequested = true;
         document.querySelector("#background-music")?.pause();
-        await player.play();
+        reflect();
+        if (!loading) await engine.play();
       }
-      reflect();
+      if (engine === player) reflect();
     } catch (e) {
+      if (engine !== player) return;
+      playRequested = false;
       playerBar?.querySelector(".ff-p-name")?.replaceChildren(errorMessage(e));
+      reflect();
     }
   }
   async function playItem(p, item) {
     if (!item) return;
     if (activePath === item.path && playerBar) {
-      if (!loading) await togglePlay();
+      await togglePlay();
       return;
     }
+    // Stop the soundtrack in the click handler, not after the network request.
+    document.querySelector("#background-music")?.pause();
     closePlayer();
     const id = ++loadId;
     activePath = item.path;
     activeName = item.name;
     loading = true;
+    playRequested = true;
     player = new window.MidiPlayer();
     const engine = player;
     // Activate during the user gesture, before fetching (important on mobile).
@@ -368,7 +385,11 @@
       });
     playerBar.querySelector(".ff-p-tracks").onclick = openTracks;
     engine.onTick = reflect;
-    engine.onEnd = reflect;
+    engine.onEnd = () => {
+      if (engine !== player) return;
+      playRequested = false;
+      reflect();
+    };
     try {
       const data = await engine.load(midiURL(p, item));
       const activationError = await activated;
@@ -377,12 +398,12 @@
       loading = false;
       playerBar.querySelector(".ff-p-name").textContent =
         `${item.name} · ${data.tracks.length} pistas · Vista previa sintetizada`;
-      document.querySelector("#background-music")?.pause();
-      await engine.play();
+      if (playRequested) await engine.play();
       if (id === loadId) reflect();
     } catch (e) {
       if (id !== loadId || e.name === "AbortError") return;
       loading = false;
+      playRequested = false;
       playerBar.querySelector(".ff-p-name").textContent = errorMessage(e);
       reflect();
     }
@@ -399,6 +420,7 @@
     activePath = "";
     activeName = "";
     loading = false;
+    playRequested = false;
     reflect();
   }
   function openTracks() {

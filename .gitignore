@@ -6,9 +6,7 @@ playwright-report/
 
 .venv/
 
-# Generated desktop/web builds and downloadable packages
-desktop/web/
-release/
+# Generated downloadable exports
 deliverables/
 
 .cache/

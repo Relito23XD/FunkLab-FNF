@@ -43,12 +43,7 @@ const open = async (page) => {
   await page.locator("[data-workspace-tab=funkfiles]").click();
   await expect(page.locator(".ff-portals")).toBeVisible();
 };
-for (const entry of [
-  "/",
-  "index.html",
-  "dist/index.html",
-  "desktop/web/index.html",
-])
+for (const entry of ["/", "index.html", "dist/index.html"])
   test(`native Funkfiles works in ${entry}`, async ({ page }) => {
     await page.goto(entry === "/" ? "/" : pathToFileURL(resolve(entry)).href);
     await open(page);
@@ -230,4 +225,165 @@ test("refresh persists renamed files even when counts do not change", async ({
   await page.locator("[data-ff-project=midi]").click();
   await expect(page.locator(".ff-file")).toHaveCount(27);
   await expect(page.locator(".ff-list")).toContainText("Renombrado");
+});
+
+for (const control of ["player", "row"])
+  test(`Funkfiles ${control} pauses during download without waiting for the response`, async ({
+    page,
+  }) => {
+    let release;
+    const responseReady = new Promise((resolve) => (release = resolve));
+    await page.route(
+      "https://api.github.com/repos/**/git/blobs/**",
+      async (route) => {
+        await responseReady;
+        await route.fulfill({ json: blob }).catch(() => {});
+      },
+    );
+    try {
+      await page.goto("/");
+      await page.evaluate(() => {
+        const Base = window.MidiPlayer;
+        window.MidiPlayer = class extends Base {
+          constructor() {
+            super();
+            window.__midi = this;
+          }
+        };
+      });
+      await page.locator("#music-toggle").click();
+      await page.locator("#music-play").click();
+      await expect
+        .poll(() =>
+          page.locator("#background-music").evaluate((audio) => audio.paused),
+        )
+        .toBe(false);
+      await open(page);
+      await page.locator("[data-ff-project=midi]").click();
+      // Observe the pause synchronously, in the same click that starts fetching.
+      expect(
+        await page
+          .locator(".ff-listen")
+          .first()
+          .evaluate((button) => {
+            button.click();
+            return document.querySelector("#background-music").paused;
+          }),
+      ).toBe(true);
+      await expect(page.locator(".ff-p-name")).toContainText("Cargando");
+      await expect(
+        page.getByRole("button", { name: "Pausar MIDI", exact: true }),
+      ).toBeEnabled();
+      if (control === "player")
+        await page
+          .getByRole("button", { name: "Pausar MIDI", exact: true })
+          .click();
+      else await page.locator(".ff-listen").first().click();
+      await expect(
+        page.getByRole("button", { name: "Reproducir MIDI", exact: true }),
+      ).toBeEnabled();
+      release();
+      await expect(page.locator(".ff-p-name")).toContainText("2 pistas");
+      expect(
+        await page.evaluate(() => ({
+          playing: window.__midi.playing,
+          voices: window.__midi.voices.size,
+        })),
+      ).toEqual({ playing: false, voices: 0 });
+      await page
+        .getByRole("button", { name: "Reproducir MIDI", exact: true })
+        .click();
+      await expect
+        .poll(() => page.evaluate(() => window.__midi.playing))
+        .toBe(true);
+      expect(
+        await page.locator(".ff-p-play").evaluate((button) => {
+          button.click();
+          return {
+            playing: window.__midi.playing,
+            voices: window.__midi.voices.size,
+          };
+        }),
+      ).toEqual({ playing: false, voices: 0 });
+    } finally {
+      release();
+    }
+  });
+
+test("pause cancels a delayed AudioContext resume instead of starting later", async ({
+  page,
+}) => {
+  await page.route("https://api.github.com/repos/**/git/blobs/**", (route) =>
+    route.fulfill({ json: blob }),
+  );
+  await page.goto("/");
+  await page.evaluate(() => {
+    const Base = window.MidiPlayer;
+    window.MidiPlayer = class extends Base {
+      constructor() {
+        super();
+        window.__midi = this;
+      }
+      async activate() {
+        await super.activate();
+        if (!window.__allowMidiResume)
+          await new Promise((resolve) => (window.__finishMidiResume = resolve));
+      }
+    };
+  });
+  await open(page);
+  await page.locator("[data-ff-project=midi]").click();
+  await page.locator(".ff-listen").first().click();
+  await expect
+    .poll(() => page.evaluate(() => typeof window.__finishMidiResume))
+    .toBe("function");
+  await page.getByRole("button", { name: "Pausar MIDI", exact: true }).click();
+  await page.evaluate(() => {
+    window.__allowMidiResume = true;
+    window.__finishMidiResume();
+  });
+  await expect(page.locator(".ff-p-name")).toContainText("2 pistas");
+  expect(await page.evaluate(() => window.__midi.playing)).toBe(false);
+  await page
+    .getByRole("button", { name: "Reproducir MIDI", exact: true })
+    .click();
+  await expect
+    .poll(() => page.evaluate(() => window.__midi.playing))
+    .toBe(true);
+  expect(
+    await page.locator(".ff-p-play").evaluate((button) => {
+      button.click();
+      return window.__midi.playing;
+    }),
+  ).toBe(false);
+});
+
+test("playing MIDI does not rebuild pause buttons on every animation frame", async ({
+  page,
+}) => {
+  await page.route("https://api.github.com/repos/**/git/blobs/**", (route) =>
+    route.fulfill({ json: blob }),
+  );
+  await page.goto("/");
+  await open(page);
+  await page.locator("[data-ff-project=midi]").click();
+  await page.locator(".ff-listen").first().click();
+  await expect(page.locator(".ff-p-name")).toContainText("2 pistas");
+  const mutations = await page
+    .locator(".ff-listen")
+    .first()
+    .evaluate(async (button) => {
+      let count = 0;
+      const observer = new MutationObserver(
+        (records) =>
+          (count += records.filter((r) => r.type === "childList").length),
+      );
+      observer.observe(button, { childList: true, subtree: true });
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      observer.disconnect();
+      return count;
+    });
+  expect(mutations).toBe(0);
 });

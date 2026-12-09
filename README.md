@@ -8,13 +8,11 @@ Descarga y descomprime **todo el proyecto** y abre `index.html`. Mantén `src/` 
 
 Las páginas de `Editores Web FNF/` son las fuentes históricas: no se cargan dentro de la aplicación. Los editores utilizan componentes DOM con estilos aislados, no iframes. Los motores se cargan localmente. Stages conserva los catálogos opcionales de su versión original, que pueden descargar recursos de Internet al solicitarlos.
 
-## Funkfiles y Windows
+## Funkfiles
 
-La pestaña **Funkfiles** reúne 27 MIDIs y 22 archivos FLA del catálogo incluido: búsqueda por nombre/semana, descargas, actualización manual desde GitHub y vista previa MIDI sintetizada con pausa, posición, volumen y silenciamiento de pistas. No sustituye a los cuatro editores. Sus descargas y escucha requieren Internet; el catálogo se puede consultar sin conexión.
+La pestaña **Funkfiles** reúne 27 MIDIs y 22 archivos FLA del catálogo incluido: búsqueda por nombre/semana, descargas, actualización manual desde GitHub y vista previa MIDI sintetizada con pausa, posición, volumen y silenciamiento de pistas. No sustituye a los cuatro editores. Sus descargas y escucha requieren Internet; el catálogo se puede consultar sin conexión. Al pulsar Escuchar se pausa inmediatamente la música de fondo; el botón de pausa del MIDI también funciona durante la carga y no deja que una respuesta tardía lo reproduzca por su cuenta.
 
-La edición de escritorio actual es una **aplicación Electron independiente**, con Node y Chromium integrados: no abre Edge/Chrome ni un servidor local y conserva la misma interfaz. El lanzador Node + Edge del ZIP anterior se ha retirado y queda obsoleto.
-
-**Para obtener el EXE en Windows:** extrae `FunkLab-Windows-Generador-v2.zip`, abre `CREAR-FUNKLAB.cmd` y espera a que cree `FunkLab/FunkLab.exe` y `FunkLab.zip`. El generador incluye Node y la interfaz compilada; solo descarga el motor oficial, sin instalar herramientas. **No contiene FunkLab.exe ya terminado.** Se genera con `npm run desktop:generator`. Ver [DESKTOP.md](DESKTOP.md) para requisitos, límites y construcción tradicional con `npm run desktop:build`. **El nuevo ZIP independiente no se ha generado en este entorno**, porque la red bloquea la descarga del runtime Electron. Los visores del paquete Windows ahora permiten las miniaturas oficiales y los recursos de canvas/blob sin desactivar la seguridad.
+FunkLab se mantiene únicamente como **versión web**, tanto servida en un navegador como abierta directamente desde `index.html`. No incluye una edición de PC, ejecutables, generadores de EXE ni dependencias de Electron.
 
 ## Inicio e interfaz
 

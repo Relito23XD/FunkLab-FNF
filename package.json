@@ -14,15 +14,7 @@
     "build:code-editor": "vite build --config vite.code.config.js",
     "update:funkfiles": "node scripts/update-funkfiles.mjs",
     "test:midi": "node --test tests-unit/midi-player.test.cjs",
-    "desktop:prepare": "npm run build && node scripts/prepare-desktop.mjs",
-    "desktop:dev": "npm run desktop:prepare && electron desktop",
-    "desktop:build": "npm run desktop:prepare && electron-builder --win zip --x64",
-    "desktop:source": "node scripts/package-desktop-source.mjs",
-    "pretest": "npm run desktop:prepare",
-    "test:desktop": "node --test tests-unit/desktop-protocol.test.cjs",
-    "desktop:smoke": "node scripts/test-electron.mjs",
-    "desktop:generator": "npm run desktop:prepare && node scripts/package-windows-generator.mjs",
-    "test:generator": "node --test tests-unit/windows-generator.test.cjs tests-unit/windows-zip.test.cjs"
+    "pretest": "npm run build"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.0",
@@ -30,8 +22,6 @@
     "@types/node": "22.19.17",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
-    "electron": "45.6.1",
-    "electron-builder": "26.18.0",
     "fengari": "^0.1.5",
     "postcss": "8.5.34",
     "tsx": "4.23.15",

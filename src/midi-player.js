@@ -224,6 +224,7 @@
       this.onTick = null;
       this.onEnd = null;
       this.generation = 0;
+      this.playRequest = 0;
     }
     cancelLoad() {
       this.generation++;
@@ -314,9 +315,16 @@
     }
     async play() {
       if (this.playing || !this.notes.length) return;
-      const gen = this.generation;
+      const gen = this.generation,
+        request = ++this.playRequest;
       await this.activate();
-      if (gen !== this.generation || !this.notes.length || this.playing) return;
+      if (
+        gen !== this.generation ||
+        request !== this.playRequest ||
+        !this.notes.length ||
+        this.playing
+      )
+        return;
       if (this.offset >= this.duration - 0.01) this.offset = 0;
       this.t0 = this.ctx.currentTime + 0.04 - this.offset;
       this.playing = true;
@@ -406,6 +414,8 @@
       this.voices.clear();
     }
     pause() {
+      // Invalidate a pending resume too: it must not start after the user paused.
+      this.playRequest++;
       if (!this.playing) return;
       this.offset = this.position;
       this.playing = false;
@@ -415,6 +425,7 @@
       this.emit();
     }
     stop() {
+      this.playRequest++;
       this.playing = false;
       this.offset = 0;
       this.i = 0;
