@@ -1,0 +1,224 @@
+/* Space-gray studio skin, inspired by the supplied rounded workspace references.
+   Appearance only: keep layout, editor behavior, typefaces and artwork intact.
+   Shared by the page and every editor Shadow DOM. Scrollbars load after this. */
+:root,
+:host {
+  --space-frame: #393b40;
+  --space-panel: #202125;
+  --space-chrome: #42444a;
+  --space-line: #515359;
+  --space-radius: 20px;
+}
+
+/* The same quiet header, but with the soft frame of the reference application. */
+.app-body {
+  background: #2b2d31;
+}
+.simple-navigation {
+  background: var(--space-chrome);
+  border-radius: 0 0 18px 18px;
+  box-shadow: inset 0 -1px #ffffff10;
+}
+.app-body:has(.studio-home) .simple-navigation,
+.app-body:has(.funkfiles-main) .simple-navigation {
+  padding-inline: 14px;
+}
+.simple-links button,
+#music-toggle {
+  border-radius: 12px;
+}
+.simple-links button:hover:not(.active) {
+  background: #ffffff09;
+}
+#music-toggle {
+  background: #303237;
+  border-color: #62646a;
+}
+:where(#modal, #shortcut-help, .music-panel, .ff-dialog) {
+  border-color: var(--space-line);
+  border-radius: var(--space-radius);
+  background-color: var(--space-panel);
+}
+.music-dock .music-panel {
+  border-radius: 18px;
+}
+.main-footer {
+  color: #b4b5bf;
+}
+
+/* Home stays informative: same four illustrations, same cards, no new UI. */
+.studio-home .intro {
+  padding: 18px 22px;
+  background: var(--space-panel);
+  border: 1px solid var(--space-line);
+  border-radius: var(--space-radius);
+  box-shadow: inset 0 1px #ffffff05;
+}
+.studio-home .tool-card,
+.studio-home .tool-card:first-child {
+  background: var(--space-panel);
+  border-color: var(--space-line);
+  border-radius: var(--space-radius);
+}
+.studio-home .tool-content {
+  box-shadow: inset 0 1px #ffffff05;
+}
+
+/* Funkfiles uses the same framed surfaces without changing its player/list. */
+.ff-page {
+  padding: 20px 18px 12px;
+  background: var(--space-panel);
+  border: 1px solid var(--space-line);
+  border-radius: var(--space-radius);
+}
+.ff-head,
+.ff-foot,
+.ff-file {
+  border-color: #414348;
+}
+.ff-portal {
+  border-radius: 18px;
+  border-color: var(--space-line);
+  background: #2c2e33;
+}
+.ff-player {
+  border-radius: 16px;
+  background: #32343a;
+  border-color: #5a5c62;
+}
+.ff-search input,
+.ff-download {
+  border-radius: 11px;
+}
+
+/* Gray gutters replace the purple frame in the references. No geometry changes. */
+:host {
+  --ed-base: var(--space-frame);
+  --ed-panel: var(--space-panel);
+  --ed-header: var(--space-chrome);
+  --ed-line: var(--space-line);
+  --ed-radius: 11px;
+  background: var(--space-frame);
+}
+:host :is(.native-body, .hud-app),
+:host #stage-root {
+  background: var(--space-frame) !important;
+}
+:host :is(.studio-stage-desktop, .studio-stage-mobile) {
+  background: transparent !important;
+}
+:host
+  :is(
+    .left-panel,
+    .right-panel,
+    .left,
+    .right,
+    .center,
+    .panel,
+    .fl-panel,
+    #stage-root main
+  ) {
+  border-radius: var(--space-radius) !important;
+  border-color: var(--space-line);
+  background-color: var(--space-panel);
+  box-shadow: inset 0 1px #ffffff06;
+}
+:host :is(.workspace-bar, .native-body > .topbar, .studio-stage-project) {
+  background: var(--space-chrome);
+  border-color: #62646a;
+  border-radius: 14px;
+  box-shadow: inset 0 1px #ffffff0b;
+}
+:host
+  :is(
+    .panel-heading,
+    .panel-bar,
+    .right-head,
+    .fl-panel-tabs,
+    .canvas-toolbar
+  ) {
+  background-color: #2b2d32;
+  border-color: #45474d;
+}
+:host :is(.panel-heading, .panel-bar, .right-head, .fl-panel-tabs) {
+  border-radius: 18px 18px 0 0;
+}
+:host :is(.canvas-toolbar, .studio-stage-canvasbar) {
+  border-radius: 18px 18px 0 0;
+}
+:host .studio-stage-transport {
+  border-radius: 0 0 18px 18px;
+  background: #2b2d32;
+}
+:host :is(.timeline, .filmstrip, .notes-modebar) {
+  border-color: var(--space-line);
+}
+:host :is(.timeline, .filmstrip) {
+  background-color: #2b2d32;
+}
+:host :is(.property-tabs, .workflow-list-tabs, .studio-stage-navigation) {
+  border-radius: 12px;
+}
+:host .studio-stage-project .studio-stage-navigation {
+  border-radius: 12px;
+  background: #303237;
+}
+:host
+  :is(
+    button,
+    select,
+    textarea,
+    summary,
+    .fl-button,
+    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(
+        [type="color"]
+      )
+  ) {
+  border-radius: 11px !important;
+}
+:host #stage-root .fl-button {
+  border-radius: 11px !important;
+}
+:host :is(.frame, .anim-row, .character, .fl-layer, .notes-state-button) {
+  border-radius: 11px;
+}
+/* Do not turn inspectors into stacks of oversized cards. Keep their density. */
+:host .workflow-group {
+  border-radius: 8px;
+}
+
+/* Preserve the established no-scroll mobile layouts and touch target sizes. */
+@media (max-width: 760px) {
+  :root,
+  :host {
+    --space-radius: 14px;
+  }
+  .simple-navigation {
+    border-radius: 0 0 12px 12px;
+  }
+  .app-body:has(.studio-home) .simple-navigation,
+  .app-body:has(.funkfiles-main) .simple-navigation {
+    padding-inline: 0;
+  }
+  .studio-home .intro {
+    padding: 10px 12px;
+  }
+  .ff-page {
+    padding: 10px 10px 8px;
+  }
+  :host
+    :is(
+      .panel-heading,
+      .panel-bar,
+      .right-head,
+      .fl-panel-tabs,
+      .canvas-toolbar
+    ),
+  :host .studio-stage-canvasbar {
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+  }
+  :host :is(.workspace-bar, .native-body > .topbar, .studio-stage-project) {
+    border-radius: 11px;
+  }
+}

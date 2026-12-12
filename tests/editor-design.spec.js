@@ -40,16 +40,16 @@ for (const url of ["/", "index.html", "dist/index.html"])
       ).toHaveCount(1);
       const button = h.locator(buttonSelectors[key]).first();
       await expect(button).toHaveCSS("background-color", "rgb(52, 53, 60)");
-      await expect(button).toHaveCSS("border-radius", "5px");
+      await expect(button).toHaveCSS("border-radius", "11px");
       await expect(button).toHaveCSS("font-size", "13px");
       await expect(button).toHaveCSS("font-family", /Tiny5 Duo/);
       await expect(h.locator(headers[key]).first()).toHaveCSS(
         "background-color",
-        "rgb(36, 37, 42)",
+        key === "stages" ? "rgb(48, 50, 55)" : "rgb(66, 68, 74)",
       );
       await expect(h.locator(panels[key]).first()).toHaveCSS(
         "background-color",
-        "rgb(39, 40, 46)",
+        "rgb(32, 33, 37)",
       );
       expect((await h.boundingBox()).width).toBe(1440);
     }
@@ -119,6 +119,6 @@ test("a failed shared stylesheet can be retried without leaving the editor blank
   await expect.poll(() => h.evaluate((e) => e.ready)).toBe(true);
   await expect(h.locator("[data-project-save]")).toHaveCSS(
     "border-radius",
-    "5px",
+    "11px",
   );
 });

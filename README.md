@@ -16,6 +16,8 @@ FunkLab se mantiene únicamente como **versión web**, tanto servida en un naveg
 
 ## Inicio e interfaz
 
+La capa visual `src/space-studio.css` adapta las referencias de estudio a **gris espacial**: paneles oscuros con esquinas de 20 px (14 px en móvil), marcos grises, barras de proyecto diferenciadas y controles redondeados. Se comparte con los cuatro editores y Funkfiles, incluso al abrir `index.html` directamente. Es solo estética: conserva las fuentes Tiny5 Duo/Freckle Face, las ilustraciones, la disposición de paneles, los motores y los formatos de importación/exportación. Los scrollbars siguen grises en todos sus estados.
+
 - Inicio exclusivamente informativo: presenta la función y los formatos de cada editor y conserva sus ilustraciones de FNF. No tiene favoritos, filtros, historial ni botones de selección de herramientas.
 - El menú pequeño es el acceso a los cuatro editores; también hay búsqueda con Ctrl/Cmd + K.
 - Diseño sencillo gris oscuro, sin panel lateral de navegación ni franjas superiores.

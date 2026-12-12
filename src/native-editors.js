@@ -33,6 +33,7 @@
       await loadStyle("./src/notes-workspace.css");
       await loadStyle("./src/workspace-polish.css");
       await loadStyle("./src/color-accents.css");
+      await loadStyle("./src/space-studio.css");
       await loadStyle("./src/fnf-cursor.css");
       await loadStyle("./src/scrollbars.css");
       return;
@@ -68,6 +69,7 @@
     await finished;
     await loadStyle("./src/workspace-polish.css");
     await loadStyle("./src/color-accents.css");
+    await loadStyle("./src/space-studio.css");
     await loadStyle("./src/fnf-cursor.css");
     await loadStyle("./src/scrollbars.css");
   }

@@ -135,7 +135,7 @@ test("buttons and fonts are shared, primary exports are blue, scrollbars stay gr
     const h = await open(page, key),
       button = h.locator(selector).first();
     await expect(button).toHaveCSS("background-color", "rgb(77, 131, 213)");
-    await expect(button).toHaveCSS("border-radius", "5px");
+    await expect(button).toHaveCSS("border-radius", "11px");
     await expect(button).toHaveCSS("font-family", /Tiny5 Duo/);
     await expect(button).toHaveCSS(
       "scrollbar-color",
