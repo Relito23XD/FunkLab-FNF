@@ -14,6 +14,7 @@
     "build:code-editor": "vite build --config vite.code.config.js",
     "update:funkfiles": "node scripts/update-funkfiles.mjs",
     "test:midi": "node --test tests-unit/midi-player.test.cjs",
+    "test:notes-lua": "node --test tests-unit/notes-psych-lua.test.cjs",
     "pretest": "npm run build"
   },
   "devDependencies": {
