@@ -14,6 +14,20 @@ La pestaña **Funkfiles** reúne 27 MIDIs y 22 archivos FLA del catálogo inclui
 
 FunkLab se mantiene únicamente como **versión web**, tanto servida en un navegador como abierta directamente desde `index.html`. No incluye una edición de PC, ejecutables, generadores de EXE ni dependencias de Electron.
 
+## Colores RGB de Notas en Psych Engine
+
+En **Notas**, abre **Paleta RGB** en la dirección que quieras editar (izquierda, abajo, arriba o derecha) y cambia **Principal, Luz y Sombra**. Notas y splashes comparten la paleta normal; las variantes pixel comparten una segunda paleta independiente, como en la vista previa.
+
+- **Ajustes de matriz → Descargar Lua RGB**, o **Atlas y exportación → Lua RGB · Psych**, descarga `NOTE_assets-NOMBRE-rgb.lua` con los colores actuales, sin necesidad de exportar las imágenes.
+- **Lua RGB en ZIP**, en la cabecera del atlas, es opcional y está desactivado inicialmente para no cambiar el comportamiento de los ZIP existentes. Incluye el mismo Lua en `scripts/`. La elección se guarda al exportar el proyecto `.funklab`, junto a las paletas y modos de color.
+- Para **una canción**, coloca el Lua en `mods/TU_MOD/data/NOMBRE-CANCION/`, junto al chart. Para **todo el mod**, usa `mods/TU_MOD/scripts/`. No lo instales en ambos sitios. Si extraes el ZIP con Lua, mueve el archivo fuera de `scripts/` cuando solo lo quieras para una canción.
+- Destino: **Psych Engine 0.7.3 / 1.x**, con shaders activos y **Disable Note RGB desactivado** en el Chart Editor. Las versiones anteriores, como **0.6.x**, utilizan HSV y no son compatibles con esta exportación RGB; el script avisa sin intentar escribir sus propiedades. Otros forks pueden cambiar la API.
+- Aplica Principal/Luz/Sombra a las notas, sustains, receptores pulsados/de acierto y splashes. Elige la paleta normal/pixel según el escenario. No tiñe la flecha estática ni las piezas **Normal**, no modifica las preferencias globales y deja intactos los tipos de nota especiales (por ejemplo, Hurt Note).
+- Si un splash está horneado por usar **Normal** o sustituir un fotograma individual, el Lua desactiva su tinte adicional para no colorearlo dos veces. Los colores de esas imágenes van en el PNG, no solo en el Lua.
+- El Lua **solo guarda/aplica colores**, no instala ni convierte texturas. Necesitas una skin preparada en canales R/G/B y compatible con tu versión del motor. La exportación de imágenes conserva los recursos, nombres y formatos de **P-Slice**: no se presenta como un conversor automático de atlas a cualquier versión de Psych.
+
+Implementación: `src/notes-psych-lua.js`, cargada localmente también en `file://`, y el exportador nativo de `src/editors/notes.js`. Se comprobaron las interfaces `RGBShaderReference`, `noteSplashData` y los callbacks en las fuentes de [Psych 0.7.3](https://github.com/ShadowMario/FNF-PsychEngine/tree/0.7.3/source/objects) y [1.0.4](https://github.com/ShadowMario/FNF-PsychEngine/tree/1.0.4/source/objects). `npm run test:notes-lua` ejecuta el Lua generado en Fengari con la API de propiedades simulada: paletas, modos, splashes, notas especiales, creación tardía de receptores y avisos de compatibilidad. Las pruebas de navegador cubren descargas reales, ZIP opcional, restauración `.funklab`, móvil y apertura directa de fuente/dist. Esto no sustituye una prueba manual dentro del juego completo.
+
 ## Inicio e interfaz
 
 La capa visual `src/space-studio.css` adapta las referencias de estudio a **gris espacial**: paneles oscuros con esquinas de 20 px (14 px en móvil), marcos grises, barras de proyecto diferenciadas y controles redondeados. Se comparte con los cuatro editores y Funkfiles, incluso al abrir `index.html` directamente. Es solo estética: conserva las fuentes Tiny5 Duo/Freckle Face, las ilustraciones, la disposición de paneles, los motores y los formatos de importación/exportación. Los scrollbars siguen grises en todos sus estados.
