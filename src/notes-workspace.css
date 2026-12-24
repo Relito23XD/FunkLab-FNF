@@ -2171,3 +2171,19 @@ th:first-child {
     max-width: calc(100% - 24px);
   }
 }
+
+/* Keep both color exporters reachable on short landscape/touch displays. */
+@media (max-height: 500px) {
+  .matrix-settings .settings-pop {
+    position: fixed;
+    top: 104px;
+    right: 12px;
+    width: min(360px, calc(100vw - 24px));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .matrix-settings .settings-pop > :is(label, small, #btnCompat) {
+    grid-column: 1 / -1;
+  }
+}

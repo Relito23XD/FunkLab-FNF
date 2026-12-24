@@ -5,7 +5,7 @@ const vm = require("node:vm");
 const { lua, lauxlib, lualib, to_luastring, to_jsstring } = require("fengari");
 const scope = { window: {} };
 vm.runInNewContext(fs.readFileSync("src/notes-psych-lua.js", "utf8"), scope);
-const { build } = scope.window.FunkLabNotesPsychLua;
+const { build, buildPortable } = scope.window.FunkLabNotesPsychLua;
 const config = () => ({
   palette: Array.from({ length: 4 }, () => ["#123456", "#abcdef", "#010203"]),
   pixelPalette: Array.from({ length: 4 }, () => [
@@ -46,8 +46,8 @@ pixel, disabled, writes, warnings = false, false, 0, 0
 closed = false
 function makeNote(data, kind, sustain, anim)
     return {noteData=data, noteType=kind or '', isSustainNote=sustain or false,
-        animation={curAnim={name=anim or 'purpleScroll'}}, rgbShader={enabled=true},
-        noteSplashData={disabled=false}}
+        texture='', animation={curAnim={name=anim or 'purpleScroll'}}, rgbShader={enabled=true},
+        noteSplashData={disabled=false,useRGBShader=true}}
 end
 unspawnNotes = {makeNote(0), makeNote(1, '', true, 'bluehold'),
     makeNote(2, '', true, 'greenholdend'), makeNote(3, 'Hurt Note'), makeNote(0, 'Custom'), makeNote(-1)}
@@ -89,7 +89,7 @@ function debugPrint(message) warnings=warnings+1; assert(string.find(message, 'F
 function close(remove) assert(remove); closed=true end
 function createStrums()
     for i=1,8 do
-        strumLineNotes[i]={noteData=(i-1)%4, animation={curAnim={name='static'}}, rgbShader={}, useRGBShader=true}
+        strumLineNotes[i]={noteData=(i-1)%4, animation={curAnim={name='static'}}, rgbShader={enabled=false}, useRGBShader=true}
     end
 end
 `;
@@ -123,7 +123,14 @@ test("rejects malformed/injected colors, masks and splash flags", () => {
     assert.throws(() => build(c));
   }
 });
-for (const v of ["0.7.3", "1.0", "1.0.4"])
+for (const v of [
+  "0.7.3",
+  "1.0",
+  "1.0.4",
+  "P-Slice 3.x",
+  "Custom fork",
+  "0.6.3-with-RGB-backport",
+])
   test(`generated Lua runs on the RGB API (${v}), handles late strums and spawned notes`, () => {
     run(
       api +
@@ -184,14 +191,14 @@ test("pixel stage selects the separate palette/modes, baked splashes do not rece
   );
 });
 for (const v of ["0.6.3", "0.7.1", "0.7.2", "unknown"])
-  test(`older/unknown engine ${v} warns without touching unsupported RGB properties`, () => {
+  test(`HSV/missing RGB API (${v}) warns without writing unsupported properties`, () => {
     run(
       api +
-        `version='${v}'\n` +
+        `version='${v}'\nunspawnNotes={makeNote(0)}; unspawnNotes[1].rgbShader=nil; unspawnNotes[1].colorSwap={hue=0}\n` +
         build(config()) +
         `
     onCreatePost(); onCountdownStarted(); onSpawnNote(0,0,'',false); onUpdatePost(0)
-    assert(closed and warnings == 1 and writes == 0)
+    assert(not closed and warnings == 1 and writes == 0)
   `,
     );
   });
@@ -202,7 +209,7 @@ test("disabled song RGB warns instead of silently overriding the chart", () => {
       build(config()) +
       `
     onCreatePost(); onCountdownStarted(); onUpdatePost(0)
-    assert(closed and warnings == 1 and writes == 0 and disabled)
+    assert(not closed and warnings == 1 and writes == 0 and disabled)
   `,
   );
 });
@@ -260,5 +267,124 @@ test("lane indices map left/down/up/right to their own three channels for both p
           )
           .join(""),
     );
+  }
+});
+
+const portableConfig = () => ({
+  ...config(),
+  noteTexture: "noteSkins/NOTE_assets-test-colors",
+  splashTexture: "noteSplashes/noteSplashes-test-colors",
+  pixelSplashTexture: "noteSplashes/noteSplashes-test-pixel-colors",
+});
+test("native RGB accepts an unpackaged RGB fork and waits for late-created receptors on an empty chart", () => {
+  run(
+    api +
+      `
+    version='my-custom-engine'; unspawnNotes={}
+    function getPropertyFromClass(class, property)
+      if class ~= 'PlayState' then error('unknown class') end
+      if property == 'isPixelStage' then return false end
+      return false
+    end
+  ` +
+      build(config()) +
+      `
+    onCreatePost(); onUpdatePost(0); assert(writes==0 and warnings==0)
+    createStrums(); onCountdownStarted(); onUpdatePost(0)
+    assert(warnings==0 and strumLineNotes[1].rgbShader.r==0xFF123456)
+  `,
+  );
+});
+test("missing reflection APIs warn safely without relying on close() or a version global", () => {
+  for (const generate of [build, buildPortable])
+    run(
+      api +
+        `
+    version=nil; close=nil; getPropertyFromGroup=nil
+  ` +
+        generate(portableConfig()) +
+        `
+    onCreatePost(); onCountdownStarted(); onUpdatePost(0)
+    assert(warnings==1 and writes==0)
+  `,
+    );
+});
+for (const legacy of [false, true])
+  for (const pixel of [false, true])
+    test(`baked-color Lua configures textures and splashes without tint: ${legacy ? "Psych 0.6.3 HSV" : "Psych/P-Slice RGB"}, pixel=${pixel}`, () => {
+      const fixture =
+        api +
+        `
+    version='fork-can-have-any-name'; pixel=${pixel}; disabled=true
+    function getPropertyFromClass(class, property)
+      assert(class == '${legacy ? "PlayState" : "states.PlayState"}')
+      if property=='isPixelStage' then return pixel end
+      return disabled
+    end
+    local original=makeNote
+    function makeNote(...)
+      local n=original(...)
+      ${
+        legacy
+          ? `n.rgbShader=nil; n.noteSplashData=nil; n.colorSwap={hue=0.4,saturation=0.5,brightness=0.6}
+      n.noteSplashHue=0.4; n.noteSplashSat=0.5; n.noteSplashBrt=0.6; n.noteSplashTexture='original-splash'; n.shader='HSV'`
+          : `n.shader='RGB'`
+      }
+      return n
+    end
+    unspawnNotes={makeNote(0),makeNote(1,'',true,'bluehold'),makeNote(2,'',true,'greenholdend'),makeNote(3,'Hurt Note')}
+    function createCompatStrums()
+      createStrums()
+      for i=1,8 do
+        strumLineNotes[i].texture='original'
+        ${legacy ? `strumLineNotes[i].rgbShader=nil; strumLineNotes[i].colorSwap={hue=0.8}; strumLineNotes[i].shader='HSV'` : ""}
+      end
+    end
+  `;
+      run(
+        fixture +
+          buildPortable(portableConfig()) +
+          `
+    onCreatePost()
+    assert(warnings==0 and disabled==true) -- Works even if native RGB is disabled.
+    for i=1,3 do assert(unspawnNotes[i].texture=='noteSkins/NOTE_assets-test-colors') end
+    assert(unspawnNotes[4].texture=='' and unspawnNotes[4].shader=='${legacy ? "HSV" : "RGB"}')
+    ${
+      legacy
+        ? `
+      assert(unspawnNotes[1].shader==nil)
+      assert(unspawnNotes[1].noteSplashHue==0 and unspawnNotes[1].noteSplashSat==0 and unspawnNotes[1].noteSplashBrt==0)
+      assert(unspawnNotes[1].noteSplashTexture=='noteSplashes/noteSplashes-test-${pixel ? "pixel-" : ""}colors')
+    `
+        : `
+      assert(unspawnNotes[1].rgbShader.enabled==false)
+      assert(unspawnNotes[1].noteSplashData.useRGBShader==false)
+      assert(unspawnNotes[1].noteSplashData.texture=='noteSplashes/noteSplashes-test-${pixel ? "pixel-" : ""}colors')
+    `
+    }
+    createCompatStrums(); onCountdownStarted()
+    for i=1,8 do
+      assert(strumLineNotes[i].texture=='noteSkins/NOTE_assets-test-colors')
+      ${legacy ? "assert(strumLineNotes[i].shader==nil)" : "assert(strumLineNotes[i].useRGBShader==false and strumLineNotes[i].rgbShader.enabled==false)"}
+    end
+    local before=writes; onUpdatePost(0); onUpdatePost(0); assert(before==writes)
+    notes[1]=makeNote(0); onSpawnNote(0,0,'',false)
+    assert(notes[1].texture=='noteSkins/NOTE_assets-test-colors')
+    notes[2]=makeNote(1,'Hurt Note'); onSpawnNote(1,1,'Hurt Note',false)
+    assert(notes[2].texture=='')
+  `,
+      );
+    });
+test("portable Lua validates texture paths rather than embedding project code", () => {
+  for (const path of [
+    "x'); os.execute('bad')",
+    "../escape",
+    "/absolute",
+    "foo\\bar",
+    "",
+  ]) {
+    const c = portableConfig();
+    c.noteTexture = path;
+    assert.throws(() => buildPortable(c));
   }
 });
